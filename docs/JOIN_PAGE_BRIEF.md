@@ -1,12 +1,33 @@
 # `/join` — the attendee page
 
 **Date:** 2026-08-08
-**Status:** spec, not built
+**Status:** **DEFERRED** — spec'd, deliberately not built yet
 **Why it lives here:** this is the user-facing landing site. The organiser and
 venue site is a separate repo (`BlendnOrgLanding`), and its positioning brief
 points here rather than duplicating this.
 
 ---
+
+## Deferred, and why
+
+Decided 2026-08-08: build this **after** the API and the app side are finished
+and confirmed working.
+
+The reasoning is not scheduling convenience. This page's only job is to convert
+someone standing in a venue into a check-in. If they arrive and the app cannot
+yet match them -- interests do not reach the matching graph, group matching does
+not exist, the match screen is not wired up -- then the page has spent the one
+first impression that venue will ever give us, on a disappointment. **Nothing is
+better than a page that oversells.**
+
+**Build it when:** interests reach `user_interests`, the match surface is
+reachable in the app, and someone has checked in at a real event and been shown
+a real match.
+
+**What this blocks meanwhile:** the whole organiser QR-code distribution motion.
+Do not pitch venues or organisers on putting a code on screen until this exists,
+because the code has nowhere to point. That sequencing is deliberate now rather
+than an oversight.
 
 ## The problem it solves
 
