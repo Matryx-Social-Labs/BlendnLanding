@@ -1,10 +1,13 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.matryxsociallabs.blendn",
       "sha256_cert_fingerprints": [
+        "3B:DC:BF:78:6F:66:62:83:DB:C8:50:8B:7B:1D:4F:EC:A9:B4:04:33:3E:23:38:96:50:6D:E2:29:A7:17:1C:C7",
         "56:E8:DB:95:74:99:66:AE:09:54:A7:34:3C:6C:F3:72:B3:CD:2A:19:41:15:A8:07:3D:D0:43:9F:E7:12:80:D4"
       ]
     }
