@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["S4PDH4SY2R.com.matryxsociallabs.blendn"],
+        "components": [
+          { "/": "/f/*", "comment": "Friend invite links: https://www.blendn.app/f/<token>" }
+        ]
+      }
+    ]
+  }
+}

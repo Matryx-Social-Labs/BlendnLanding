@@ -9,6 +9,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import UnsubscribeSuccess from "./pages/UnsubscribeSuccess";
 import Unsubscribe from "./pages/Unsubscribe";
+import FriendInvite from "./pages/FriendInvite";
 import { inject } from "@vercel/analytics"
 const queryClient = new QueryClient();
 
@@ -40,6 +41,7 @@ const App = () => {
             <Route path="/" element={<Index />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/unsubscribe-success" element={<UnsubscribeSuccess />} />
+            <Route path="/f/:token" element={<FriendInvite />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
