@@ -1,0 +1,120 @@
+// node --test src/lib/pageMeta.test.ts   (Node 22.18+ runs TypeScript directly)
+// Builds the site into a temporary directory, then reads what a crawler is served for each page.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { build } from "vite";
+import { DEFAULT_IMAGE, PAGES, SITE } from "./pageMeta.ts";
+
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
+const MAX_CARD_BYTES = 300 * 1024; // WhatsApp is reported to drop previews above ~300 KB
+const TOKEN = "AbCdEfGhIjKlMnOpQrStU_";
+const routes: { src?: string; dest?: string; handle?: string; continue?: boolean; headers?: Record<string, string> }[] =
+  JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8")).routes;
+
+let dist = "";
+before(async () => {
+  dist = mkdtempSync(join(tmpdir(), "blendn-dist-"));
+  await build({ root: ROOT, logLevel: "error", build: { outDir: dist, emptyOutDir: true } });
+});
+after(() => rmSync(dist, { recursive: true, force: true }));
+
+/** The file Vercel serves for a path, following vercel.json's routes in order. */
+function served(path: string): string {
+  for (const route of routes) {
+    if (route.handle === "filesystem") {
+      const file = path === "/" ? "index.html" : path.slice(1);
+      if (existsSync(join(dist, file)) && statSync(join(dist, file)).isFile()) return file;
+    } else if (new RegExp(route.src!).test(path) && !route.continue) {
+      return route.dest!.slice(1);
+    }
+  }
+  throw new Error(`no route serves ${path}`);
+}
+
+const decode = (text: string) => text.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&amp;/g, "&");
+
+/** Every value of a <meta> by name or property, a <link> by rel, or the <title>. */
+function head(html: string, key: string): string[] {
+  const pattern =
+    key === "title"
+      ? /<title>([^<]*)<\/title>/g
+      : key === "canonical"
+        ? /<link rel="canonical" href="([^"]*)"/g
+        : new RegExp(`<meta (?:name|property)="${key}" content="([^"]*)"`, "g");
+  return [...html.matchAll(pattern)].map((match) => decode(match[1]));
+}
+
+test("every route in src/App.tsx has a page here", () => {
+  const app = readFileSync(join(ROOT, "src/App.tsx"), "utf8");
+  const appPaths = [...app.matchAll(/<Route path="([^"]+)"/g)].map((match) => match[1]).filter((path) => path !== "*");
+  assert.deepEqual(appPaths.sort(), PAGES.map((page) => page.path).sort());
+});
+
+for (const page of PAGES) {
+  const path = page.path.replace(":token", TOKEN);
+
+  test(`${page.path} is served ${page.file}, with or without a trailing slash`, () => {
+    assert.equal(served(path), page.file);
+    if (path !== "/") assert.equal(served(`${path}/`), page.file);
+  });
+
+  test(`${page.file} carries ${page.path}'s own tags, once each`, () => {
+    const html = readFileSync(join(dist, page.file), "utf8");
+    const image = `${SITE}/og/${page.image}`;
+    const expected: Record<string, string[]> = {
+      title: [page.title],
+      description: [page.description],
+      robots: [page.noindex ? "noindex, nofollow" : "index, follow"],
+      canonical: page.url ? [page.url] : [],
+      "og:url": page.url ? [page.url] : [],
+      "og:site_name": ["Blend'n"],
+      "og:title": [page.ogTitle],
+      "og:description": [page.ogDescription],
+      "og:image": [image],
+      "twitter:card": ["summary_large_image"],
+      "twitter:title": [page.ogTitle],
+      "twitter:description": [page.ogDescription],
+      "twitter:image": [image],
+    };
+    for (const [key, values] of Object.entries(expected)) assert.deepEqual(head(html, key), values, key);
+  });
+}
+
+test("an invite's page names no URL: the token must not reach a crawler", () => {
+  const html = readFileSync(join(dist, served(`/f/${TOKEN}`)), "utf8");
+  assert.equal(served(`/f/${TOKEN}`), "invite.html");
+  assert.doesNotMatch(html, /rel="canonical"|og:url/);
+  assert.ok(!html.includes(TOKEN));
+});
+
+test("the apple-app-site-association route stays first, and the file is still served", () => {
+  const [first] = routes;
+  assert.equal(first.src, "/.well-known/apple-app-site-association");
+  assert.deepEqual(first.headers, { "Content-Type": "application/json" });
+  assert.equal(first.continue, true);
+  assert.equal(served("/.well-known/apple-app-site-association"), ".well-known/apple-app-site-association");
+});
+
+test("every route's file is in the build, and anything else falls back to the home page", () => {
+  for (const route of routes.filter((route) => route.dest)) assert.ok(existsSync(join(dist, route.dest!)), route.dest);
+  for (const path of ["/nope", "/privacy-policy", "/f", "/assets"]) assert.equal(served(path), "index.html", path);
+});
+
+test("each page's card is its own, unless the page deliberately shares the default", () => {
+  const carded = PAGES.filter((page) => page.card);
+  assert.equal(new Set(carded.map((page) => page.image)).size, carded.length);
+  for (const page of PAGES.filter((page) => !page.card)) assert.equal(page.image, DEFAULT_IMAGE, page.path);
+});
+
+test("every card is a 1200x630 PNG under 300 KB", () => {
+  for (const image of new Set(PAGES.map((page) => page.image))) {
+    const png = readFileSync(join(ROOT, "public/og", image));
+    assert.equal(png.toString("ascii", 1, 4), "PNG", image);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], image);
+    assert.ok(png.length <= MAX_CARD_BYTES, `${image} is ${png.length} bytes`);
+  }
+});

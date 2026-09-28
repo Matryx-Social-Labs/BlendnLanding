@@ -3,16 +3,17 @@
   Source of the share cards, from the Claude Design project "OG Cards.html".
   Each <section class="card"> is 1200x630; scripts/render-og.mjs screenshots it:
 
-    #og-default  site default          -> public/og/og-default.png  (index.html)
-    #og-invite   friend invite, /f/... -> public/og/og-invite.png   (invite.html)
+    #og-page     a page's card         -> public/og/<image> for each page in src/lib/pageMeta.ts
+                                          (og-default, og-invite, og-privacy, …), its text set from there
     #og-beta     beta on iPhone        -> public/og/og-beta.png
     #og-event    event share           -> on demand: --event '{json}' --photo <path>
 
-  Open this file in a browser to preview all four; tick the box to see the 1080x520
-  safe area every line of text must stay inside (the script checks it too).
+  Open this file in a browser to preview them, the page card with the home page's text;
+  tick the box to see the 1080x520 safe area every line of text must stay inside (the
+  script checks it too, for every page's text).
 
-  The invite card goes on every /f/<token> link, so it must never carry a name,
-  a token or anything else about the person who sent it.
+  The invite card goes on every /f/<token> link, so its text in pageMeta.ts must
+  never carry a name, a token or anything else about the person who sent it.
 
   Logos are the repo's vector lockups from the Illustrator master, standing in for
   the design's PNGs: blendn-lockup.svg (dark wordmark) on light cards,
@@ -49,29 +50,21 @@ body.guides .safe{display:block}
 <body>
 <label id="g"><input type="checkbox" onchange="document.body.classList.toggle('guides',this.checked)"> Show 1080×520 safe area</label>
 
-<span class="lbl">a · Site default (og:image for blendn.app)</span>
-<section class="card" id="og-default">
+<span class="lbl">a · Page card (og:image for each page; this is the home page's text)</span>
+<section class="card" id="og-page">
 <div class="wash"></div>
 <img class="mark" src="../../public/brand/blendn-mark.svg" alt="" style="right:-40px;top:60px;width:430px;opacity:0.95">
 <img class="logo" src="../../public/brand/blendn-lockup.svg" alt="Blend'n">
-<h1 class="h" style="top:238px">Where events meet serendipity</h1>
-<p class="sub" style="top:412px">Discover events in your city and meet the people who are there.</p>
+<!-- The headline starts at the same height on every card; the subline follows it, however many lines it takes. -->
+<div style="position:absolute;left:60px;top:238px">
+<h1 class="h" id="og-page-headline" style="position:static">Where events meet serendipity</h1>
+<p class="sub" id="og-page-subline" style="position:static;margin-top:30px">Discover events in your city and meet the people who are there.</p>
+</div>
 <span class="url">blendn.app</span>
 <div class="safe"></div>
 </section>
 
-<span class="lbl">b · Friend invite (/f/…)</span>
-<section class="card" id="og-invite">
-<div class="wash"></div>
-<img class="mark" src="../../public/brand/blendn-mark.svg" alt="" style="right:-40px;top:60px;width:430px;opacity:0.95">
-<img class="logo" src="../../public/brand/blendn-lockup.svg" alt="Blend'n">
-<h1 class="h" style="top:238px">You're invited to Blend'n</h1>
-<p class="sub" style="top:412px">A friend wants to add you.</p>
-<span class="url">blendn.app</span>
-<div class="safe"></div>
-</section>
-
-<span class="lbl">c · Event share (photo + dark scrim), rendered on demand</span>
+<span class="lbl">b · Event share (photo + dark scrim), rendered on demand</span>
 <section class="card dark" id="og-event">
 <img id="og-event-photo" alt="" hidden>
 <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,14,14,0.35) 0%,rgba(15,14,14,0.55) 45%,rgba(15,14,14,0.92) 100%)"></div>
@@ -84,7 +77,7 @@ body.guides .safe{display:block}
 <div class="safe"></div>
 </section>
 
-<span class="lbl">d · Beta on iPhone</span>
+<span class="lbl">c · Beta on iPhone</span>
 <section class="card dark" id="og-beta">
 <div style="position:absolute;inset:0;background:radial-gradient(55% 80% at 100% 20%,rgba(240,84,35,0.28),rgba(240,84,35,0) 70%),radial-gradient(45% 70% at 85% 100%,rgba(145,93,167,0.28),rgba(145,93,167,0) 70%)"></div>
 <img class="mark" src="../../public/brand/blendn-mark.svg" alt="" style="right:-40px;top:60px;width:430px">

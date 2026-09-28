@@ -6,6 +6,11 @@
       "headers": { "Content-Type": "application/json" },
       "continue": true
     },
+    { "src": "^/privacy/?$", "dest": "/privacy.html" },
+    { "src": "^/community-guidelines/?$", "dest": "/community-guidelines.html" },
+    { "src": "^/delete-account/?$", "dest": "/delete-account.html" },
+    { "src": "^/unsubscribe/?$", "dest": "/unsubscribe.html" },
+    { "src": "^/unsubscribe-success/?$", "dest": "/unsubscribe-success.html" },
     { "src": "^/f/(.*)$", "dest": "/invite.html" },
     { "handle": "filesystem" },
     { "src": "/.*", "dest": "/index.html" }
