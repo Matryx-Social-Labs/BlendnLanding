@@ -18,11 +18,11 @@ These rules cover rooms, check-ins, direct messages, message requests, friends a
 - **Hate:** attacking people for their caste, religion, race, ethnicity, nationality, gender, sexuality or disability. That includes slurs.
 - **Sexual content:** explicit messages or images, and unwanted advances. We report anything sexual involving a minor to the authorities.
 - **Threats:** threatening anyone, encouraging violence or self-harm, or sharing graphic violence.
-- **Spam and scams:** flooding a room, repeating messages, promoting things without permission, asking for money, fake offers.
+- **Spam and scams:** flooding, repeat messages, unapproved promotion, asking for money, fake offers.
 - **Doxxing or unmasking:** sharing someone's real name, number, address, workplace or handles without consent, or working out who's behind a pseudonym and telling others.
-- **Screenshots used to identify someone:** sharing screenshots of rooms, profiles or messages to expose or shame a person.
+- **Screenshots used to identify someone:** sharing screenshots of rooms, profiles or messages to expose or shame anyone.
 - **Impersonation:** pretending to be another person, an organiser, a venue or a brand.
-- **Illegal content or activity:** selling drugs or weapons, or anything else that's unlawful.
+- **Illegal activity:** selling drugs or weapons, or anything else unlawful.
 - **Under-18s:** you must be 18 or over. Don't make an account for anyone younger.
 
 ## Check in honestly
@@ -36,7 +36,7 @@ These rules cover rooms, check-ins, direct messages, message requests, friends a
 
 - Age, city, interests and field of work are shown so there's something to talk about, not so you can work out who someone is.
 - Revealing is each person's choice. Don't pressure anyone to reveal, or to share their number or handles. Rooms hide phone numbers and handles automatically.
-- If someone reveals themselves to you, that's for you. Don't pass on their name or photos.
+- A reveal is for you alone. Don't pass on anyone's name or photos.
 - If someone declines your message request, leave it.
 
 ## Photos
@@ -77,25 +77,25 @@ We screen messages automatically, and content can also be reviewed after it appe
 | Report an event | The event's page → **Report this event** |
 | Unblock someone | Me → Settings → Safety → **Blocked users** |
 
-Blocking works both ways: neither of you sees the other's profile or room messages, or can message the other. It ends any friendship or conversation between you, and unblocking doesn't bring back a match.
+Blocking works both ways: you can't see or message each other, and any friendship or conversation between you ends. Unblocking doesn't bring back a match.
 
-We never tell people who reported them. We can't yet tell you a report's outcome. To report an event board post, email us.
+We never tell people who reported them. We can't yet tell you a report's outcome. To report an event board post, email grievance@blendn.app.
 
 ## If you break the rules
 
-Depending on what happened, we or the organiser may:
+We or the organiser may:
 
 - hide or remove your messages or photos;
 - mute you in a room, or ban you from it;
 - suspend your account, which signs you out everywhere and bans you from every room;
 - take down an event.
 
-Serious or repeated breaches can mean suspension without warning. Where the law requires it, we report to the police.
+Serious or repeated breaches can mean suspension without warning. Where the law requires it, we report to the police. As Indian law requires, we keep removed content and its records for at least 180 days.
 
 ## Contact
 
-For questions, appeals or serious concerns, email privacy@blendn.app.
+Complaints, appeals and serious concerns go to our grievance officer, Likhith Gowda (Chief Operating Officer), at grievance@blendn.app. We acknowledge within 24 hours and resolve within 15 days. We act on content that shows you nude or in a sexual act, or impersonates you, within 24 hours.
 
-Grievance officer: [[GRIEVANCE OFFICER NAME]], privacy@blendn.app.
+Privacy questions: privacy@blendn.app.
 
-Blend'n is run by [[LEGAL ENTITY NAME — confirm spelling]].
+Blend'n is built by Matrix Social Labs and run by Matryx Social Labs Private Limited.

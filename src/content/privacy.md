@@ -7,34 +7,42 @@ Blend'n is an app for meeting people at real events. At an event you join its ro
 ## The short version
 
 - In rooms you're anonymous by default, but not invisible. Anyone signed in can see your exact age, your city, your interests and your field of work.
-- Organisers see the real names of people who checked in to, or RSVP'd to, their past events. They also see how often each person came or didn't turn up.
+- Organisers never see your name, email address, phone number or photos. In their dashboard you're a pseudonymous label, with counts of how often you came, RSVP'd or didn't turn up.
 - We take your precise GPS location when you check in. While you're in a room with the app open, we take it again about every 5 minutes. We never show it to other people. We keep it until you delete your account.
 - Room messages go to OpenAI for safety screening and to produce event feedback for organisers. Direct messages don't.
-- Some things are kept after you delete your account, including your messages. See [How long we keep things](#how-long-we-keep-things).
+- Some things are kept after you delete your account, including your messages. Your registration details are kept for 180 days in restricted storage, as Indian law requires. See [How long we keep things](#how-long-we-keep-things).
 - You can delete your account in the app at any time.
 
 ## Who we are and how to contact us
 
-Blend'n is run by [[LEGAL ENTITY NAME — confirm spelling]], a company registered in India ("we", "us", "our").
+Blend'n is built by Matrix Social Labs. The company that runs it, and is responsible for your personal data, is Matryx Social Labs Private Limited, registered in India ("we", "us", "our").
 
-- Registered address: [[REGISTERED ADDRESS]]
-- Privacy questions and requests: privacy@blendn.app
+- Registered address: No 12, 11th Cross, near Kittur Rani Chennamma Road, Bendre Nagar, Banashankari 2nd Stage, Bangalore South, Bengaluru, Karnataka 560070, India
+- Privacy questions, and requests about your data or deleting your account: privacy@blendn.app
+- Complaints: grievance@blendn.app
 
 ### Grievance officer
 
-Under India's Information Technology Rules 2021 and the Digital Personal Data Protection Act 2023 (the DPDP Act), you can complain to our grievance officer:
+Under India's Information Technology Rules 2021 (the IT Rules) and the Digital Personal Data Protection Act 2023 (the DPDP Act), you can complain to our grievance officer:
 
-- Name: [[GRIEVANCE OFFICER NAME]]
-- Email: privacy@blendn.app
-- Post: [[REGISTERED ADDRESS]]
+- Name: Likhith Gowda, Chief Operating Officer
+- Email: grievance@blendn.app
+- Post: the registered address above
 
-We'll acknowledge a complaint within [[PROPOSED: 24 hours]] and aim to resolve it within [[PROPOSED: 15 days]].
+We acknowledge a complaint within 24 hours and resolve it within 15 days.
+
+Some complaints are faster:
+
+- **Intimate images and impersonation.** If content shows you nude or partly nude, exposes your private area, shows you in a sexual act, or impersonates you (including morphed images), we act to remove it within 24 hours of your complaint.
+- **Other unlawful content.** A request to remove other unlawful content is resolved within 72 hours.
 
 ## What this policy covers
 
 - The Blend'n app for iPhone and Android.
 - The Blend'n dashboard, used by event organisers, venue owners and sponsors.
 - Our website, www.blendn.app.
+
+Blend'n is offered only in India. This policy is governed by Indian law: the DPDP Act 2023, and the Information Technology Act 2000 and its Rules.
 
 It doesn't cover services that other companies run, even when you reach them through Blend'n. Examples are Google or Apple sign-in, Apple TestFlight, maps apps and your calendar.
 
@@ -146,22 +154,24 @@ You can add friends only by sharing your invite link. There's no search. Your fr
 
 Anyone signed in who opens your invite link sees your name and a photo. Share it only with people you know.
 
-### Organisers and venue owners
+### What organisers, venue owners and sponsors see
+
+**They never see your name, email address, phone number or photos.** In their dashboard you appear only as a pseudonymous label. The label stays the same across that organisation's events, but it's different for every organisation.
 
 Organisers can see:
 
-- **your real name, if you checked in to one of their past events, or RSVP'd "going" or "maybe" to one.** With it, they see how many of their events you went to, RSVP'd to and missed, and when you last came. They never see your email address;
-- room messages under your pseudonym, including messages flagged for moderation. Their tools also get an internal account number with each message. It isn't your name;
+- your label, with how many of their events you went to, RSVP'd to and missed, and when you were last there;
+- room messages under your pseudonym, including messages flagged for moderation. Their tools also get an internal account number with each message. It isn't your name or contact details;
 - when people checked in, headcounts, how long people stayed, and ratings for their events. Their data exports show a code for each person instead of a name;
 - labels for how people felt about the event, made from room messages (see [OpenAI](#openai)).
 
-A venue owner who has claimed a venue gets the room tools for events there that started after the claim. They also get check-in times and ratings for those events. They don't get the named attendee list.
+A venue owner who has claimed a venue gets the room tools for events there that started after the claim. They also get check-in times and ratings for those events.
 
 Organisers never see your precise location.
 
 ### Our team
 
-Our admins can see your account details, including your email address, phone number and age. Our tools show your age, not your date of birth. Admins see reported content. For a reported direct message, that includes its text and the sender's real name and email address. They also see moderation records and our security log.
+Our own staff, the platform admins, can see your account details for safety and moderation, including your email address, phone number and age. Our tools show your age, not your date of birth. Admins see reported content. For a reported direct message, that includes its text and the sender's real name and email address. They also see moderation records and our security log. After you delete your account, only they can open your registration details in restricted storage, and only for legal or safety requests.
 
 ## Location
 
@@ -232,19 +242,19 @@ We only send service emails: password resets and, for organisers, application up
 
 ## The services we use
 
-These companies process data for us to run Blend'n:
+These companies process data for us to run Blend'n. We use them under their business and data-processing terms.
 
 | Service | What they get | Why | Where |
 |---|---|---|---|
-| Railway | Everything we store, all traffic to our servers, and server logs | Hosting our servers and database | [[CONFIRM: region]] |
-| Tigris | Profile photos, any chat media, venue claim documents | File storage | [[CONFIRM: region; set to "auto"]] |
+| Railway | Everything we store, all traffic to our servers, and server logs | Hosting our servers and database | Singapore |
+| Railway (Redis) | IP addresses, account IDs, email addresses entered for password resets, and temporary sign-in and password-reset data | Rate limits, and short-lived sign-in and password-reset data | United States |
+| Tigris | Profile photos, any chat media, venue claim documents | File storage | Global. Files are served from locations near the viewer |
 | OpenAI | The text of room messages and board posts; links to photos and room images | Moderation and event feedback | USA |
 | Expo | Your push token and the notification text | Sending push notifications | USA |
-| Sentry | Error reports: an internal account ID (not your name or email), device and app details, and recent app activity, including the web addresses the app called | Finding and fixing bugs | [[CONFIRM: region]] |
+| Sentry | Error reports: an internal account ID (not your name or email), device and app details, and recent app activity, including the web addresses the app called | Finding and fixing bugs | United States |
 | Resend | Your email address, your name and the email itself | Sending service emails | USA |
 | Slack | Demo request details (organisers only) | Telling our team about new requests | USA |
-| Vercel | Visits to www.blendn.app | Hosting the website and counting visits | [[CONFIRM: region]] |
-| [[CONFIRM: Redis provider, or delete this row]] | IP addresses, account IDs, and email addresses entered for password resets | Rate limits | [[CONFIRM: region]] |
+| Vercel | Visits to www.blendn.app | Hosting the website and counting visits | Global |
 
 These services decide for themselves how they use data, under their own policies:
 
@@ -262,17 +272,20 @@ The app has no advertising or analytics SDKs. We don't collect your advertising 
 
 ## International transfers
 
-Some of the services we use are outside India, mainly in the United States. Our servers are in [[CONFIRM: Railway region]]. We send data abroad only to services that need it to run Blend'n. [[CONFIRM: data processing terms are in place with each service above]] The DPDP Act allows transfers outside India unless the Government of India restricts transfers to that country.
+Our servers and database are in Singapore. Some providers process data in the United States: Railway's Redis service, Sentry, OpenAI, Expo, Resend and Slack. Tigris and Vercel run global networks.
+
+We send data abroad only to services that need it to run Blend'n, under their business and data-processing terms. The DPDP Act allows transfers outside India unless the Government of India restricts transfers to that country.
 
 ## How long we keep things
 
 | Data | How long |
 |---|---|
 | Account and profile details, photos | Until you delete them or your account |
+| Registration details after you delete your account: name, email address, phone number (if you gave one), date of birth, when the account was created and closed, and how you signed up (email, Google or Apple) | 180 days in restricted storage, then deleted automatically. Only our team can access it, and only for legal or safety requests. The IT Rules require this |
 | Check-in coordinates, and your last position in a room | Until you delete your account |
 | The record of your check-ins and time in rooms (no coordinates) | Indefinitely, including after you delete your account |
 | Refused check-ins (the reason and the distance, no coordinates) | Indefinitely, including after you delete your account |
-| Your position while browsing | Not saved in our database. In server logs and error reports until [[RETENTION PERIOD]] |
+| Your position while browsing | Not saved in our database. In server logs and error reports for up to 90 days |
 | Room messages | Indefinitely, including after you delete your account (under your pseudonym) |
 | Direct messages | Indefinitely, including after an unmatch, a block or account deletion |
 | Photos or videos posted in chats | Indefinitely, including after you delete your account |
@@ -282,12 +295,13 @@ Some of the services we use are outside India, mainly in the United States. Our 
 | Saved events, likes, matches, reactions, poll votes | Indefinitely, including after you delete your account |
 | Event ratings and reviews, and ratings of people you met | Indefinitely, including after you delete your account |
 | Event board posts | Until you delete your account |
+| Content removed for breaking the rules, with its records | At least 180 days, as the IT Rules require. Today we keep it indefinitely |
 | Reports, blocks and moderation records | Indefinitely, including after you delete your account |
 | In-app notifications | 30 days once read, 90 days if unread |
 | Usage events | 180 days |
 | Sign-in sessions | Up to 30 days |
 | Security log, including IP addresses | Indefinitely, including after you delete your account |
-| Server logs and error reports | Until [[RETENTION PERIOD]] |
+| Server logs and error reports | Up to 90 days |
 | Organisation details and venue claim documents | Indefinitely |
 | Demo requests | Indefinitely |
 | A stripped-down record of a deleted account: an internal ID, account type, sign-up date, settings switches and any suspension | Indefinitely, so a deleted account can't be used again |
@@ -335,25 +349,11 @@ Email privacy@blendn.app to:
 - correct or update your data;
 - delete your data or your account;
 - withdraw consent you gave us (this may mean closing your account);
-- nominate someone to act for you if you die or can't act for yourself;
-- make a complaint.
+- nominate someone to exercise these rights for you if you die or can't act for yourself (DPDP Act, section 14).
 
-Write from your account's email address so we can confirm it's you. We'll reply within [[PROPOSED: 30 days]].
+Write from your account's email address so we can confirm it's you. We'll reply within 30 days.
 
-If you're not happy with our answer, contact our grievance officer (see [Who we are](#who-we-are-and-how-to-contact-us)). If that doesn't resolve it, you can complain to the Data Protection Board of India.
-
-### If you're in the EEA or UK
-
-[[CONFIRM: do we serve EEA/UK users?]]
-
-If you are, the GDPR or UK GDPR gives you the rights above. It also gives you the rights to restrict or object to how we use your data, and to get your data in a portable format. Our legal bases are:
-
-- our contract with you, to run Blend'n;
-- our legitimate interests, for safety, security and understanding how Blend'n is used;
-- your consent, for location and optional profile details such as your orientation;
-- legal obligations.
-
-You can complain to your local data protection authority. In the UK, that's the ICO.
+To complain, write to our grievance officer at grievance@blendn.app (see [Who we are](#who-we-are-and-how-to-contact-us)). If that doesn't resolve it, you can complain to the Data Protection Board of India.
 
 ## Age
 
@@ -367,9 +367,9 @@ If you think someone under 18 is using Blend'n, report them in the app or email 
 
 - The website has no forms and no accounts. It links to the iPhone beta on Apple's TestFlight. The Android beta is coming soon.
 - We don't set cookies on the website.
-- Vercel hosts it, and Vercel Web Analytics counts page visits. [[CONFIRM: Vercel Web Analytics sets no cookies]]
+- Vercel hosts it on its global network. Vercel Web Analytics counts page visits. It sets no cookies and doesn't identify you.
 - Fonts load from Google Fonts and Fontshare, which see your IP address.
-- Friend invite links (www.blendn.app/f/…) open the app. The page address, including the invite code, can appear in our hosting and analytics records.
+- Friend invite links (www.blendn.app/f/…) open the app. Analytics records them without the invite code, but the full address can appear in our hosting logs.
 - We used to run a waitlist on the website. The form is gone, and the database that held the sign-ups has been deleted.
 
 ### The dashboard
@@ -391,4 +391,4 @@ The app doesn't use cookies. It stores your sign-in tokens and settings on your 
 
 ## Changes to this policy
 
-When we change this policy, we'll update the date at the top. If a change matters, we'll tell you in the app before it takes effect. [[CONFIRM: how in-app notice is delivered]]
+When we change this policy, we'll update the date at the top. If a change matters, we'll email you before it takes effect.
