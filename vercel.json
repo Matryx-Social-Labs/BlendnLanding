@@ -6,6 +6,7 @@
       "headers": { "Content-Type": "application/json" },
       "continue": true
     },
+    { "src": "^/f/(.*)$", "dest": "/invite.html" },
     { "handle": "filesystem" },
     { "src": "/.*", "dest": "/index.html" }
   ]

@@ -25,4 +25,13 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rollupOptions: {
+      // invite.html is the same app with the invite's share-card tags; vercel.json serves it for /f/*.
+      input: {
+        main: path.resolve(__dirname, "index.html"),
+        invite: path.resolve(__dirname, "invite.html"),
+      },
+    },
+  },
 }));

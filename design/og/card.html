@@ -1,0 +1,53 @@
+<!doctype html>
+<!--
+  Source of the share cards in public/og/. Rendered at 1200x630 by
+  scripts/render-og.mjs: #default -> og-default.png, #invite -> og-invite.png.
+  The invite card goes on every /f/<token> link, so it must never carry a name,
+  a token or anything else about the person who sent it.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700,900&display=block">
+<style>
+  html, body { margin: 0; }
+  .card {
+    position: relative; overflow: hidden; box-sizing: border-box;
+    width: 1200px; height: 630px; padding: 72px 80px;
+    display: flex; flex-direction: column;
+    color: #fff; font-family: Satoshi, sans-serif;
+    /* The app icon's gradient: orange top left to purple bottom right. */
+    background: linear-gradient(135deg, #F05423 0%, #BF5A6D 55%, #915DA7 100%);
+  }
+  .white { filter: brightness(0) invert(1); }
+  .watermark { position: absolute; right: -70px; bottom: -120px; height: 720px; opacity: 0.13; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .lockup { height: 60px; }
+  .chip {
+    padding: 8px 20px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.6);
+    background: rgba(255,255,255,0.12); font-size: 24px; font-weight: 700; letter-spacing: 0.01em;
+  }
+  h1 { margin: auto 0 0; max-width: 900px; font-size: 84px; line-height: 1.02; font-weight: 900; letter-spacing: -0.025em; }
+  p { margin: 22px 0 0; max-width: 760px; font-size: 32px; line-height: 1.3; font-weight: 500; opacity: 0.92; }
+  .url { margin-top: 40px; font-size: 26px; font-weight: 700; opacity: 0.85; }
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="watermark white" src="../../public/brand/blendn-mark.svg" alt="">
+  <div class="top">
+    <img class="lockup white" src="../../public/brand/blendn-lockup.svg" alt="Blend'n">
+    <div class="chip" data-card="invite">Friend invite</div>
+  </div>
+  <h1 data-card="default">Where events meet serendipity</h1>
+  <h1 data-card="invite">You’re invited to Blend’n</h1>
+  <p data-card="default">Discover events in your city and meet the people who are there.</p>
+  <p data-card="invite">A friend wants to add you. Open the link in the app to see who it is.</p>
+  <div class="url">blendn.app</div>
+</div>
+<script>
+  const card = location.hash.slice(1) || "default";
+  document.querySelectorAll("[data-card]").forEach((el) => { if (el.dataset.card !== card) el.remove(); });
+</script>
+</body>
+</html>
