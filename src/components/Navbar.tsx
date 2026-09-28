@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
+import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AndroidBeta from "@/components/AndroidBeta";
@@ -9,9 +10,13 @@ import { IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  // Off the home page (the policy pages), section links lead back to it.
+  const onHome = useLocation().pathname === "/";
+  const sectionHref = (id: string) => (onHome ? `#${id}` : `/#${id}`);
+  // Only the home page has sections to highlight.
   const [activeSection, setActiveSection] = useState<
-    "home" | "features" | "how" | "contact"
-  >("home");
+    "home" | "features" | "how" | "contact" | null
+  >(onHome ? "home" : null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -45,6 +50,7 @@ const Navbar = () => {
 
   // Determine active section for highlighting nav links
   useEffect(() => {
+    if (!onHome) return;
     const getPageOffset = (el: HTMLElement | null) => {
       if (!el) return Infinity;
       const rect = el.getBoundingClientRect();
@@ -88,7 +94,7 @@ const Navbar = () => {
       window.removeEventListener("scroll", computeActive);
       window.removeEventListener("resize", computeActive);
     };
-  }, []);
+  }, [onHome]);
 
   const scrollToTop = () => {
     window.scrollTo({
@@ -106,17 +112,20 @@ const Navbar = () => {
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 overflow-visible min-h-[20px] bg-transparent border-transparent"
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 overflow-visible min-h-[20px]",
+        // The home hero sits behind a transparent bar; plain pages scroll text under it, so give it a surface.
+        onHome ? "bg-transparent border-transparent" : "bg-white/90 backdrop-blur border-b border-gray-100"
       )}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 min-h-[20px] relative">
         {/* Left: Logo */}
         <div className="flex items-center gap-2">
-          <a
-            href="#top"
+          <Link
+            to="/"
             className="inline-flex items-center gap-2 py-3 fadeIn stagger-1"
             aria-label="Blend'n home"
             onClick={(e) => {
+              if (!onHome) return;
               e.preventDefault();
               scrollToTop();
             }}
@@ -138,13 +147,13 @@ const Navbar = () => {
               height={36}
               loading="eager"
             />
-          </a>
+          </Link>
         </div>
 
         {/* Center: Desktop Navigation (absolute centered on desktop) */}
         <nav className="hidden md:flex items-center gap-2 absolute left-1/2 -translate-x-1/2" aria-label="Primary">
           <a
-            href="#"
+            href="/"
             className={cn(
               "inline-flex items-center px-3 py-1.5 rounded-full text-sm transition-all backdrop-blur shadow-sm fadeIn stagger-2",
               activeSection === "home"
@@ -153,6 +162,7 @@ const Navbar = () => {
             )}
             aria-current={activeSection === "home" ? "page" : undefined}
             onClick={(e) => {
+              if (!onHome) return;
               e.preventDefault();
               scrollToTop();
             }}
@@ -160,7 +170,7 @@ const Navbar = () => {
             Home
           </a>
           <a
-            href="#features"
+            href={sectionHref("features")}
             className={cn(
               "inline-flex items-center px-3 py-1.5 rounded-full text-sm transition-all backdrop-blur shadow-sm fadeIn stagger-3",
               activeSection === "features"
@@ -172,7 +182,7 @@ const Navbar = () => {
             Features
           </a>
           <a
-            href="#faq"
+            href={sectionHref("faq")}
             className={cn(
               "inline-flex items-center px-3 py-1.5 rounded-full text-sm transition-all backdrop-blur shadow-sm fadeIn stagger-4 whitespace-nowrap",
               activeSection === "how"
@@ -184,7 +194,7 @@ const Navbar = () => {
             How it works
           </a>
           <a
-            href="#footer"
+            href={sectionHref("footer")}
             className={cn(
               "inline-flex items-center px-3 py-1.5 rounded-full text-sm transition-all backdrop-blur shadow-sm",
               activeSection === "contact"
@@ -192,7 +202,7 @@ const Navbar = () => {
                 : "bg-white/70 text-gray-800 hover:bg-white"
             )}
             aria-current={activeSection === "contact" ? "true" : undefined}
-            onClick={() => setActiveSection("contact")}
+            onClick={() => onHome && setActiveSection("contact")}
           >
             Contact
           </a>
@@ -243,13 +253,14 @@ const Navbar = () => {
         </button>
         <nav className="w-full max-w-sm flex flex-col items-center gap-3">
           <a
-            href="#"
+            href="/"
             className={cn(
               "w-full text-center text-xl font-medium py-4 px-4 rounded-xl",
               activeSection === "home" ? "bg-gray-900 text-white" : "bg-gray-50 hover:bg-gray-100 text-gray-900"
             )}
             aria-current={activeSection === "home" ? "page" : undefined}
             onClick={(e) => {
+              if (!onHome) return;
               e.preventDefault();
               scrollToTop();
               setIsMenuOpen(false);
@@ -259,7 +270,7 @@ const Navbar = () => {
             Home
           </a>
           <a
-            href="#features"
+            href={sectionHref("features")}
             className={cn(
               "w-full text-center text-xl font-medium py-4 px-4 rounded-xl",
               activeSection === "features" ? "bg-gray-900 text-white" : "bg-gray-50 hover:bg-gray-100 text-gray-900"
@@ -273,7 +284,7 @@ const Navbar = () => {
             Features
           </a>
           <a
-            href="#faq"
+            href={sectionHref("faq")}
             className={cn(
               "w-full text-center text-xl font-medium py-4 px-4 rounded-xl whitespace-nowrap",
               activeSection === "how" ? "bg-gray-900 text-white" : "bg-gray-50 hover:bg-gray-100 text-gray-900"
@@ -287,7 +298,7 @@ const Navbar = () => {
             How it works
           </a>
           <a
-            href="#footer"
+            href={sectionHref("footer")}
             className={cn(
               "w-full text-center text-xl font-medium py-4 px-4 rounded-xl",
               activeSection === "contact" ? "bg-gray-900 text-white" : "bg-gray-50 hover:bg-gray-100 text-gray-900"

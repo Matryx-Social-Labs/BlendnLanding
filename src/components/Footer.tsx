@@ -1,17 +1,28 @@
 
 import React from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Instagram } from "lucide-react";
 import AndroidBeta from "@/components/AndroidBeta";
 import { IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
 
+const POLICIES = [
+  { to: "/privacy", label: "Privacy" },
+  { to: "/community-guidelines", label: "Community guidelines" },
+  { to: "/delete-account", label: "Delete account" },
+];
+
 const Footer = () => {
+  // Off the home page (the policy pages), section links lead back to it.
+  const onHome = useLocation().pathname === "/";
+  const sectionHref = (id: string) => (onHome ? `#${id}` : `/#${id}`);
+
   return (
     <footer id="footer" className="w-full border-t bg-white">
       <div className="section-container">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Brand + Tagline */}
           <div className="space-y-4">
-            <a href="#top" className="inline-flex items-center gap-3" aria-label="Blend'n home">
+            <a href={sectionHref("top")} className="inline-flex items-center gap-3" aria-label="Blend'n home">
               <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-9 md:h-10 w-auto" loading="lazy" width={141} height={40} />
             </a>
             <p className="text-gray-600 text-sm leading-relaxed max-w-sm">
@@ -25,12 +36,12 @@ const Footer = () => {
             <h3 className="text-sm font-semibold text-gray-900 mb-3">Explore</h3>
             <ul className="space-y-1.5 sm:space-y-2 text-base md:text-lg">
               <li>
-                <a href="#features" className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
+                <a href={sectionHref("features")} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
                   Features
                 </a>
               </li>
               <li>
-                <a href="#faq" className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
+                <a href={sectionHref("faq")} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
                   FAQ
                 </a>
               </li>
@@ -87,6 +98,13 @@ const Footer = () => {
           <p className="text-xs text-gray-500">
             © {new Date().getFullYear()} Blendn. A product of Matrix Social Labs.
           </p>
+          <nav aria-label="Policies" className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
+            {POLICIES.map(({ to, label }) => (
+              <Link key={to} to={to} className="text-gray-500 hover:text-pulse-500 transition-colors">
+                {label}
+              </Link>
+            ))}
+          </nav>
           <p className="text-xs text-gray-500">
             Site by {" "}
             <a
