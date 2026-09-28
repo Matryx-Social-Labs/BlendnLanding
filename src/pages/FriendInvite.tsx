@@ -1,7 +1,8 @@
 import React from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowRight, Link2, ShieldCheck, UserPlus } from "lucide-react";
-import WaitlistDialog from "@/components/WaitlistDialog";
+import AndroidBeta from "@/components/AndroidBeta";
+import { IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
 
 /**
  * https://www.blendn.app/f/<token> — a friend invite, for anyone who opened it
@@ -41,13 +42,12 @@ const FriendInvite: React.FC = () => {
       <div className="absolute -top-[10%] -right-[5%] w-1/2 h-[70%] bg-pulse-gradient opacity-20 blur-3xl rounded-full" />
 
       <div className="relative mx-auto flex max-w-3xl flex-col items-center text-center">
-        <Link to="/" className="flex items-center gap-3" aria-label="Blend'n home">
-          <img src="/brand/blendn-monogram.svg" alt="" className="h-12 w-auto" />
-          <span className="font-display text-3xl font-bold tracking-tight text-gray-900">Blend&apos;n</span>
+        <Link to="/" aria-label="Blend'n home">
+          <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-11 w-auto" width={155} height={44} />
         </Link>
 
         <div className="pulse-chip mt-10 opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
-          <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-pulse-500 text-white">
+          <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-pulse-500 text-[#0D0C0C]">
             <UserPlus className="h-3 w-3" />
           </span>
           <span>Friend invite</span>
@@ -74,16 +74,20 @@ const FriendInvite: React.FC = () => {
           {valid ? (
             <a
               href={`blendn://f/${token}`}
-              className="group flex w-full items-center justify-center rounded-full border border-white bg-[#FE5C02] px-6 py-4 text-sm text-white sm:w-auto"
+              className="group flex w-full items-center justify-center rounded-full border border-white bg-[#F97316] hover:bg-[#EA6A10] px-6 py-4 text-sm font-bold text-[#0D0C0C] sm:w-auto"
             >
               Open in Blend&apos;n
               <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
             </a>
           ) : null}
-          <WaitlistDialog>
-            <button className="button-secondary w-full bg-white/70 sm:w-auto">Don&apos;t have it yet? Join the waitlist</button>
-          </WaitlistDialog>
+          <a href={IOS_BETA_URL} {...NEW_TAB} className="button-secondary w-full bg-white/70 text-center sm:w-auto">
+            Don&apos;t have it yet? Get the iOS beta
+          </a>
         </div>
+        <AndroidBeta
+          linkClassName="button-secondary mt-3 w-full bg-white/70 text-center sm:w-auto"
+          noteClassName="mt-3 text-sm text-gray-600"
+        />
 
         <ul className="mt-12 grid w-full gap-3 text-left sm:grid-cols-3">
           {STEPS.map(({ icon: Icon, title, body }) => (

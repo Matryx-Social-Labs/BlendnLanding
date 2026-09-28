@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SmoothCursor } from "@/components/ui/smooth-cursor";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import React, { useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
@@ -11,7 +11,10 @@ import UnsubscribeSuccess from "./pages/UnsubscribeSuccess";
 import Unsubscribe from "./pages/Unsubscribe";
 import FriendInvite from "./pages/FriendInvite";
 import { inject } from "@vercel/analytics"
+import { redactInviteToken } from "@/lib/analytics";
 const queryClient = new QueryClient();
+// The policy pages and their Markdown renderer load only when one is opened, not with the home page.
+const MarkdownPage = lazy(() => import("./components/MarkdownPage"));
 
 const App = () => {
   const [enableCursor, setEnableCursor] = useState(false);
@@ -26,7 +29,7 @@ const App = () => {
     setEnableCursor(hasFinePointer && hasHover && !prefersReducedMotion);
     
     // Initialize Vercel Analytics
-    inject();
+    inject({ beforeSend: redactInviteToken });
   }, []);
 
   return (
@@ -37,14 +40,19 @@ const App = () => {
 
         <Sonner />
         <BrowserRouter>
+          <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/unsubscribe-success" element={<UnsubscribeSuccess />} />
             <Route path="/f/:token" element={<FriendInvite />} />
+            <Route path="/privacy" element={<MarkdownPage page="privacy" />} />
+            <Route path="/community-guidelines" element={<MarkdownPage page="community-guidelines" />} />
+            <Route path="/delete-account" element={<MarkdownPage page="delete-account" />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>

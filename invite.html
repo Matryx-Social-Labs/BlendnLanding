@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!--
+  The same app as index.html, served for /f/<token> (vercel.json) so that link
+  previews show the invite card: crawlers read these tags and never run the app.
+  React Router still renders the FriendInvite page from the URL.
+
+  Nothing here may depend on the token: no og:url or canonical (both would point
+  a crawler at a different page than the one shared), and no third-party script,
+  since this page's URL is someone's invite.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>You're invited to Blend'n</title>
+    <meta name="description" content="A friend wants to add you on Blend'n. Open the link in the app to see who it is." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#F97316" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Blend'n" />
+    <meta property="og:title" content="You're invited to Blend'n" />
+    <meta property="og:description" content="A friend wants to add you. Open the link in the app to see who it is." />
+    <meta property="og:image" content="https://www.blendn.app/og/og-invite.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="You're invited to Blend'n" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="You're invited to Blend'n" />
+    <meta name="twitter:description" content="A friend wants to add you. Open the link in the app to see who it is." />
+    <meta name="twitter:image" content="https://www.blendn.app/og/og-invite.png" />
+    <meta name="twitter:image:alt" content="You're invited to Blend'n" />
+
+    <link rel="preload" as="image" href="/Header-background.webp" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

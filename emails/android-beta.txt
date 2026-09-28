@@ -1,0 +1,17 @@
+Android beta is here
+
+You asked us to tell you when Blend'n reached Android. It has. The beta is open on Google Play.
+
+Install it, find an event near you, and check in when you're there. Everyone in the room is really there. You're anonymous until it's mutual.
+
+Join the Android beta:
+https://play.google.com/apps/testing/com.matryxsociallabs.blendn
+
+Already on iPhone? Nothing changes for you. Your account works on both.
+
+The link opens Google Play. Beta builds update automatically. Blend'n is for people 18 and over.
+
+--
+You're getting this because you joined the Blend'n waitlist at blendn.app.
+Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}
+Blend'n is built by Matrix Social Labs, Bengaluru, India. Questions about your data: privacy@blendn.app

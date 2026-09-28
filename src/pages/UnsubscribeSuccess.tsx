@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { IOS_BETA_URL, NEW_TAB } from '@/lib/betaLinks';
 
 const UnsubscribeSuccess: React.FC = () => {
   return (
@@ -7,11 +8,7 @@ const UnsubscribeSuccess: React.FC = () => {
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
         {/* Logo */}
         <div className="mb-6">
-          <img 
-            src="/logo3.webp" 
-            alt="Blendn Logo" 
-            className="w-24 h-24 mx-auto"
-          />
+          <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-10 w-auto mx-auto" width={141} height={40} />
         </div>
 
         {/* Success Icon */}
@@ -62,10 +59,10 @@ const UnsubscribeSuccess: React.FC = () => {
 
         {/* Additional Info */}
         <p className="text-sm text-gray-500 mt-6">
-          Changed your mind? You can always{' '}
-          <Link to="/" className="text-purple-600 hover:underline">
-            rejoin the waitlist
-          </Link>
+          Changed your mind? You can still{' '}
+          <a href={IOS_BETA_URL} {...NEW_TAB} className="text-purple-600 hover:underline">
+            get the iOS beta
+          </a>
           .
         </p>
       </div>

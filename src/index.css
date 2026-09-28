@@ -18,7 +18,8 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    /* Web tokens from the design system: page #FBF8F6, accent #F97316 with ink #0D0C0C on it. */
+    --background: 24 38% 97%;
     --foreground: 222.2 84% 4.9%;
 
     --card: 0 0% 100%;
@@ -28,7 +29,8 @@
     --popover-foreground: 222.2 84% 4.9%;
 
     --primary: 24 95% 53%;
-    --primary-foreground: 210 40% 98%;
+    /* Ink, not white: white on #F97316 is 2.8:1 and fails AA; ink is 7.6:1. */
+    --primary-foreground: 0 4% 5%;
 
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
@@ -103,7 +105,10 @@
   }
 
   body {
-    @apply bg-white text-black font-sans antialiased;
+    @apply bg-background text-black font-sans antialiased;
+    /* Brockmann ships one face, Medium. Without this, every font-bold heading was a smeared,
+       browser-synthesised bold instead of the Medium the guidelines set for headlines. */
+    font-synthesis-weight: none;
   }
 
   /* Skip link for accessibility */
@@ -155,7 +160,7 @@
   }
 
   .pulse-chip {
-    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-pulse-100 text-pulse-600 border border-pulse-200;
+    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-pulse-100 text-[#0D0C0C] border border-pulse-200;
   }
   
   .section-container {
@@ -179,11 +184,11 @@
   }
   
   .button-primary {
-    @apply bg-pulse-500 hover:bg-pulse-600 text-white font-medium py-3 px-6 rounded-full transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-[1.02] active:scale-[0.98];
+    @apply bg-[#F97316] hover:bg-[#EA6A10] text-[#0D0C0C] font-bold py-3 px-6 rounded-full transition-colors duration-300 shadow-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#F97316]/50;
   }
 
   .button-secondary {
-    @apply bg-transparent border border-gray-300 hover:border-pulse-500 text-gray-800 hover:text-pulse-500 font-medium py-3 px-6 rounded-full transition-all duration-300;
+    @apply bg-transparent border border-[#CFC7C2] hover:border-[#0D0C0C] text-[#0D0C0C] font-medium py-3 px-6 rounded-full transition-colors duration-300;
   }
   
   .nav-link {

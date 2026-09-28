@@ -1,0 +1,80 @@
+<!doctype html>
+<!--
+  Local preview of the waitlist emails, after the design's Emails.html: pick an email,
+  see it light, dark or both. Dark is forced by rewriting the email's
+  "@media (prefers-color-scheme:dark)" to "@media all", which is what a dark-mode
+  client that honours the query shows.
+
+  Needs a plain static server, since it fetches the files: `python3 -m http.server 8000`
+  in the repo root, then http://localhost:8000/emails/. Not `npm run dev`: Vite parses
+  every .html it serves and refuses the emails' Outlook conditional comments.
+  The emails point their logos at https://www.blendn.app/brand/…; the preview takes
+  them from this checkout's public/brand/ so it works before the site is deployed.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blend'n emails · preview</title>
+<style>
+body{margin:0;background:#E4DDD8;font:15px/1.5 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#0D0C0C}
+header{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:12px 24px;background:#FBF8F6;border-bottom:1px solid #CFC7C2}
+.group{display:flex;gap:4px}
+button{font:inherit;height:36px;padding:0 14px;border-radius:999px;border:1px solid #CFC7C2;background:transparent;color:#0D0C0C;cursor:pointer}
+button[aria-pressed="true"]{background:#F97316;border-color:#F97316;font-weight:700}
+button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(249,115,22,.5)}
+.meta{margin-left:auto;color:#4A4441}
+main{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;padding:24px}
+iframe{width:640px;max-width:100%;height:900px;border:0;border-radius:14px;background:#fff}
+</style>
+</head>
+<body>
+<header>
+  <div class="group" role="group" aria-label="Email" id="emails"></div>
+  <div class="group" role="group" aria-label="Mode" id="modes"></div>
+  <span class="meta" id="subject"></span>
+</header>
+<main id="frames"></main>
+<script type="module">
+const EMAILS = {
+  "ios-beta.html": "iOS beta",
+  "android-beta.html": "Android beta",
+};
+const MODES = ["Light", "Dark", "Both"];
+const state = { email: Object.keys(EMAILS)[0], mode: "Both" };
+
+function buttons(container, items, key) {
+  container.replaceChildren(
+    ...items.map(([value, label]) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.setAttribute("aria-pressed", String(state[key] === value));
+      b.onclick = () => ((state[key] = value), render());
+      return b;
+    }),
+  );
+}
+
+async function render() {
+  buttons(document.getElementById("emails"), Object.entries(EMAILS), "email");
+  buttons(document.getElementById("modes"), MODES.map((m) => [m, m]), "mode");
+  const response = await fetch(state.email);
+  if (!response.ok) throw new Error(`${state.email}: ${response.status}`);
+  const html = (await response.text()).replaceAll("https://www.blendn.app/brand/", "../public/brand/");
+  document.getElementById("subject").textContent =
+    "Subject: " + new DOMParser().parseFromString(html, "text/html").title;
+  const variants = { Light: html, Dark: html.replace("@media (prefers-color-scheme:dark)", "@media all") };
+  const shown = state.mode === "Both" ? ["Light", "Dark"] : [state.mode];
+  document.getElementById("frames").replaceChildren(
+    ...shown.map((mode) => {
+      const frame = document.createElement("iframe");
+      frame.title = `${EMAILS[state.email]}, ${mode.toLowerCase()}`;
+      frame.srcdoc = variants[mode];
+      return frame;
+    }),
+  );
+}
+render().catch((error) => (document.getElementById("frames").textContent = String(error)));
+</script>
+</body>
+</html>

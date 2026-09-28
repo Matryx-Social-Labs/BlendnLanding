@@ -1,0 +1,17 @@
+The Blend'n beta is open on iPhone
+
+You joined the waitlist, so you're first in. Blend'n is now in beta on iPhone through TestFlight.
+
+Install it, find an event near you, and check in when you're there. Everyone in the room is really there. You're anonymous until it's mutual.
+
+Join the iOS beta:
+https://testflight.apple.com/join/V4HRASgg
+
+On Android? It's coming soon. We'll email you the day it's ready.
+
+The link opens TestFlight. If you don't have it yet, the App Store will ask you to install it first. Blend'n is for people 18 and over.
+
+--
+You're getting this because you joined the Blend'n waitlist at blendn.app.
+Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}
+Blend'n is built by Matrix Social Labs, Bengaluru, India. Questions about your data: privacy@blendn.app

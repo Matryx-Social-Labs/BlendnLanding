@@ -1,0 +1,99 @@
+<!doctype html>
+<!--
+  Source of the share cards, from the Claude Design project "OG Cards.html".
+  Each <section class="card"> is 1200x630; scripts/render-og.mjs screenshots it:
+
+    #og-default  site default          -> public/og/og-default.png  (index.html)
+    #og-invite   friend invite, /f/... -> public/og/og-invite.png   (invite.html)
+    #og-beta     beta on iPhone        -> public/og/og-beta.png
+    #og-event    event share           -> on demand: --event '{json}' --photo <path>
+
+  Open this file in a browser to preview all four; tick the box to see the 1080x520
+  safe area every line of text must stay inside (the script checks it too).
+
+  The invite card goes on every /f/<token> link, so it must never carry a name,
+  a token or anything else about the person who sent it.
+
+  Logos are the repo's vector lockups from the Illustrator master, standing in for
+  the design's PNGs: blendn-lockup.svg (dark wordmark) on light cards,
+  blendn-lockup-dark.svg (white wordmark) on dark ones. Never redraw the wordmark.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blend'n Open Graph cards</title>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=block">
+<style>
+@font-face{font-family:Brockmann;src:url("../../public/brockmann-medium-webfont.ttf") format("truetype");font-weight:500;font-style:normal;font-display:block}
+body{margin:0;padding:24px 60px 60px;background:#E4DDD8;font-family:Satoshi,system-ui,sans-serif;color:#0D0C0C}
+.lbl{display:block;margin:36px 0 10px;font:500 13px/1 Satoshi,sans-serif;color:#6B6461;letter-spacing:0.02em}
+.card{position:relative;width:1200px;height:630px;overflow:hidden;background:#FBF8F6}
+.logo{position:absolute;left:60px;top:55px;height:44px;display:block}
+.url{position:absolute;left:60px;bottom:55px;font:500 22px/1 Satoshi,sans-serif;letter-spacing:0.01em;color:#0D0C0C}
+.h{position:absolute;left:60px;margin:0;font:500 68px/1.06 Brockmann,Satoshi,sans-serif;letter-spacing:-0.02em;color:#0D0C0C;width:720px;text-wrap:pretty}
+.sub{position:absolute;left:60px;margin:0;font:400 27px/1.35 Satoshi,sans-serif;color:#4A4441;width:640px;text-wrap:pretty}
+.mark{position:absolute;display:block}
+.wash{position:absolute;inset:0;background:radial-gradient(60% 90% at 96% 30%,rgba(249,115,22,0.22),rgba(249,115,22,0) 70%),radial-gradient(45% 70% at 80% 100%,rgba(145,93,167,0.14),rgba(145,93,167,0) 70%)}
+.dark{background:#0F0E0E}.dark .h,.dark .url{color:#fff}.dark .sub{color:#CFC8C4}
+.pill{position:absolute;left:60px;display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;background:#FF906D;color:#5B1600;font:700 17px/1 Satoshi,sans-serif;letter-spacing:0.02em}
+.safe{position:absolute;left:60px;top:55px;width:1080px;height:520px;outline:1px dashed rgba(240,84,35,0.7);pointer-events:none;display:none}
+body.guides .safe{display:block}
+#g{display:inline-flex;align-items:center;gap:8px;font:500 13px/1 Satoshi,sans-serif;background:#fff;border:1px solid #E4DDD8;border-radius:999px;padding:8px 14px;cursor:pointer;user-select:none}
+/* Event data varies: the title stops at three lines and the details at one, so neither can leave the safe area. */
+#og-event .h{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#og-event .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#og-event-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dot{color:#B8B0AC}
+</style>
+</head>
+<body>
+<label id="g"><input type="checkbox" onchange="document.body.classList.toggle('guides',this.checked)"> Show 1080×520 safe area</label>
+
+<span class="lbl">a · Site default (og:image for blendn.app)</span>
+<section class="card" id="og-default">
+<div class="wash"></div>
+<img class="mark" src="../../public/brand/blendn-mark.svg" alt="" style="right:-40px;top:60px;width:430px;opacity:0.95">
+<img class="logo" src="../../public/brand/blendn-lockup.svg" alt="Blend'n">
+<h1 class="h" style="top:238px">Where events meet serendipity</h1>
+<p class="sub" style="top:412px">Discover events in your city and meet the people who are there.</p>
+<span class="url">blendn.app</span>
+<div class="safe"></div>
+</section>
+
+<span class="lbl">b · Friend invite (/f/…)</span>
+<section class="card" id="og-invite">
+<div class="wash"></div>
+<img class="mark" src="../../public/brand/blendn-mark.svg" alt="" style="right:-40px;top:60px;width:430px;opacity:0.95">
+<img class="logo" src="../../public/brand/blendn-lockup.svg" alt="Blend'n">
+<h1 class="h" style="top:238px">You're invited to Blend'n</h1>
+<p class="sub" style="top:412px">A friend wants to add you.</p>
+<span class="url">blendn.app</span>
+<div class="safe"></div>
+</section>
+
+<span class="lbl">c · Event share (photo + dark scrim), rendered on demand</span>
+<section class="card dark" id="og-event">
+<img id="og-event-photo" alt="" hidden>
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,14,14,0.35) 0%,rgba(15,14,14,0.55) 45%,rgba(15,14,14,0.92) 100%)"></div>
+<img class="logo" src="../../public/brand/blendn-lockup-dark.svg" alt="Blend'n">
+<div style="position:absolute;left:60px;top:250px;width:1080px">
+<h1 class="h" id="og-event-title" style="position:static;font-size:60px;width:900px">Sunset Sessions: rooftop jazz and a very long queue for the bar</h1>
+<p class="sub" id="og-event-meta" style="position:static;margin-top:22px;color:#fff;font-weight:500;font-size:26px;width:auto">Sat 12 Oct · 7:00 pm <span class="dot">·</span> The Humming Tree <span class="dot">·</span> Bengaluru</p>
+</div>
+<span class="url">blendn.app</span>
+<div class="safe"></div>
+</section>
+
+<span class="lbl">d · Beta on iPhone</span>
+<section class="card dark" id="og-beta">
+<div style="position:absolute;inset:0;background:radial-gradient(55% 80% at 100% 20%,rgba(240,84,35,0.28),rgba(240,84,35,0) 70%),radial-gradient(45% 70% at 85% 100%,rgba(145,93,167,0.28),rgba(145,93,167,0) 70%)"></div>
+<img class="mark" src="../../public/brand/blendn-mark.svg" alt="" style="right:-40px;top:60px;width:430px">
+<img class="logo" src="../../public/brand/blendn-lockup-dark.svg" alt="Blend'n">
+<span class="pill" style="top:222px">TestFlight</span>
+<h1 class="h" style="top:288px;width:700px">Now in beta on iPhone</h1>
+<p class="sub" style="top:452px">Android is coming soon.</p>
+<span class="url">blendn.app</span>
+<div class="safe"></div>
+</section>
+</body>
+</html>

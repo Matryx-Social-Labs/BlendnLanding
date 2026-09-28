@@ -4,30 +4,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Blendn - Where Events Meet Serendipity</title>
+    <title>Blend'n: Where events meet serendipity</title>
     <meta name="description" content="Discover events in your city and connect with people around you—live, in real-time, and anonymously. No catfish. No cringey bios. Just vibes." />
     <meta name="author" content="Blendn" />
-    <link rel="canonical" href="https://blendn.app/" />
-    <meta name="theme-color" content="#FE5C02" />
-    <link rel="alternate" href="https://blendn.app/" hreflang="en" />
+    <link rel="canonical" href="https://www.blendn.app/" />
+    <meta name="theme-color" content="#F97316" />
+    <link rel="alternate" href="https://www.blendn.app/" hreflang="en" />
     
-    <!-- Open Graph / Facebook -->
+    <!-- Share cards: public/og/, rendered from design/og/cards.html by scripts/render-og.mjs.
+         /f/<token> links get invite.html instead, with the invite card (vercel.json). -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://blendn.app/" />
-    <meta property="og:title" content="Blendn - Where Events Meet Serendipity" />
+    <meta property="og:url" content="https://www.blendn.app/" />
+    <meta property="og:site_name" content="Blend'n" />
+    <meta property="og:title" content="Blend'n: Where events meet serendipity" />
     <meta property="og:description" content="Discover events in your city and connect with people around you—live, in real-time, and anonymously. No catfish. No cringey bios. Just vibes." />
-    <meta property="og:image" content="https://blendn.app/brandlogo.webp" />
-    <meta property="og:image:alt" content="Blendn logo" />
-    <meta property="og:site_name" content="Blendn" />
-    
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://blendn.app/" />
-    <meta property="twitter:title" content="Blendn - Where Events Meet Serendipity" />
-    <meta property="twitter:description" content="Discover events in your city and connect with people around you—live, in real-time, and anonymously. No catfish. No cringey bios. Just vibes." />
-    <meta property="twitter:image" content="https://blendn.app/brandlogo.webp" />
-    <meta name="twitter:image:alt" content="Blendn logo" />
-    
+    <meta property="og:image" content="https://www.blendn.app/og/og-default.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Blend'n: Where events meet serendipity" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Blend'n: Where events meet serendipity" />
+    <meta name="twitter:description" content="Discover events in your city and connect with people around you—live, in real-time, and anonymously. No catfish. No cringey bios. Just vibes." />
+    <meta name="twitter:image" content="https://www.blendn.app/og/og-default.png" />
+    <meta name="twitter:image:alt" content="Blend'n: Where events meet serendipity" />
+
     <!-- Additional Meta Tags -->
     <meta name="keywords" content="events, social, connect, meet people, local events, real-time, anonymous, dating, networking" />
     <meta name="robots" content="index, follow" />
@@ -47,8 +48,10 @@
       .skip-to-content:focus{left:8px;top:8px;width:auto;height:auto;overflow:visible;background:#000;color:#fff;padding:8px 12px;z-index:100}
     </style>
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <!-- Favicon: the app icon's composition (public/favicon.svg); the .ico and the touch icon for what cannot read SVG -->
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -56,8 +59,8 @@
         "@context": "https://schema.org",
         "@type": "Organization",
         "name": "Blendn",
-        "url": "https://blendn.app/",
-        "logo": "https://blendn.app/logo.svg",
+        "url": "https://www.blendn.app/",
+        "logo": "https://www.blendn.app/apple-touch-icon.png",
         "sameAs": [
           "https://www.instagram.com/blendn.social/"
         ]
@@ -68,7 +71,7 @@
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": "Blendn",
-        "url": "https://blendn.app/"
+        "url": "https://www.blendn.app/"
       }
     </script>
   </head>
@@ -76,8 +79,6 @@
   <body>
     <a href="#main" class="skip-to-content">Skip to main content</a>
     <div id="root"></div>
-    <!-- IMPORTANT: DO NOT REMOVE THIS SCRIPT TAG OR THIS VERY COMMENT! -->
-    <script src="https://cdn.gpteng.co/gptengineer.js" type="module"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

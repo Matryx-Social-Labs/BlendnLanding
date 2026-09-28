@@ -19,15 +19,13 @@ const Unsubscribe: React.FC = () => {
     
     if (!token) {
       setStatus('error');
-      setMessage('Missing unsubscribe token');
+      setMessage('This link is missing its unsubscribe code.');
       return;
     }
 
     // Handle unsubscribe directly using Supabase client
     const unsubscribe = async () => {
       try {
-        console.log('Processing unsubscribe for token:', token);
-        
         // Update the database directly
         const { data, error } = await supabase
           .from('waitlist_signups')
@@ -41,17 +39,16 @@ const Unsubscribe: React.FC = () => {
         if (error) {
           console.error('Supabase update error:', error);
           setStatus('error');
-          setMessage('Failed to unsubscribe. Please try again.');
+          setMessage('The unsubscribe service is not responding.');
           return;
         }
 
         if (!data || data.length === 0) {
           setStatus('error');
-          setMessage('Invalid unsubscribe token');
+          setMessage('We could not match this link to an address on the list.');
           return;
         }
 
-        console.log('Successfully unsubscribed:', data[0].email);
         setStatus('success');
         setMessage(`Successfully unsubscribed ${data[0].email} from the waitlist`);
         
@@ -63,7 +60,7 @@ const Unsubscribe: React.FC = () => {
       } catch (error) {
         console.error('Unsubscribe error:', error);
         setStatus('error');
-        setMessage('An error occurred. Please try again.');
+        setMessage('The unsubscribe service is not responding.');
       }
     };
 
@@ -75,11 +72,7 @@ const Unsubscribe: React.FC = () => {
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
           <div className="mb-6">
-            <img 
-              src="/logo3.webp" 
-              alt="Blendn Logo" 
-              className="w-24 h-24 mx-auto"
-            />
+            <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-10 w-auto mx-auto" width={141} height={40} />
           </div>
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">Processing your unsubscribe request...</p>
@@ -93,11 +86,7 @@ const Unsubscribe: React.FC = () => {
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
           <div className="mb-6">
-            <img 
-              src="/logo3.webp" 
-              alt="Blendn Logo" 
-              className="w-24 h-24 mx-auto"
-            />
+            <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-10 w-auto mx-auto" width={141} height={40} />
           </div>
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <svg 
@@ -114,8 +103,16 @@ const Unsubscribe: React.FC = () => {
               />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Unsubscribe Failed</h1>
-          <p className="text-gray-600 mb-6">{message}</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">We couldn't unsubscribe you here</h1>
+          <p className="text-gray-600 mb-3">{message}</p>
+          {/* The waitlist's Supabase project is gone, so this is the path that works: a person reads the email. */}
+          <p className="text-gray-600 mb-6">
+            To be removed from the list, email{' '}
+            <a href="mailto:privacy@blendn.app?subject=Unsubscribe" className="text-purple-600 hover:underline">
+              privacy@blendn.app
+            </a>{' '}
+            and we'll take you off it.
+          </p>
           <button
             onClick={() => navigate('/')}
             className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:from-purple-700 hover:to-blue-700 transition-all duration-200"
@@ -131,11 +128,7 @@ const Unsubscribe: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
         <div className="mb-6">
-          <img 
-            src="/logo3.webp" 
-            alt="Blendn Logo" 
-            className="w-24 h-24 mx-auto"
-          />
+          <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-10 w-auto mx-auto" width={141} height={40} />
         </div>
         <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
           <svg 

@@ -8,12 +8,6 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
-    proxy: {
-      "/api": {
-        target: "http://localhost:3000",
-        changeOrigin: true,
-      },
-    },
   },
   plugins: [
     react(),
@@ -23,6 +17,15 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+    },
+  },
+  build: {
+    rollupOptions: {
+      // invite.html is the same app with the invite's share-card tags; vercel.json serves it for /f/*.
+      input: {
+        main: path.resolve(__dirname, "index.html"),
+        invite: path.resolve(__dirname, "invite.html"),
+      },
     },
   },
 }));
