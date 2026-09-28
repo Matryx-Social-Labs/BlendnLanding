@@ -113,32 +113,29 @@ const Navbar = () => {
         <div className="flex items-center gap-2">
           <a
             href="#top"
-            className="inline-flex items-center gap-2 fadeIn stagger-1"
-            aria-label="Blendn home"
+            className="inline-flex items-center gap-2 py-3 fadeIn stagger-1"
+            aria-label="Blend'n home"
             onClick={(e) => {
               e.preventDefault();
               scrollToTop();
             }}
           >
-            {/* Mobile logo */}
+            {/* The mark alone on mobile, the full lockup from md up */}
             <img
-              src="/logo2.webp"
-              alt="Blendn logo"
-              className="h-16  w-auto md:hidden"
-              width={160}
-              height={48}
+              src="/brand/blendn-mark.svg"
+              alt="Blend'n"
+              className="h-9 w-auto md:hidden"
+              width={31}
+              height={36}
               loading="eager"
-              decoding="async"
             />
-            {/* Desktop logo */}
             <img
-              src="/brandlogo.webp"
-              alt="Blendn logo"
-              className="hidden md:block h-16 lg:h-20 w-auto md:-my-2 lg:-my-3"
-              width={200}
-              height={80}
+              src="/brand/blendn-lockup.svg"
+              alt="Blend'n"
+              className="hidden md:block h-8 lg:h-9 w-auto"
+              width={127}
+              height={36}
               loading="eager"
-              decoding="async"
             />
           </a>
         </div>

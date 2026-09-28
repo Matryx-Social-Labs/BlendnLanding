@@ -41,9 +41,8 @@ const FriendInvite: React.FC = () => {
       <div className="absolute -top-[10%] -right-[5%] w-1/2 h-[70%] bg-pulse-gradient opacity-20 blur-3xl rounded-full" />
 
       <div className="relative mx-auto flex max-w-3xl flex-col items-center text-center">
-        <Link to="/" className="flex items-center gap-3" aria-label="Blend'n home">
-          <img src="/brand/blendn-monogram.svg" alt="" className="h-12 w-auto" />
-          <span className="font-display text-3xl font-bold tracking-tight text-gray-900">Blend&apos;n</span>
+        <Link to="/" aria-label="Blend'n home">
+          <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-11 w-auto" width={155} height={44} />
         </Link>
 
         <div className="pulse-chip mt-10 opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>

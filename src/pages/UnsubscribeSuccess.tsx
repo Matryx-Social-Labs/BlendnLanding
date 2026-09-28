@@ -7,11 +7,7 @@ const UnsubscribeSuccess: React.FC = () => {
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
         {/* Logo */}
         <div className="mb-6">
-          <img 
-            src="/logo3.webp" 
-            alt="Blendn Logo" 
-            className="w-24 h-24 mx-auto"
-          />
+          <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-10 w-auto mx-auto" width={141} height={40} />
         </div>
 
         {/* Success Icon */}

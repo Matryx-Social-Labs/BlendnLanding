@@ -9,9 +9,8 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Brand + Tagline */}
           <div className="space-y-4">
-            <a href="#top" className="inline-flex items-center gap-3" aria-label="Blendn home">
-              <img src="/logo2.webp" alt="Blendn logo" className="h-10 sm:h-12 md:h-14 lg:h-16 w-auto" loading="lazy" decoding="async" width={256} height={64} />
-             
+            <a href="#top" className="inline-flex items-center gap-3" aria-label="Blend'n home">
+              <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-9 md:h-10 w-auto" loading="lazy" width={141} height={40} />
             </a>
             <p className="text-gray-600 text-sm leading-relaxed max-w-sm">
               Blend'n helps you meet people IRL at events. Smart feed, anonymous

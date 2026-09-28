@@ -47,8 +47,10 @@
       .skip-to-content:focus{left:8px;top:8px;width:auto;height:auto;overflow:visible;background:#000;color:#fff;padding:8px 12px;z-index:100}
     </style>
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <!-- Favicon: the app icon's composition (public/favicon.svg); the .ico and the touch icon for what cannot read SVG -->
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -57,7 +59,7 @@
         "@type": "Organization",
         "name": "Blendn",
         "url": "https://blendn.app/",
-        "logo": "https://blendn.app/logo.svg",
+        "logo": "https://www.blendn.app/apple-touch-icon.png",
         "sameAs": [
           "https://www.instagram.com/blendn.social/"
         ]

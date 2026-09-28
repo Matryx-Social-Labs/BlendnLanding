@@ -75,11 +75,7 @@ const Unsubscribe: React.FC = () => {
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
           <div className="mb-6">
-            <img 
-              src="/logo3.webp" 
-              alt="Blendn Logo" 
-              className="w-24 h-24 mx-auto"
-            />
+            <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-10 w-auto mx-auto" width={141} height={40} />
           </div>
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">Processing your unsubscribe request...</p>
@@ -93,11 +89,7 @@ const Unsubscribe: React.FC = () => {
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
           <div className="mb-6">
-            <img 
-              src="/logo3.webp" 
-              alt="Blendn Logo" 
-              className="w-24 h-24 mx-auto"
-            />
+            <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-10 w-auto mx-auto" width={141} height={40} />
           </div>
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <svg 
@@ -131,11 +123,7 @@ const Unsubscribe: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
         <div className="mb-6">
-          <img 
-            src="/logo3.webp" 
-            alt="Blendn Logo" 
-            className="w-24 h-24 mx-auto"
-          />
+          <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-10 w-auto mx-auto" width={141} height={40} />
         </div>
         <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
           <svg 
