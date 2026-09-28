@@ -1,0 +1,75 @@
+# Delete your Blend'n account
+
+- **App:** Blend'n
+- **Developer:** [[LEGAL ENTITY NAME — confirm spelling]]
+
+You can delete your Blend'n account at any time, either in the app or by email.
+
+## Delete it in the app
+
+1. Open Blend'n and tap the **Me** tab.
+2. Scroll to the bottom and tap **Settings**.
+3. Scroll to **Danger zone** at the bottom and tap **Delete account**.
+4. Tap **Delete**, then tap **Delete My Account**.
+
+Your account is deleted straight away, and you're signed out on every device. You can't undo this.
+
+## Delete it without the app
+
+Email **privacy@blendn.app** from the email address on your account, with the subject "Delete my account". We'll delete it within [[PROPOSED: 30 days]] and confirm by email.
+
+If you signed in with Apple and chose "Hide My Email", your account uses the relay address Apple made for Blend'n. Include that address in your email. You'll find it in your Apple Account settings.
+
+You can't delete an organiser, venue owner or sponsor dashboard account in the dashboard yet. To delete one, email privacy@blendn.app.
+
+## What's deleted straight away
+
+- Your name, your email address (we replace it with a placeholder), your password and your Google or Apple sign-in link.
+- Your profile: phone number, age and date of birth, city, bio, job title, school, interests, field of work, expertise, what you're here for, goals, what you're looking for, gender, sexual orientation and who you're interested in.
+- All your profile photos, including the files in storage.
+- The GPS coordinates and device details from every check-in, and your last position in any room.
+- Your RSVPs to upcoming events. Your place goes to the next person on the waitlist.
+- Your friends, the friend requests you sent or received, and your invite link.
+- Your event board posts, and the text of board requests and message requests you sent.
+- Your in-app notifications. In other people's notifications, your name is replaced with "Someone".
+- Your per-event preferences, your usage events, and any record of a city you were in that had no events yet.
+- Your sign-in sessions, push notification tokens and password-reset links.
+
+You also leave every room, and your open conversations are closed. Organisers stop seeing your name.
+
+## What we keep, and why
+
+| What | Why | How long |
+|---|---|---|
+| Messages you sent in rooms, under your pseudonym | They're part of other people's conversations, and we need them for safety reviews | Indefinitely |
+| Direct messages you sent or received | The other person keeps their copy, and we keep them for safety reviews | Indefinitely |
+| Photos or videos you posted in chats | Account deletion doesn't remove them yet | Indefinitely |
+| Message requests you received | Safety reviews | Indefinitely |
+| That you checked in to events, when, and how long you stayed (no location) | Organisers' attendance records | Indefinitely |
+| Refused check-ins: the reason and how far away you were (no location) | Fixing venue areas | Indefinitely |
+| RSVPs to past events | Organisers' attendance records | Indefinitely |
+| Saved events, likes, matches, reactions and poll votes | Account deletion doesn't remove them yet | Indefinitely |
+| Event ratings and reviews, and ratings of people you met | Event feedback and safety | Indefinitely |
+| Reports you made or received, blocks, moderation records and any suspension | Safety and legal claims | Indefinitely |
+| Security log entries, including IP addresses | Security and investigating abuse | Indefinitely |
+| An account record without your name or email: an internal ID, account type, sign-up date and your settings switches | So the account can't be used again, and the records above stay consistent | Indefinitely |
+| Organisation memberships and host applications (organisers only) | Business records | Indefinitely |
+| Copies in server logs and error reports | Running and fixing the service | Until [[RETENTION PERIOD]] |
+
+We can't take back what other people already have, such as your name if you revealed it, or their screenshots.
+
+## Delete some data without deleting your account
+
+| Data | How |
+|---|---|
+| A photo | Me → **Edit profile** → tap the remove button on the photo → **Remove**. This deletes the file too. |
+| Profile details (bio, job title, school, city, phone, interests, field of work, gender, orientation) | Me → **Edit profile**. Clear the field and save. You can change your name, age and date of birth, but you can't remove them. |
+| A conversation | Open it → **⋮** → **Unmatch** or **End conversation**. It closes for both of you. We keep the messages for safety reviews. You can't delete single messages. |
+| A friend | Me → **Friends** → their name → **Remove friend**. They aren't told. |
+| Your invite link | Me → **Add friends** → **Reset link**. The old link stops working. |
+| A saved event | Go to the event's page and tap the heart (**Remove from interested events**). |
+| An RSVP to an upcoming event | On the event's page, tap your RSVP again to cancel it. |
+| Push notifications | Me → Settings → turn off **Push notifications**. |
+| Anything else | Email privacy@blendn.app. |
+
+For more detail, read our [privacy policy](https://www.blendn.app/privacy).
