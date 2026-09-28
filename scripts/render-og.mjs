@@ -17,7 +17,7 @@ import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { crc32, deflateSync, inflateSync } from "node:zlib";
+import { deflateSync, inflateSync } from "node:zlib";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const at = (path) => resolve(ROOT, path);
@@ -98,6 +98,18 @@ function recompressed(png) {
     return Buffer.concat([head, data, crc]);
   };
   return Buffer.concat([png.subarray(0, 8), ...kept.map(chunk)]);
+}
+
+// node:zlib only has crc32 from Node 22; package.json promises 18, so the PNG chunk CRC is here.
+const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
 }
 
 /** An .ico is a 6-byte header, a 16-byte entry per image, then the images; PNG entries are allowed. */

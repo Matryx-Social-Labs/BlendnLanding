@@ -14,6 +14,7 @@ import Privacy from "./pages/Privacy";
 import CommunityGuidelines from "./pages/CommunityGuidelines";
 import DeleteAccount from "./pages/DeleteAccount";
 import { inject } from "@vercel/analytics"
+import { redactInviteToken } from "@/lib/analytics";
 const queryClient = new QueryClient();
 
 const App = () => {
@@ -29,7 +30,7 @@ const App = () => {
     setEnableCursor(hasFinePointer && hasHover && !prefersReducedMotion);
     
     // Initialize Vercel Analytics
-    inject();
+    inject({ beforeSend: redactInviteToken });
   }, []);
 
   return (

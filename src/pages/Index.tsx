@@ -13,6 +13,14 @@ import MadeByHumans from "@/components/MadeByHumans";
 import Footer from "@/components/Footer";
 import FAQ from "@/components/FAQ";
 
+const scrollToSection = (id: string, behavior: ScrollBehavior) => {
+  const target = document.getElementById(id);
+  if (!target) return;
+  // Increased offset to account for mobile nav
+  const offset = window.innerWidth < 768 ? 100 : 80;
+  window.scrollTo({ top: target.offsetTop - offset, behavior });
+};
+
 const Index = () => {
   // Initialize intersection observer to detect when elements enter viewport
   useEffect(() => {
@@ -45,18 +53,14 @@ const Index = () => {
         const targetId = this.getAttribute('href')?.substring(1);
         if (!targetId) return;
         
-        const targetElement = document.getElementById(targetId);
-        if (!targetElement) return;
-        
-        // Increased offset to account for mobile nav
-        const offset = window.innerWidth < 768 ? 100 : 80;
-        
-        window.scrollTo({
-          top: targetElement.offsetTop - offset,
-          behavior: 'smooth'
-        });
+        scrollToSection(targetId, 'smooth');
       });
     });
+
+    // Arriving from another page at /#faq: the browser looked for #faq before
+    // React had rendered it, so go there now.
+    const arrivingAt = window.location.hash.substring(1);
+    if (arrivingAt) scrollToSection(arrivingAt, 'instant');
   }, []);
 
   return (
