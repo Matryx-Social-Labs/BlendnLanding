@@ -3,7 +3,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
 import LottieAnimation from "./LottieAnimation";
-import WaitlistDialog from "@/components/WaitlistDialog";
+import AndroidBeta from "@/components/AndroidBeta";
+import { IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
 import { Highlighter } from "@/components/magicui/highlighter";
 import { AnimatedShinyText } from "@/components/magicui/animated-shiny-text";
 const Hero = () => {
@@ -129,29 +130,32 @@ const Hero = () => {
             </p>
             
             <div 
-              className="flex flex-col sm:flex-row gap-4 opacity-0 animate-fade-in" 
+              className="flex flex-col sm:flex-row sm:items-center gap-4 opacity-0 animate-fade-in" 
               style={{ animationDelay: "0.7s" }}
             >
-              
-              <WaitlistDialog>
-                <button 
-                  className="flex items-center justify-center group w-full sm:w-auto text-center" 
-                  style={{
-                    backgroundColor: '#FE5C02',
-                    borderRadius: '1440px',
-                    boxSizing: 'border-box',
-                    color: '#FFFFFF',
-                    cursor: 'pointer',
-                    fontSize: '14px',
-                    lineHeight: '20px',
-                    padding: '16px 24px',
-                    border: '1px solid white',
-                  }}
-                >
-                  Join the waitlist
-                  <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
-                </button>
-              </WaitlistDialog>
+              <a
+                href={IOS_BETA_URL}
+                {...NEW_TAB}
+                className="flex items-center justify-center group w-full sm:w-auto text-center"
+                style={{
+                  backgroundColor: '#FE5C02',
+                  borderRadius: '1440px',
+                  boxSizing: 'border-box',
+                  color: '#FFFFFF',
+                  cursor: 'pointer',
+                  fontSize: '14px',
+                  lineHeight: '20px',
+                  padding: '16px 24px',
+                  border: '1px solid white',
+                }}
+              >
+                Get the iOS beta
+                <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </a>
+              <AndroidBeta
+                linkClassName="button-secondary w-full sm:w-auto text-center bg-white/70"
+                noteClassName="text-sm text-gray-700 text-center sm:text-left"
+              />
             </div>
           </div>
           

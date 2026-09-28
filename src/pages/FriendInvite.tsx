@@ -1,7 +1,8 @@
 import React from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowRight, Link2, ShieldCheck, UserPlus } from "lucide-react";
-import WaitlistDialog from "@/components/WaitlistDialog";
+import AndroidBeta from "@/components/AndroidBeta";
+import { IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
 
 /**
  * https://www.blendn.app/f/<token> — a friend invite, for anyone who opened it
@@ -79,10 +80,14 @@ const FriendInvite: React.FC = () => {
               <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
             </a>
           ) : null}
-          <WaitlistDialog>
-            <button className="button-secondary w-full bg-white/70 sm:w-auto">Don&apos;t have it yet? Join the waitlist</button>
-          </WaitlistDialog>
+          <a href={IOS_BETA_URL} {...NEW_TAB} className="button-secondary w-full bg-white/70 text-center sm:w-auto">
+            Don&apos;t have it yet? Get the iOS beta
+          </a>
         </div>
+        <AndroidBeta
+          linkClassName="button-secondary mt-3 w-full bg-white/70 text-center sm:w-auto"
+          noteClassName="mt-3 text-sm text-gray-600"
+        />
 
         <ul className="mt-12 grid w-full gap-3 text-left sm:grid-cols-3">
           {STEPS.map(({ icon: Icon, title, body }) => (

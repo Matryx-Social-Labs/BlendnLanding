@@ -1,11 +1,17 @@
-import WaitlistDialog from "@/components/WaitlistDialog";
 import React from "react";
+import AndroidBeta from "@/components/AndroidBeta";
+import { ANDROID_BETA_URL, IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
 import {
   Accordion,
   AccordionItem,
   AccordionTrigger,
   AccordionContent,
 } from "@/components/ui/accordion";
+
+// Shown in the answer and in the FAQPage structured data, so both stay true.
+const PLATFORMS_ANSWER = ANDROID_BETA_URL
+  ? "Both. The iOS beta is open on TestFlight, and the Android beta is open too."
+  : "The iOS beta is open now on TestFlight. Android is next: the Android beta is coming soon.";
 
 const FAQ = () => {
   const faqSchema = {
@@ -53,8 +59,7 @@ const FAQ = () => {
         name: "Is Blend’n on iOS and Android?",
         acceptedAnswer: {
           "@type": "Answer",
-          text:
-            "We’re launching on both iOS and Android. Join the waitlist to get the drop link the minute it’s live.",
+          text: PLATFORMS_ANSWER,
         },
       },
       {
@@ -158,29 +163,30 @@ const FAQ = () => {
                 Is Blend’n on iOS and Android?
               </AccordionTrigger>
               <AccordionContent>
-                <p className="text-gray-700">
-                  We’re launching on both iOS and Android. Join the waitlist to get the drop
-                  the minute it’s live.
-                </p>
-                <div className="mt-4 flex justify-center">
-                  <WaitlistDialog>
-                    <button
-                      className="inline-flex items-center justify-center group text-center"
-                      style={{
-                        backgroundColor: "#FE5C02",
-                        borderRadius: "1440px",
-                        boxSizing: "border-box",
-                        color: "#FFFFFF",
-                        cursor: "pointer",
-                        fontSize: "14px",
-                        lineHeight: "20px",
-                        padding: "10px 16px",
-                        border: "1px solid white",
-                      }}
-                    >
-                      Join the waitlist
-                    </button>
-                  </WaitlistDialog>
+                <p className="text-gray-700">{PLATFORMS_ANSWER}</p>
+                <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <a
+                    href={IOS_BETA_URL}
+                    {...NEW_TAB}
+                    className="inline-flex items-center justify-center group text-center"
+                    style={{
+                      backgroundColor: "#FE5C02",
+                      borderRadius: "1440px",
+                      boxSizing: "border-box",
+                      color: "#FFFFFF",
+                      cursor: "pointer",
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                      padding: "10px 16px",
+                      border: "1px solid white",
+                    }}
+                  >
+                    Get the iOS beta
+                  </a>
+                  <AndroidBeta
+                    linkClassName="button-secondary py-2.5 px-4 text-sm"
+                    noteClassName="text-sm text-gray-600"
+                  />
                 </div>
               </AccordionContent>
             </AccordionItem>

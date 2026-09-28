@@ -1,6 +1,8 @@
 
 import React from "react";
 import { Instagram } from "lucide-react";
+import AndroidBeta from "@/components/AndroidBeta";
+import { IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
 
 const Footer = () => {
   return (
@@ -33,9 +35,15 @@ const Footer = () => {
                 </a>
               </li>
               <li>
-                <a href="#newsletter" className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
-                  Join the waitlist
+                <a href={IOS_BETA_URL} {...NEW_TAB} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
+                  Get the iOS beta
                 </a>
+              </li>
+              <li>
+                <AndroidBeta
+                  linkClassName="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors"
+                  noteClassName="block py-1.5 md:py-2 text-gray-500"
+                />
               </li>
             </ul>
           </div>
