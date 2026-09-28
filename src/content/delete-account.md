@@ -1,7 +1,7 @@
 # Delete your Blend'n account
 
 - **App:** Blend'n
-- **Developer:** Matryx Social Labs Private Limited (Matrix Social Labs)
+- **Developer:** Matrix Social Labs (legally Matryx Social Labs Private Limited)
 
 You can delete your Blend'n account at any time, either in the app or by email.
 

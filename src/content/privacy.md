@@ -15,7 +15,7 @@ Blend'n is an app for meeting people at real events. At an event you join its ro
 
 ## Who we are and how to contact us
 
-Blend'n is built by Matrix Social Labs. The company that runs it, and is responsible for your personal data, is Matryx Social Labs Private Limited, registered in India ("we", "us", "our").
+Blend'n is built and run by Matrix Social Labs, legally Matryx Social Labs Private Limited, a company registered in India ("we", "us", "our"). We are responsible for your personal data.
 
 - Registered address: No 12, 11th Cross, near Kittur Rani Chennamma Road, Bendre Nagar, Banashankari 2nd Stage, Bangalore South, Bengaluru, Karnataka 560070, India
 - Privacy questions, and requests about your data or deleting your account: privacy@blendn.app

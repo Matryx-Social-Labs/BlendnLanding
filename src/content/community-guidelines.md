@@ -98,4 +98,4 @@ Complaints, appeals and serious concerns go to our grievance officer, Likhith Go
 
 Privacy questions: privacy@blendn.app.
 
-Blend'n is built by Matrix Social Labs and run by Matryx Social Labs Private Limited.
+Blend'n is built and run by Matrix Social Labs (legally Matryx Social Labs Private Limited).
