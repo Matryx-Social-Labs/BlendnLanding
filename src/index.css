@@ -243,7 +243,17 @@
   transition: transform 0.1s ease-out;
 }
 
-/* Global app mount fade-in to avoid abrupt content appearance */
+/* Global app mount fade-in to avoid abrupt content appearance.
+ *
+ * `backwards`, not `forwards`, and no `will-change: transform`. Any transform
+ * on an element, the identity included, and `will-change: transform` make it
+ * the containing block for its position: fixed children. `forwards` kept the
+ * last keyframe, which interpolates to an identity matrix even when written as
+ * `none`. #top wraps the whole page, so the fixed header and the mobile menu
+ * were laid out against the page instead of the screen: once you scrolled, the
+ * header and its menu button were gone. `backwards` shows the first frame from
+ * the start (no flash) and lets go when the animation ends, so #top is left with
+ * no transform at all. */
 @keyframes app-fade-in {
   from {
     opacity: 0;
@@ -257,9 +267,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .app-fade-in {
-    opacity: 0;
-    animation: app-fade-in 420ms ease-out forwards;
-    will-change: opacity, transform;
+    animation: app-fade-in 420ms ease-out backwards;
   }
 }
 
