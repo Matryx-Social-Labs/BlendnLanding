@@ -17,7 +17,7 @@ const Footer = () => {
   const sectionHref = (id: string) => (onHome ? `#${id}` : `/#${id}`);
 
   return (
-    <footer id="footer" className="w-full border-t bg-white">
+    <footer id="footer" className="w-full border-t bg-background">
       <div className="section-container">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Brand + Tagline */}
@@ -71,8 +71,8 @@ const Footer = () => {
                 className="inline-flex items-center gap-3 group"
                 title="Blendn on Instagram"
               >
-                <span className="h-12 w-12 md:h-14 md:w-14 rounded-full bg-gradient-to-br from-[#F58529] via-[#DD2A7B] to-[#515BD4] flex items-center justify-center shadow-md transition-transform group-hover:scale-105">
-                  <Instagram className="h-7 w-7 md:h-8 md:w-8 text-white" strokeWidth={2} />
+                <span className="h-12 w-12 md:h-14 md:w-14 rounded-full border border-[#CFC7C2] flex items-center justify-center transition-colors group-hover:border-[#0D0C0C]">
+                  <Instagram className="h-7 w-7 md:h-8 md:w-8 text-[#0D0C0C]" strokeWidth={2} />
                 </span>
                 <span className="text-base sm:text-lg md:text-xl font-medium text-gray-900">@blendn.social</span>
               </a>
@@ -84,8 +84,8 @@ const Footer = () => {
                 className="inline-flex items-center gap-3 group"
                 title="Matrix Social Labs on Instagram"
               >
-                <span className="h-12 w-12 md:h-14 md:w-14 rounded-full bg-gradient-to-br from-[#F58529] via-[#DD2A7B] to-[#515BD4] flex items-center justify-center shadow-md transition-transform group-hover:scale-105">
-                  <Instagram className="h-7 w-7 md:h-8 md:w-8 text-white" strokeWidth={2} />
+                <span className="h-12 w-12 md:h-14 md:w-14 rounded-full border border-[#CFC7C2] flex items-center justify-center transition-colors group-hover:border-[#0D0C0C]">
+                  <Instagram className="h-7 w-7 md:h-8 md:w-8 text-[#0D0C0C]" strokeWidth={2} />
                 </span>
                 <span className="text-base sm:text-lg md:text-xl font-medium text-gray-900">@matrix.social.labs</span>
               </a>
@@ -111,7 +111,7 @@ const Footer = () => {
               href="https://unbothered.studio"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-pulse-500 hover:underline"
+              className="text-[#F05423] underline underline-offset-2 hover:text-[#BF5A6D]"
             >
               Studio Unbothered
             </a>

@@ -75,7 +75,7 @@ const FAQ = () => {
   } as const;
 
   return (
-    <section id="faq" className="py-12 sm:py-16 md:py-20 bg-white relative">
+    <section id="faq" className="py-12 sm:py-16 md:py-20 bg-background relative">
       <div className="section-container opacity-0 animate-on-scroll">
         <div className="flex items-center justify-center gap-4 mb-6">
           <div className="pulse-chip">
@@ -170,10 +170,11 @@ const FAQ = () => {
                     {...NEW_TAB}
                     className="inline-flex items-center justify-center group text-center"
                     style={{
-                      backgroundColor: "#FE5C02",
+                      backgroundColor: "#F97316",
                       borderRadius: "1440px",
                       boxSizing: "border-box",
-                      color: "#FFFFFF",
+                      color: "#0D0C0C",
+                      fontWeight: 700,
                       cursor: "pointer",
                       fontSize: "14px",
                       lineHeight: "20px",

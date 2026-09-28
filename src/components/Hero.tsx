@@ -110,7 +110,7 @@ const Hero = () => {
               className="pulse-chip mb-3 sm:mb-6 opacity-0 animate-fade-in" 
               style={{ animationDelay: "0.1s" }}
             >
-              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-pulse-500 text-white mr-2">01</span>
+              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-pulse-500 text-[#0D0C0C] mr-2">01</span>
               <span>Purpose</span>
             </div>
            
@@ -138,10 +138,11 @@ const Hero = () => {
                 {...NEW_TAB}
                 className="flex items-center justify-center group w-full sm:w-auto text-center"
                 style={{
-                  backgroundColor: '#FE5C02',
+                  backgroundColor: '#F97316',
                   borderRadius: '1440px',
                   boxSizing: 'border-box',
-                  color: '#FFFFFF',
+                  color: '#0D0C0C',
+                  fontWeight: 700,
                   cursor: 'pointer',
                   fontSize: '14px',
                   lineHeight: '20px',

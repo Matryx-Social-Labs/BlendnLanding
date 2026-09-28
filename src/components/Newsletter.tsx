@@ -6,12 +6,12 @@ import { IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
 const Newsletter = () => {
   
 
-  return <section id="newsletter" className="bg-white py-0">
+  return <section id="newsletter" className="bg-background py-0">
       <div className="section-container opacity-0 animate-on-scroll">
           <div className="max-w-6xl mx-auto">
           <div className="flex items-center justify-center gap-4 mb-6">
             <div className="pulse-chip">
-              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-pulse-500 text-white mr-2">05</span>
+              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-pulse-500 text-[#0D0C0C] mr-2">05</span>
               <span>Beta</span>
             </div>
           </div>
@@ -27,10 +27,11 @@ const Newsletter = () => {
               {...NEW_TAB}
               className="flex items-center justify-center group text-center"
               style={{
-                backgroundColor: '#FE5C02',
+                backgroundColor: '#F97316',
                 borderRadius: '1440px',
                 boxSizing: 'border-box',
-                color: '#FFFFFF',
+                color: '#0D0C0C',
+                fontWeight: 700,
                 cursor: 'pointer',
                 fontSize: '14px',
                 lineHeight: '20px',

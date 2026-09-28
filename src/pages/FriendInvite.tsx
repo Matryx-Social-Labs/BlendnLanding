@@ -47,7 +47,7 @@ const FriendInvite: React.FC = () => {
         </Link>
 
         <div className="pulse-chip mt-10 opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
-          <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-pulse-500 text-white">
+          <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-pulse-500 text-[#0D0C0C]">
             <UserPlus className="h-3 w-3" />
           </span>
           <span>Friend invite</span>
@@ -74,7 +74,7 @@ const FriendInvite: React.FC = () => {
           {valid ? (
             <a
               href={`blendn://f/${token}`}
-              className="group flex w-full items-center justify-center rounded-full border border-white bg-[#FE5C02] px-6 py-4 text-sm text-white sm:w-auto"
+              className="group flex w-full items-center justify-center rounded-full border border-white bg-[#F97316] hover:bg-[#EA6A10] px-6 py-4 text-sm font-bold text-[#0D0C0C] sm:w-auto"
             >
               Open in Blend&apos;n
               <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />

@@ -13,7 +13,7 @@ const MadeByHumans = () => {
       <div className="section-container opacity-0 animate-on-scroll">
         <div className="text-center mb-10 sm:mb-16">
           <div className="pulse-chip mx-auto mb-3 sm:mb-4">
-            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-pulse-500 text-white mr-2">05</span>
+            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-pulse-500 text-[#0D0C0C] mr-2">05</span>
             <span>Built by humans • Supercharged by AI</span>
           </div>
           <h2 className="section-title mb-3 sm:mb-4">
