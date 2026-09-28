@@ -1,7 +1,7 @@
 // Renders the site's raster images from their sources in this repo:
 //
-//   public/og/og-default.png     share card for the site        <- design/og/cards.html#og-default
-//   public/og/og-invite.png      share card for /f/<token>      <- design/og/cards.html#og-invite
+//   public/og/<image>            a page's share card            <- design/og/cards.html#og-page, with the page's
+//                                (og-default, og-invite, …)        text, for each page in src/lib/pageMeta.ts
 //   public/og/og-beta.png        share card for the iOS beta    <- design/og/cards.html#og-beta
 //   public/favicon.ico           16/32/48 px                    <- public/favicon.svg
 //   public/brand/lockup-dark.png  email logo for light grounds  <- public/brand/blendn-lockup.svg
@@ -18,15 +18,16 @@
 // It drives Playwright's Chromium. Playwright is not a dependency of the site:
 // have it in node_modules (npm i --no-save playwright) or point PLAYWRIGHT_MODULE
 // at an installed copy, plus `npx playwright install chromium` once.
-// Needs the network: the cards load Satoshi from Fontshare, as the site does, and
-// the script refuses to write a card set in a fallback font, or with text outside
-// the 1080x520 safe area.
+// Needs Node 22.18+, which reads pageMeta.ts as it is, and the network: the cards
+// load Satoshi from Fontshare, as the site does, and the script refuses to write a
+// card set in a fallback font, or with text outside the 1080x520 safe area.
 import { createRequire } from "node:module";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { deflateSync, inflateSync } from "node:zlib";
+import { PAGES } from "../src/lib/pageMeta.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const at = (path) => resolve(ROOT, path);
@@ -90,6 +91,17 @@ async function openCard(browser, id, prepare) {
 async function renderCard(browser, id, out) {
   const page = await openCard(browser, id);
   write(out, recompressed(await page.locator(`#${id}`).screenshot()));
+  await page.close();
+}
+
+/** A page's card: the #og-page template with the page's headline and subline. */
+async function renderPage(browser, { card, image }) {
+  const fill = ({ headline, subline }) => {
+    document.getElementById("og-page-headline").textContent = headline;
+    document.getElementById("og-page-subline").textContent = subline;
+  };
+  const page = await openCard(browser, "og-page", { fn: fill, arg: card });
+  write(`public/og/${image}`, recompressed(await page.locator("#og-page").screenshot()));
   await page.close();
 }
 
@@ -228,8 +240,7 @@ try {
   if (event) {
     await renderEvent(browser, event, args.photo, args.out);
   } else {
-    await renderCard(browser, "og-default", "public/og/og-default.png");
-    await renderCard(browser, "og-invite", "public/og/og-invite.png");
+    for (const page of PAGES.filter((page) => page.card)) await renderPage(browser, page);
     await renderCard(browser, "og-beta", "public/og/og-beta.png");
     const favicons = [];
     for (const size of FAVICON_SIZES) favicons.push({ size, png: await renderSvg(browser, "public/favicon.svg", size) });
