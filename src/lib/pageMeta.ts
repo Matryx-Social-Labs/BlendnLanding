@@ -11,7 +11,7 @@ export const SITE = "https://www.blendn.app";
 export const DEFAULT_IMAGE = "og-default.png";
 
 export type PageMeta = {
-  /** The route in src/App.tsx; ":token" stands for any segment. */
+  /** The route in src/App.tsx; ":token" and ":id" stand for any segment. */
   path: string;
   /** The file in dist/ that vercel.json serves for the path. */
   file: string;
@@ -99,6 +99,20 @@ export const PAGES: PageMeta[] = [
     ogDescription: "A friend wants to add you. Open the link in the app to see who it is.",
     card: { headline: "You're invited to Blend'n", subline: "A friend wants to add you." },
     image: "og-invite.png",
+    noindex: true,
+    preload: ["/Header-background.webp"],
+  },
+  // Every /event/<id> link gets this file, the same way: no og:url or canonical. Nothing here
+  // names the event either; the site has no way to look one up, so the card is generic.
+  {
+    path: "/event/:id",
+    file: "event.html",
+    title: "An event on Blend'n",
+    description: "Someone shared an event with you on Blend'n. Open the link in the app to see what's on, when and where.",
+    ogTitle: "An event on Blend'n",
+    ogDescription: "Open the link in the app to see what's on, when and where.",
+    card: { headline: "An event on Blend'n", subline: "Open the link in the app to see what's on, when and where." },
+    image: "og-event-link.png",
     noindex: true,
     preload: ["/Header-background.webp"],
   },

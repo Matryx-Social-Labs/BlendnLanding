@@ -12,6 +12,7 @@ import { DEFAULT_IMAGE, PAGES, SITE } from "./pageMeta.ts";
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const MAX_CARD_BYTES = 300 * 1024; // WhatsApp is reported to drop previews above ~300 KB
 const TOKEN = "AbCdEfGhIjKlMnOpQrStU_";
+const EVENT_ID = "3f1c2b9e-8a4d-4c1e-9b7a-0d2e5f6a7b8c";
 const routes: { src?: string; dest?: string; handle?: string; continue?: boolean; headers?: Record<string, string> }[] =
   JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8")).routes;
 
@@ -55,7 +56,7 @@ test("every route in src/App.tsx has a page here", () => {
 });
 
 for (const page of PAGES) {
-  const path = page.path.replace(":token", TOKEN);
+  const path = page.path.replace(":token", TOKEN).replace(":id", EVENT_ID);
 
   test(`${page.path} is served ${page.file}, with or without a trailing slash`, () => {
     assert.equal(served(path), page.file);
@@ -91,17 +92,28 @@ test("an invite's page names no URL: the token must not reach a crawler", () => 
   assert.ok(!html.includes(TOKEN));
 });
 
+test("an event link's page names no URL: one file serves every event", () => {
+  const html = readFileSync(join(dist, served(`/event/${EVENT_ID}`)), "utf8");
+  assert.equal(served(`/event/${EVENT_ID}`), "event.html");
+  assert.doesNotMatch(html, /rel="canonical"|og:url/);
+  assert.ok(!html.includes(EVENT_ID));
+});
+
 test("the apple-app-site-association route stays first, and the file is still served", () => {
   const [first] = routes;
   assert.equal(first.src, "/.well-known/apple-app-site-association");
   assert.deepEqual(first.headers, { "Content-Type": "application/json" });
   assert.equal(first.continue, true);
   assert.equal(served("/.well-known/apple-app-site-association"), ".well-known/apple-app-site-association");
+  // Each path the app opens from www.blendn.app; a page here without its line opens Safari instead.
+  const aasa = JSON.parse(readFileSync(join(ROOT, "public/.well-known/apple-app-site-association"), "utf8"));
+  const paths = aasa.applinks.details.flatMap((detail: { components: { "/": string }[] }) => detail.components.map((c) => c["/"]));
+  assert.deepEqual(paths.sort(), ["/event/*", "/f/*"]);
 });
 
 test("every route's file is in the build, and anything else falls back to the home page", () => {
   for (const route of routes.filter((route) => route.dest)) assert.ok(existsSync(join(dist, route.dest!)), route.dest);
-  for (const path of ["/nope", "/privacy-policy", "/f", "/assets"]) assert.equal(served(path), "index.html", path);
+  for (const path of ["/nope", "/privacy-policy", "/f", "/event", "/events/x", "/assets"]) assert.equal(served(path), "index.html", path);
 });
 
 test("each page's card is its own, unless the page deliberately shares the default", () => {

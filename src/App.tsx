@@ -10,6 +10,7 @@ import NotFound from "./pages/NotFound";
 import UnsubscribeSuccess from "./pages/UnsubscribeSuccess";
 import Unsubscribe from "./pages/Unsubscribe";
 import FriendInvite from "./pages/FriendInvite";
+import EventLink from "./pages/EventLink";
 import { inject } from "@vercel/analytics"
 import { redactInviteToken } from "@/lib/analytics";
 const queryClient = new QueryClient();
@@ -46,6 +47,7 @@ const App = () => {
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/unsubscribe-success" element={<UnsubscribeSuccess />} />
             <Route path="/f/:token" element={<FriendInvite />} />
+            <Route path="/event/:id" element={<EventLink />} />
             <Route path="/privacy" element={<MarkdownPage page="privacy" />} />
             <Route path="/community-guidelines" element={<MarkdownPage page="community-guidelines" />} />
             <Route path="/delete-account" element={<MarkdownPage page="delete-account" />} />
