@@ -24,6 +24,7 @@ import { eventAppLink } from "@/lib/eventLink";
 
 const Shell: React.FC<{ chip: string; title: string; body: string; children: React.ReactNode }> = ({ chip, title, body, children }) => (
   <main
+    id="main"
     className="relative overflow-hidden min-h-[100svh] bg-cover px-4 py-10 sm:py-16"
     style={{ backgroundImage: 'url("/Header-background.webp")', backgroundPosition: "center bottom" }}
   >
