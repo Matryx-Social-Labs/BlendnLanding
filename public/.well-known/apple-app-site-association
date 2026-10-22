@@ -5,7 +5,9 @@
         "appIDs": ["S4PDH4SY2R.com.matryxsociallabs.blendn"],
         "components": [
           { "/": "/f/*", "comment": "Friend invite links: https://www.blendn.app/f/<token>" },
-          { "/": "/event/*", "comment": "Public event links: https://www.blendn.app/event/<event id>" }
+          { "/": "/event/*", "comment": "Public event links (the organiser's QR): https://www.blendn.app/event/<event id>" },
+          { "/": "/e/*", "comment": "Share links for an event: https://www.blendn.app/e/<event id>" },
+          { "/": "/v/*", "comment": "Share links for a venue: https://www.blendn.app/v/<venue id>" }
         ]
       }
     ]
