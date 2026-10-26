@@ -88,6 +88,47 @@ export const PAGES: PageMeta[] = [
     url: `${SITE}/delete-account`,
     preload: [],
   },
+  {
+    path: "/terms",
+    file: "terms.html",
+    title: "Terms of use · Blend'n",
+    description: "The terms for using Blend'n: your account, what you post, how we moderate, and how disputes are resolved.",
+    ogTitle: "Blend'n terms of use",
+    ogDescription: "The terms for using Blend'n: your account, what you post, and how we moderate.",
+    card: { headline: "Terms of use", subline: "The terms for using Blend'n." },
+    image: "og-terms.png",
+    noindex: false,
+    url: `${SITE}/terms`,
+    preload: [],
+  },
+  {
+    path: "/help",
+    file: "help.html",
+    title: "Help center · Blend'n",
+    description:
+      "Answers about checking in, rooms, matches, friends, crews, Blend'n+ and your account, and how to contact support. Blend'n is in India and Canada.",
+    ogTitle: "Blend'n help center",
+    ogDescription: "Checking in, rooms, matches, friends, crews, Blend'n+ and your account, and how to reach us.",
+    card: { headline: "Help center", subline: "Answers about check-ins, rooms, matches and your account." },
+    image: "og-help.png",
+    noindex: false,
+    url: `${SITE}/help`,
+    preload: [],
+  },
+  {
+    path: "/safety",
+    file: "safety.html",
+    title: "Safety · Blend'n",
+    description:
+      "How Blend'n keeps rooms safe, how to report or block someone, tips for meeting in person, and emergency numbers: 112 in India, 911 in Canada.",
+    ogTitle: "Safety on Blend'n",
+    ogDescription: "How we keep rooms safe, how to report or block someone, and who to call: 112 in India, 911 in Canada.",
+    card: { headline: "Safety on Blend'n", subline: "How we keep rooms safe, how to report, and who to call." },
+    image: "og-safety.png",
+    noindex: false,
+    url: `${SITE}/safety`,
+    preload: [],
+  },
   // Every /f/<token> link gets this file, so nothing in it may depend on the token: no og:url
   // or canonical (either would point a crawler at a different page than the one shared).
   {

@@ -6,7 +6,10 @@ import AndroidBeta from "@/components/AndroidBeta";
 import { IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
 
 const POLICIES = [
+  { to: "/terms", label: "Terms" },
   { to: "/privacy", label: "Privacy" },
+  { to: "/help", label: "Help" },
+  { to: "/safety", label: "Safety" },
   { to: "/community-guidelines", label: "Community guidelines" },
   { to: "/delete-account", label: "Delete account" },
 ];

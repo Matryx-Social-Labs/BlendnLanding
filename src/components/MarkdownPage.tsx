@@ -5,12 +5,16 @@ import { parseDoc, REMARK_PLUGINS } from "@/lib/markdown";
 import privacy from "@/content/privacy.md?raw";
 import communityGuidelines from "@/content/community-guidelines.md?raw";
 import deleteAccount from "@/content/delete-account.md?raw";
+import help from "@/content/help.md?raw";
+import safety from "@/content/safety.md?raw";
 
 // The text of each page is its Markdown file; edit the file, not this.
 const SOURCES = {
   privacy,
   "community-guidelines": communityGuidelines,
   "delete-account": deleteAccount,
+  help,
+  safety,
 };
 
 // A wide table scrolls sideways in its own box, edge to edge on a phone, instead of widening the page.

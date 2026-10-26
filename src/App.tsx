@@ -16,6 +16,7 @@ import { redactInviteToken } from "@/lib/analytics";
 const queryClient = new QueryClient();
 // The policy pages and their Markdown renderer load only when one is opened, not with the home page.
 const MarkdownPage = lazy(() => import("./components/MarkdownPage"));
+const TermsPage = lazy(() => import("./components/TermsPage"));
 
 const App = () => {
   const [enableCursor, setEnableCursor] = useState(false);
@@ -51,6 +52,9 @@ const App = () => {
             <Route path="/privacy" element={<MarkdownPage page="privacy" />} />
             <Route path="/community-guidelines" element={<MarkdownPage page="community-guidelines" />} />
             <Route path="/delete-account" element={<MarkdownPage page="delete-account" />} />
+            <Route path="/help" element={<MarkdownPage page="help" />} />
+            <Route path="/safety" element={<MarkdownPage page="safety" />} />
+            <Route path="/terms" element={<TermsPage />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

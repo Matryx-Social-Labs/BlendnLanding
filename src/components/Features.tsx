@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { Highlighter } from "@/components/magicui/highlighter";
 import {
   Sparkles,
-  Ghost,
+  MapPin,
   EyeOff,
   MessageCircle,
   Video,
@@ -153,9 +153,9 @@ const Features = () => {
             index={0}
           />
           <FeatureCard
-            icon={<Ghost className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
-            title="Check‑in + Ghost Mode"
-            description="Tap in at events to unlock matches. Prefer low‑key? Switch to ghost mode and browse without being seen."
+            icon={<MapPin className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
+            title="Check‑in"
+            description="Tap in when you’re at the event to unlock its room and matches."
             index={1}
           />
           <FeatureCard

@@ -47,15 +47,6 @@ const FAQ = () => {
       },
       {
         "@type": "Question",
-        name: "What is Ghost Mode?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text:
-            "Ghost Mode lets you browse events and people without appearing in the lineup. Tap in when you’re ready to be seen, tap out when you want to stay low‑key.",
-        },
-      },
-      {
-        "@type": "Question",
         name: "Is Blend’n on iOS and Android?",
         acceptedAnswer: {
           "@type": "Answer",
@@ -141,19 +132,6 @@ const FAQ = () => {
                   Your profile stays blurred until there’s a mutual match. You control when
                   to reveal and who can see you. Choose your intent: dating, friends,
                   networking, or collab.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem value="ghost-mode" className="border-gray-200">
-              <AccordionTrigger className="text-left text-lg">
-                What is Ghost Mode?
-              </AccordionTrigger>
-              <AccordionContent>
-                <p className="text-gray-700">
-                  Want to stay low‑key? Ghost Mode lets you browse events and people without
-                  appearing in the lineup. Tap in when you’re ready to be seen, tap out when
-                  you’re not.
                 </p>
               </AccordionContent>
             </AccordionItem>
