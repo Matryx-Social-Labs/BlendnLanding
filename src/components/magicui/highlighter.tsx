@@ -127,9 +127,14 @@ export function Highlighter({
     delayMs,
   ]);
 
+  // rough-notation puts its <svg> next to the annotated element, absolutely positioned at 0,0 of the
+  // nearest positioned or transformed ancestor, and draws in coordinates relative to that svg. When
+  // that ancestor changed (a parent's fade-in adds a transform after the first draw), every mark
+  // stayed where the old ancestor's corner had been: a stray block over the next section. The
+  // wrapper is always positioned, so the svg's origin is the wrapper's, whatever its parents do.
   return (
-    <span ref={elementRef} className="relative inline-block bg-transparent">
-      {children}
+    <span className="relative inline-block bg-transparent">
+      <span ref={elementRef}>{children}</span>
     </span>
   );
 }

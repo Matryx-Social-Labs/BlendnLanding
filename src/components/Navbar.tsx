@@ -113,8 +113,9 @@ const Navbar = () => {
     <header
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300 overflow-visible min-h-[20px]",
-        // The home hero sits behind a transparent bar; plain pages scroll text under it, so give it a surface.
-        onHome ? "bg-transparent border-transparent" : "bg-background/90 backdrop-blur border-b border-gray-100"
+        // The home hero sits behind a transparent bar; once the page scrolls, and always on plain pages,
+        // text passes under it, so the bar gets a surface.
+        onHome && !isScrolled ? "bg-transparent border-transparent" : "bg-background/90 backdrop-blur border-b border-gray-100"
       )}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 min-h-[20px] relative">
