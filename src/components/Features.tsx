@@ -151,7 +151,7 @@ const Features = () => {
           <FeatureCard
             icon={<Sparkles className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
             title="The Pulse"
-            description="Your city tonight: Featured picks, what’s happening now, and places near you—no doomscroll."
+            description="Your city tonight: featured picks, what’s on now, and places near you. No doomscroll."
             index={0}
             className="lg:col-span-2"
           />

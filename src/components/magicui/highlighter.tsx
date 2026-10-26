@@ -60,6 +60,8 @@ export function Highlighter({
         iterations,
         padding,
         multiline,
+        // Reduced motion: draw the mark at once instead of sketching it in.
+        animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       });
 
       let observer: IntersectionObserver | null = null;

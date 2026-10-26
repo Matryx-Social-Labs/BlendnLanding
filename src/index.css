@@ -1,7 +1,4 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap');
-@import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,800&display=swap');
 
 @font-face {
   font-family: 'Brockmann';
@@ -275,5 +272,94 @@
   .app-fade-in {
     opacity: 1 !important;
     animation: none !important;
+  }
+}
+
+/* Motion: the app's own values (client lib/design/tokens.ts), so the site moves like the app.
+ * EASING.entrance / EASING.standard, DURATION.press / base / medium / long, PRESS scale .97. */
+:root {
+  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dur-press: 100ms;
+  --dur-base: 220ms;
+  --dur-medium: 320ms;
+  --dur-long: 520ms;
+}
+
+/* The orange call to action. Was the same inline style in three places. In the components
+ * layer so a utility (a smaller padding, say) can still override it. */
+@layer components {
+  .cta-primary {
+    @apply inline-flex items-center justify-center text-center rounded-full bg-[#F97316] text-[#0D0C0C] font-bold text-sm leading-5 px-6 py-4 border border-white;
+    transition: background-color var(--dur-base) ease, transform var(--dur-press) var(--ease-standard);
+  }
+}
+
+.button-secondary {
+  transition: color var(--dur-base) ease, background-color var(--dur-base) ease, border-color var(--dur-base) ease,
+    transform var(--dur-press) var(--ease-standard);
+}
+
+/* Press feedback on every call to action: the app's PRESS scale. */
+.cta-primary:active,
+.button-secondary:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cta-primary:hover {
+    background-color: #EA6A10;
+  }
+  .cta-primary .cta-arrow {
+    transition: transform var(--dur-base) var(--ease-entrance);
+  }
+  .cta-primary:hover .cta-arrow {
+    transform: translateX(4px);
+  }
+}
+
+/* How it works: the phone shows the step you are reading. Screens before it leave upwards,
+ * screens after it wait below, so the swap follows the direction you scroll. */
+.showcase-screen {
+  opacity: 0;
+  transform: translateY(24px) scale(0.97);
+  transition: opacity var(--dur-medium) var(--ease-standard), transform var(--dur-long) var(--ease-entrance);
+}
+.showcase-screen[data-pos="before"] {
+  transform: translateY(-24px) scale(0.97);
+}
+.showcase-screen[data-pos="active"] {
+  opacity: 1;
+  transform: none;
+}
+
+.showcase-step-number {
+  transition: background-color var(--dur-base) ease, color var(--dur-base) ease, border-color var(--dur-base) ease;
+}
+
+/* Reduced motion: fewer and gentler. Things still fade in; nothing travels. */
+@keyframes reduced-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-fade-in-left,
+  .animate-fade-in-right,
+  .animate-card-enter {
+    animation: reduced-fade 200ms linear forwards !important;
+  }
+  .showcase-screen,
+  .showcase-screen[data-pos="before"] {
+    transform: none;
+    transition: opacity 200ms linear;
+  }
+  .humanoid-card {
+    transition: opacity 200ms linear !important;
+  }
+  .cta-primary:active,
+  .button-secondary:active {
+    transform: none;
   }
 }

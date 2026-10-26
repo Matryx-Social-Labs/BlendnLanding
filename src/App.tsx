@@ -1,22 +1,24 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { SmoothCursor } from "@/components/ui/smooth-cursor";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-import UnsubscribeSuccess from "./pages/UnsubscribeSuccess";
-import Unsubscribe from "./pages/Unsubscribe";
-import FriendInvite from "./pages/FriendInvite";
-import EventLink from "./pages/EventLink";
 import { inject } from "@vercel/analytics"
 import { redactInviteToken } from "@/lib/analytics";
 const queryClient = new QueryClient();
 // The policy pages and their Markdown renderer load only when one is opened, not with the home page.
 const MarkdownPage = lazy(() => import("./components/MarkdownPage"));
 const TermsPage = lazy(() => import("./components/TermsPage"));
+// So do the other pages (Unsubscribe brings Supabase) and the desktop cursor (it brings framer-motion):
+// a phone opening the home page downloads neither.
+const NotFound = lazy(() => import("./pages/NotFound"));
+const UnsubscribeSuccess = lazy(() => import("./pages/UnsubscribeSuccess"));
+const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
+const FriendInvite = lazy(() => import("./pages/FriendInvite"));
+const EventLink = lazy(() => import("./pages/EventLink"));
+const SmoothCursor = lazy(() => import("@/components/ui/smooth-cursor").then((m) => ({ default: m.SmoothCursor })));
 
 const App = () => {
   const [enableCursor, setEnableCursor] = useState(false);
@@ -37,7 +39,11 @@ const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        {enableCursor && <SmoothCursor />}
+        {enableCursor && (
+          <Suspense fallback={null}>
+            <SmoothCursor />
+          </Suspense>
+        )}
         <Toaster />
 
         <Sonner />

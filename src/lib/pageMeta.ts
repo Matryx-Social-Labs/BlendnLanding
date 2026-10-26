@@ -26,8 +26,9 @@ export type PageMeta = {
   noindex: boolean;
   /** og:url and canonical. */
   url?: string;
-  /** Images above the fold, fetched before the app asks for them. */
-  preload: string[];
+  /** Images above the fold, fetched before the app asks for them: a URL, or a responsive set
+   *  (the same srcset, sizes and type as the <img> it is for, so the browser fetches one file, once). */
+  preload: (string | { srcset: string; sizes: string; type: string })[];
 };
 
 export const PAGES: PageMeta[] = [
@@ -36,15 +37,23 @@ export const PAGES: PageMeta[] = [
     file: "index.html",
     title: "Blend'n: Where events meet serendipity",
     description:
-      "Discover events in your city and connect with people around you—live, in real-time, and anonymously. No catfish. No endless swipes. Just vibes.",
+      "Blend'n is a free app for nights out in India and Canada, for adults 18+. Find what's on, check in when you get there, and meet the people in the room under a made-up name.",
     ogTitle: "Blend'n: Where events meet serendipity",
     ogDescription:
-      "Discover events in your city and connect with people around you—live, in real-time, and anonymously. No catfish. No endless swipes. Just vibes.",
+      "A free app for nights out. Find what's on, check in when you get there, and meet the people in the room under a made-up name.",
     card: { headline: "Where events meet serendipity", subline: "Discover events in your city and meet the people who are there." },
     image: DEFAULT_IMAGE,
     noindex: false,
     url: `${SITE}/`,
-    preload: ["/Header-background.webp", "/lovable-uploads/hero-image.jpg"],
+    preload: [
+      "/Header-background.webp",
+      // The hero phone (src/components/Hero.tsx), the largest thing on a phone screen.
+      {
+        srcset: "/screens/pulse-360.avif 360w, /screens/pulse-600.avif 600w",
+        sizes: "(min-width: 1280px) 284px, (min-width: 640px) 264px, 224px",
+        type: "image/avif",
+      },
+    ],
   },
   {
     path: "/privacy",
@@ -209,7 +218,11 @@ export function pageHead(page: PageMeta): string {
     `<meta name="twitter:description" content="${escape(page.ogDescription)}" />`,
     `<meta name="twitter:image" content="${image}" />`,
     `<meta name="twitter:image:alt" content="${escape(page.ogTitle)}" />`,
-    ...page.preload.map((href) => `<link rel="preload" as="image" href="${href}" />`),
+    ...page.preload.map((image) =>
+      typeof image === "string"
+        ? `<link rel="preload" as="image" href="${image}" />`
+        : `<link rel="preload" as="image" type="${image.type}" imagesrcset="${image.srcset}" imagesizes="${image.sizes}" fetchpriority="high" />`
+    ),
   ];
   return tags.filter(Boolean).join("\n    ");
 }

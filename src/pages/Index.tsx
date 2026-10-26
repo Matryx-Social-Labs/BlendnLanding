@@ -3,10 +3,12 @@ import React, { useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import HumanoidSection from "@/components/HumanoidSection";
+import HowItWorks from "@/components/HowItWorks";
 import SpecsSection from "@/components/SpecsSection";
-import DetailsSection from "@/components/DetailsSection";
-import ImageShowcaseSection from "@/components/ImageShowcaseSection";
 import Features from "@/components/Features";
+import Safety from "@/components/Safety";
+import BlendnPlus from "@/components/BlendnPlus";
+import ForOrganizers from "@/components/ForOrganizers";
 import Newsletter from "@/components/Newsletter";
 import Footer from "@/components/Footer";
 import FAQ from "@/components/FAQ";
@@ -16,7 +18,8 @@ const scrollToSection = (id: string, behavior: ScrollBehavior) => {
   if (!target) return;
   // Increased offset to account for mobile nav
   const offset = window.innerWidth < 768 ? 100 : 80;
-  window.scrollTo({ top: target.offsetTop - offset, behavior });
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: target.offsetTop - offset, behavior: reduce ? "instant" : behavior });
 };
 
 const Index = () => {
@@ -67,10 +70,12 @@ const Index = () => {
       <main id="main" className="space-y-4 sm:space-y-8"> {/* Reduced space on mobile */}
         <Hero />
         <HumanoidSection />
+        <HowItWorks />
         <SpecsSection />
-        {/* <DetailsSection /> */}
-        {/* <ImageShowcaseSection /> */}
         <Features />
+        <Safety />
+        <BlendnPlus />
+        <ForOrganizers />
         <FAQ />
         <Newsletter />
       </main>

@@ -109,7 +109,7 @@ export default {
 					}
 				},
 				'fade-in': {
-					'0%': { opacity: '0', transform: 'translateY(10px)' },
+					'0%': { opacity: '0', transform: 'translateY(8px)' },
 					'100%': { opacity: '1', transform: 'translateY(0)' }
 				},
 				'fade-in-right': {
@@ -132,7 +132,8 @@ export default {
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
-				'fade-in': 'fade-in 0.7s ease-out forwards',
+				// The app's entrance: DURATION.long on EASING.entrance, rising RISE.list (8px).
+				'fade-in': 'fade-in 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
 				'fade-in-right': 'fade-in-right 0.7s ease-out forwards',
 				'fade-in-left': 'fade-in-left 0.7s ease-out forwards',
 				'pulse-slow': 'pulse-slow 3s infinite',
@@ -144,8 +145,8 @@ export default {
 				'pulse-gradient': 'linear-gradient(180deg, rgba(249,115,22,0.8) 0%, rgba(249,115,22,0) 100%)',
 			},
 				fontFamily: {
-					'sans': ['Satoshi', 'Inter', 'sans-serif'],
-					'display': ['Brockmann', 'SF Pro Display', 'Inter', 'sans-serif'],
+					'sans': ['Satoshi', 'sans-serif'],
+					'display': ['Brockmann', 'SF Pro Display', 'sans-serif'],
 					'brockmann': ['Brockmann', 'serif'],
 					'playfair': ['"Playfair Display"', 'serif'],
 					'satoshi': ['Satoshi', 'sans-serif'],
