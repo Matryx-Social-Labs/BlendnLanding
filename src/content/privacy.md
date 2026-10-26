@@ -7,9 +7,9 @@ Blend'n is an app for meeting people at real events. At an event you join its ro
 ## The short version
 
 - In rooms you're anonymous by default, but not invisible. Anyone signed in can see your exact age, your city, your interests and your field of work.
-- Organisers never see your name, email address, phone number or photos. In their dashboard you're a pseudonymous label, with counts of how often you came, RSVP'd or didn't turn up.
+- Organizers never see your name, email address, phone number or photos. In their dashboard you're a pseudonymous label, with counts of how often you came, RSVP'd or didn't turn up.
 - We take your precise GPS location when you check in. While you're in a room with the app open, we take it again about every 5 minutes. We never show it to other people. We keep it until you delete your account.
-- Room messages go to OpenAI for safety screening and to produce event feedback for organisers. Direct messages don't.
+- Room messages go to OpenAI for safety screening and to produce event feedback for organizers. Direct messages don't.
 - Some things are kept after you delete your account, including your messages. Your registration details are kept for 180 days in restricted storage, as Indian law requires. See [How long we keep things](#how-long-we-keep-things).
 - You can delete your account in the app at any time.
 
@@ -39,7 +39,7 @@ Some complaints are faster:
 ## What this policy covers
 
 - The Blend'n app for iPhone and Android.
-- The Blend'n dashboard, used by event organisers, venue owners and sponsors.
+- The Blend'n dashboard, used by event organizers, venue owners and sponsors.
 - Our website, www.blendn.app.
 
 Blend'n is offered only in India. This policy is governed by Indian law: the DPDP Act 2023, and the Information Technology Act 2000 and its Rules.
@@ -78,7 +78,7 @@ It doesn't cover services that other companies run, even when you reach them thr
 | Your position while you browse events | Your phone's GPS | Optional (phone permission) | Showing events near you. Not saved in our database |
 | The city you're in, if it has no events yet | Your phone | Automatic when location is on | Deciding where to launch next. No coordinates |
 | Your precise position when you check in, and how accurate it is | Your phone's GPS | Required to check in | Confirming you're at the venue |
-| Your precise position about every 5 minutes while you're checked in | Your phone's GPS | Automatic while you're checked in and the app is open | Confirming you're still there, checking you out when you leave, and headcounts for organisers |
+| Your precise position about every 5 minutes while you're checked in | Your phone's GPS | Automatic while you're checked in and the app is open | Confirming you're still there, checking you out when you leave, and headcounts for organizers |
 
 More in [Location](#location).
 
@@ -106,7 +106,7 @@ More in [Location](#location).
 | Crash and error reports | The app, the dashboard and our servers | Required | Finding and fixing bugs |
 | IP address | Your connection | Required | Preventing abuse. It's also logged with some account actions, such as password resets and signing out |
 
-### Organisers, venue owners and sponsors
+### Organizers, venue owners and sponsors
 
 | Data | Source | Required? | What for |
 |---|---|---|---|
@@ -154,11 +154,11 @@ You can add friends only by sharing your invite link. There's no search. Your fr
 
 Anyone signed in who opens your invite link sees your name and a photo. Share it only with people you know.
 
-### What organisers, venue owners and sponsors see
+### What organizers, venue owners and sponsors see
 
 **They never see your name, email address, phone number or photos.** In their dashboard you appear only as a pseudonymous label. The label stays the same across that organisation's events, but it's different for every organisation.
 
-Organisers can see:
+Organizers can see:
 
 - your label, with how many of their events you went to, RSVP'd to and missed, and when you were last there;
 - room messages under your pseudonym, including messages flagged for moderation. Their tools also get an internal account number with each message. It isn't your name or contact details;
@@ -167,7 +167,7 @@ Organisers can see:
 
 A venue owner who has claimed a venue gets the room tools for events there that started after the claim. They also get check-in times and ratings for those events.
 
-Organisers never see your precise location.
+Organizers never see your precise location.
 
 ### Our team
 
@@ -179,7 +179,7 @@ Our own staff, the platform admins, can see your account details for safety and 
 - **Browsing.** When you look at events, the app sends your position to find events near you. We don't save it in our database, but it can appear in our server logs and error reports.
 - **Checking in.** When you tap check in, the app takes a precise GPS reading. It sends the reading, how accurate it is and your phone's platform, and we compare it with the venue's area.
 - **While you're in a room.** With the app open, it sends your position about every 5 minutes. We keep only the latest one. Every 2 minutes, the app also checks on your phone whether you're still at the venue. That check doesn't send your coordinates. If you've been away for about 20 minutes, or it's an hour after the event ends, we check you out.
-- **Never shown to others.** Nobody else sees your coordinates. People in the room see the city on your profile and when you checked in. Organisers see check-in times and totals.
+- **Never shown to others.** Nobody else sees your coordinates. People in the room see the city on your profile and when you checked in. Organizers see check-in times and totals.
 - **How long we keep it.** We keep your check-in coordinates and last position until you delete your account. After that, we still keep the record that you checked in and when, without coordinates. If a check-in is refused, we record the reason and how far away you were, but not your coordinates.
 - **Turning it off.** Use your phone's settings. You can still browse events, but you can't check in.
 
@@ -190,7 +190,7 @@ The "Share location for nearby events" switch in Settings doesn't currently chan
 ### Room messages
 
 - A room opens 24 hours before an event and closes 24 hours after it. Then it's archived, not deleted.
-- Room messages show your pseudonym. People in the room can read them, and so can the event's organisers, a venue owner who has claimed the venue, and our team.
+- Room messages show your pseudonym. People in the room can read them, and so can the event's organizers, a venue owner who has claimed the venue, and our team.
 - You can't edit or delete a message once it's sent.
 - Phone numbers, social media handles and messaging links are hidden automatically in rooms.
 
@@ -210,14 +210,14 @@ We screen messages automatically, and content can also be reviewed after it appe
 - **Profile photos** are checked by OpenAI just after you upload them, and removed if they fail. They can be visible briefly before the check finishes.
 - **Not screened automatically:** message requests, names, bios and job titles. We find problems there through reports.
 - **Automatic mutes:** if 3 of your messages are hidden within an hour, you're muted in that room for an hour.
-- **People:** organisers can mute or ban people in their rooms and remove messages. Our team reviews reports and can remove messages, suspend accounts and take down events.
+- **People:** organizers can mute or ban people in their rooms and remove messages. Our team reviews reports and can remove messages, suspend accounts and take down events.
 
 ### OpenAI
 
 We send OpenAI:
 
 - **for safety:** the text of room messages and event board posts, and links to profile photos and to any images posted in rooms;
-- **for event feedback:** the text of room messages, up to 500 characters each, without your name, pseudonym or account ID. OpenAI labels the mood and any problems mentioned, such as queues or safety. Organisers see these labels in their event feedback.
+- **for event feedback:** the text of room messages, up to 500 characters each, without your name, pseudonym or account ID. OpenAI labels the mood and any problems mentioned, such as queues or safety. Organizers see these labels in their event feedback.
 
 We never send direct messages to OpenAI.
 
@@ -230,7 +230,7 @@ Push notifications go through Expo's push service and then Apple or Google, so t
 - a preview of a direct message, up to 100 characters. It's titled with the sender's name as you know them: a pseudonym, or their real name once they've revealed;
 - a preview of a room message, up to 80 characters, with the sender's pseudonym;
 - "\<pseudonym\> just checked in!", sent to others in the room when you check in;
-- announcements from organisers, event updates and friend requests.
+- announcements from organizers, event updates and friend requests.
 
 Previews can appear on your lock screen. To stop push notifications, turn off **Push notifications** in Settings, or turn them off in your phone's settings.
 
@@ -238,7 +238,7 @@ We also keep a list of your notifications in the app, even if push is off. Read 
 
 ### Emails
 
-We only send service emails: password resets and, for organisers, application updates, invitations, claim decisions and domain checks. Resend sends them for us, from hello@blendn.app. We don't send marketing emails.
+We only send service emails: password resets and, for organizers, application updates, invitations, claim decisions and domain checks. Resend sends them for us, from hello@blendn.app. We don't send marketing emails.
 
 ## The services we use
 
@@ -253,7 +253,7 @@ These companies process data for us to run Blend'n. We use them under their busi
 | Expo | Your push token and the notification text | Sending push notifications | USA |
 | Sentry | Error reports: an internal account ID (not your name or email), device and app details, and recent app activity, including the web addresses the app called | Finding and fixing bugs | United States |
 | Resend | Your email address, your name and the email itself | Sending service emails | USA |
-| Slack | Demo request details (organisers only) | Telling our team about new requests | USA |
+| Slack | Demo request details (organizers only) | Telling our team about new requests | USA |
 | Vercel | Visits to www.blendn.app | Hosting the website and counting visits | Global |
 
 These services decide for themselves how they use data, under their own policies:
@@ -263,8 +263,8 @@ These services decide for themselves how they use data, under their own policies
 | Apple and Google (push) | They deliver notifications to your phone |
 | Google Sign-In, Sign in with Apple | If you use them, they confirm who you are and give us your name, email address and account ID |
 | Apple Maps (iPhone), Google Maps (Android) | They show an event's location. Your phone connects to them, but we don't send them your location |
-| OpenStreetMap (Nominatim and Overpass) | Our server sends them addresses and map points that organisers enter, and any coordinates we need to turn into a city name |
-| OpenStreetMap, Esri, unpkg | They load maps in the dashboard, and see the organiser's IP address |
+| OpenStreetMap (Nominatim and Overpass) | Our server sends them addresses and map points that organizers enter, and any coordinates we need to turn into a city name |
+| OpenStreetMap, Esri, unpkg | They load maps in the dashboard, and see the organizer's IP address |
 | Google Fonts, Fontshare | They load fonts on our website, and see your IP address |
 | Apple TestFlight | It runs the iPhone beta, if you join it |
 
@@ -314,7 +314,7 @@ We send data abroad only to services that need it to run Blend'n, under their bu
 - Deleted and suspended accounts are cut off straight away.
 - Rooms use pseudonyms and per-room codes instead of account IDs.
 - Venue claim documents are stored privately and can only be opened through links that expire after 15 minutes.
-- Admin tools check each person's role, and many admin and organiser actions are recorded in an audit log.
+- Admin tools check each person's role, and many admin and organizer actions are recorded in an audit log.
 - **Photos can be opened by anyone with the link.** Profile photos and chat media are stored at long, unguessable web addresses. Anyone who has an address can open the file without signing in.
 
 No system is completely secure. If a breach affects your personal data, we'll tell you and the Data Protection Board of India, as the law requires.
@@ -374,7 +374,7 @@ If you think someone under 18 is using Blend'n, report them in the app or email 
 
 ### The dashboard
 
-The organiser dashboard uses only these cookies:
+The organizer dashboard uses only these cookies:
 
 | Cookie | What it does | How long |
 |---|---|---|

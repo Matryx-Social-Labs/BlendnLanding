@@ -8,7 +8,6 @@ import DetailsSection from "@/components/DetailsSection";
 import ImageShowcaseSection from "@/components/ImageShowcaseSection";
 import Features from "@/components/Features";
 import Newsletter from "@/components/Newsletter";
-import MadeByHumans from "@/components/MadeByHumans";
 import Footer from "@/components/Footer";
 import FAQ from "@/components/FAQ";
 
@@ -74,7 +73,6 @@ const Index = () => {
         <Features />
         <FAQ />
         <Newsletter />
-        <MadeByHumans />
       </main>
       <Footer />
     </div>

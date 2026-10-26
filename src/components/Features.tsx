@@ -7,7 +7,6 @@ import {
   MapPin,
   EyeOff,
   MessageCircle,
-  Video,
   Users,
 } from "lucide-react";
 
@@ -148,8 +147,8 @@ const Features = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
           <FeatureCard
             icon={<Sparkles className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
-            title="Smart Feed"
-            description="Your city, your vibe: trending drops, niche scenes, and hidden gems—no doomscroll."
+            title="The Pulse"
+            description="Your city tonight: Featured picks, what’s happening now, and places near you—no doomscroll."
             index={0}
           />
           <FeatureCard
@@ -161,7 +160,7 @@ const Features = () => {
           <FeatureCard
             icon={<EyeOff className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
             title="Anonymous Match"
-            description={`Blurred until it’s mutual. Pick your intent: dating, friends, collab, or networking.`}
+            description={`Made-up names until you choose to reveal. Pick what you’re here for: dating, friends, or networking.`}
             index={2}
           />
           <FeatureCard
@@ -171,16 +170,10 @@ const Features = () => {
             index={3}
           />
           <FeatureCard
-            icon={<Video className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
-            title="Live Stories"
-            description="10‑second vibe check from people there. Decide fast, pull up or pass."
-            index={4}
-          />
-          <FeatureCard
             icon={<Users className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
             title="Crew Linking"
             description={`Roll with your people. Match your group with other squads on the same energy.`}
-            index={5}
+            index={4}
           />
         </div>
       </div>

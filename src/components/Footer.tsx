@@ -29,7 +29,7 @@ const Footer = () => {
               <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-9 md:h-10 w-auto" loading="lazy" width={141} height={40} />
             </a>
             <p className="text-gray-600 text-sm leading-relaxed max-w-sm">
-              Blend'n helps you meet people IRL at events. Smart feed, anonymous
+              Blend'n helps you meet people IRL at events. The Pulse, anonymous
               matching, crew linking and more built for real‑world connections.
             </p>
           </div>

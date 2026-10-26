@@ -13,6 +13,15 @@ const PLATFORMS_ANSWER = ANDROID_BETA_URL
   ? "Both. The iOS beta is open on TestFlight, and the Android beta is open too."
   : "The iOS beta is open now on TestFlight. Android is next: the Android beta is coming soon.";
 
+// Each answer is shown in the accordion and in the FAQPage structured data, so both come from here.
+const WHAT_IS_ANSWER =
+  "Blend’n is an event discovery and real-life matching app. No endless swipes — just IRL vibes. You can check in at events, see who’s around anonymously, and match when it’s mutual.";
+const SAFETY_ANSWER =
+  "You appear under a made-up name, and your photos stay hidden until you choose to reveal. You can report or block anyone, people review every report, and messages are checked automatically for safety.";
+const ANONYMOUS_ANSWER =
+  "In a room you appear under a made-up name, and your photos stay hidden. You control when to reveal and who can see you. Choose what you’re here for: dating, friends, or networking.";
+const FREE_ANSWER = "Yes. Everything you need for a night out is free. Blend’n+ is an optional upgrade, bought only in the app.";
+
 const FAQ = () => {
   const faqSchema = {
     "@context": "https://schema.org",
@@ -24,7 +33,7 @@ const FAQ = () => {
         acceptedAnswer: {
           "@type": "Answer",
           text:
-            "Blend’n is an event discovery and real-life matching app. No bios, no endless swipes — just IRL vibes. You can check in at events, see who’s around anonymously, and match when it’s mutual.",
+            WHAT_IS_ANSWER,
         },
       },
       {
@@ -33,7 +42,7 @@ const FAQ = () => {
         acceptedAnswer: {
           "@type": "Answer",
           text:
-            "Profiles are blurred by default and you choose when to reveal. One-tap reporting gets fast action, and events have active moderation to keep things safe and chill.",
+            SAFETY_ANSWER,
         },
       },
       {
@@ -42,7 +51,7 @@ const FAQ = () => {
         acceptedAnswer: {
           "@type": "Answer",
           text:
-            "Your profile stays blurred until there’s a mutual match. You control when to reveal and who can see you. Switch between intents like dating, friends, networking, or collab.",
+            ANONYMOUS_ANSWER,
         },
       },
       {
@@ -59,7 +68,7 @@ const FAQ = () => {
         acceptedAnswer: {
           "@type": "Answer",
           text:
-            "Yes, the core experience is free at launch. We’re exploring optional premium perks for power users and hosts.",
+            FREE_ANSWER,
         },
       },
     ],
@@ -88,11 +97,7 @@ const FAQ = () => {
                 How does Blend’n keep me safe?
               </AccordionTrigger>
               <AccordionContent>
-                <p className="text-gray-700">
-                  Profiles are blurred by default and you choose when to reveal. One-tap
-                  reporting gets fast action, and events have active moderation to keep
-                  things safe and chill.
-                </p>
+                <p className="text-gray-700">{SAFETY_ANSWER}</p>
               </AccordionContent>
             </AccordionItem>
 
@@ -103,11 +108,7 @@ const FAQ = () => {
                 What is Blend’n and how is it different from dating apps?
               </AccordionTrigger>
               <AccordionContent>
-                <p className="text-gray-700">
-                  Blend’n is an event discovery and IRL matching app. No bios, no endless
-                  swipes — just real-time vibes. Check in at events, see who’s around
-                  anonymously, and reveal only when there’s a mutual match.
-                </p>
+                <p className="text-gray-700">{WHAT_IS_ANSWER}</p>
               </AccordionContent>
             </AccordionItem>
 
@@ -116,10 +117,7 @@ const FAQ = () => {
                 Is Blend’n free?
               </AccordionTrigger>
               <AccordionContent>
-                <p className="text-gray-700">
-                  Yes, the core experience is free at launch. We may add optional premium
-                  perks for power users and event hosts.
-                </p>
+                <p className="text-gray-700">{FREE_ANSWER}</p>
               </AccordionContent>
             </AccordionItem>
 
@@ -128,11 +126,7 @@ const FAQ = () => {
                 How does anonymous matching work?
               </AccordionTrigger>
               <AccordionContent>
-                <p className="text-gray-700">
-                  Your profile stays blurred until there’s a mutual match. You control when
-                  to reveal and who can see you. Choose your intent: dating, friends,
-                  networking, or collab.
-                </p>
+                <p className="text-gray-700">{ANONYMOUS_ANSWER}</p>
               </AccordionContent>
             </AccordionItem>
 

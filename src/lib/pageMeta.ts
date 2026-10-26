@@ -36,10 +36,10 @@ export const PAGES: PageMeta[] = [
     file: "index.html",
     title: "Blend'n: Where events meet serendipity",
     description:
-      "Discover events in your city and connect with people around you—live, in real-time, and anonymously. No catfish. No cringey bios. Just vibes.",
+      "Discover events in your city and connect with people around you—live, in real-time, and anonymously. No catfish. No endless swipes. Just vibes.",
     ogTitle: "Blend'n: Where events meet serendipity",
     ogDescription:
-      "Discover events in your city and connect with people around you—live, in real-time, and anonymously. No catfish. No cringey bios. Just vibes.",
+      "Discover events in your city and connect with people around you—live, in real-time, and anonymously. No catfish. No endless swipes. Just vibes.",
     card: { headline: "Where events meet serendipity", subline: "Discover events in your city and meet the people who are there." },
     image: DEFAULT_IMAGE,
     noindex: false,

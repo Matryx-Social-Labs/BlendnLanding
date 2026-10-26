@@ -126,12 +126,6 @@ const HumanoidSection = () => {
                 }}
               ></div>
               
-              <div className="absolute top-4 right-4 z-20">
-                <div className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm text-white">
-                  <span className="text-sm font-medium">Overview</span>
-                </div>
-              </div>
-              
               <div className="relative z-10 p-5 sm:p-6 md:p-8 h-full flex items-center">
                 <div className="max-w-2xl">
                   <h3 className="text-2xl sm:text-3xl md:text-4xl font-display text-white font-bold leading-tight mb-3">
@@ -179,7 +173,7 @@ const HumanoidSection = () => {
                   </h3>
                   <ul className="space-y-4 text-white/90 text-base sm:text-lg md:text-xl">
                     <li>Discover curated local events you'll actually want to attend (yes, even the ones your friend gatekeeps)</li>
-                    <li>Check in and instantly go from invisible to visible (and vice versa)</li>
+                    <li>Check in when you’re at the event and its room opens</li>
                     <li>See who's around anonymously and vibe-match in real time</li>
                   </ul>
                 </div>
@@ -216,7 +210,7 @@ const HumanoidSection = () => {
               <div className="relative z-10 p-5 sm:p-6 md:p-8 h-full flex items-center">
                 <div className="max-w-2xl">
                   <h3 className="text-2xl sm:text-3xl md:text-4xl font-display text-white font-bold leading-tight mb-4">
-                    AI-powered recommendations to help you find what and who you really connect with.
+                    Find what’s on, show up, and meet the people who are really there.
                   </h3>
                   <p className="text-white/90 text-base sm:text-lg md:text-xl">
                     Because scrolling from your couch is out. Showing up and vibing <span className="text-[#FC4D0A] font-semibold">IRL</span>? That’s the Blend’n way.

@@ -20,7 +20,7 @@ Email **privacy@blendn.app** from the email address on your account, with the su
 
 If you signed in with Apple and chose "Hide My Email", your account uses the relay address Apple made for Blend'n. Include that address in your email. You'll find it in your Apple Account settings.
 
-You can't delete an organiser, venue owner or sponsor dashboard account in the dashboard yet. To delete one, email privacy@blendn.app.
+You can't delete an organizer, venue owner or sponsor dashboard account in the dashboard yet. To delete one, email privacy@blendn.app.
 
 ## What's deleted straight away
 
@@ -48,16 +48,16 @@ You also leave every room, and your open conversations are closed.
 | Direct messages you sent or received | The other person keeps their copy, and we keep them for safety reviews | Indefinitely |
 | Photos or videos you posted in chats | Account deletion doesn't remove them yet | Indefinitely |
 | Message requests you received | Safety reviews | Indefinitely |
-| That you checked in to events, when, and how long you stayed (no location) | Organisers' attendance counts. They see a pseudonymous label, never your name | Indefinitely |
+| That you checked in to events, when, and how long you stayed (no location) | Organizers' attendance counts. They see a pseudonymous label, never your name | Indefinitely |
 | Refused check-ins: the reason and how far away you were (no location) | Fixing venue areas | Indefinitely |
-| RSVPs to past events | Organisers' attendance records | Indefinitely |
+| RSVPs to past events | Organizers' attendance records | Indefinitely |
 | Saved events, likes, matches, reactions and poll votes | Account deletion doesn't remove them yet | Indefinitely |
 | Event ratings and reviews, and ratings of people you met | Event feedback and safety | Indefinitely |
 | Content removed for breaking the rules, with its records | Indian law requires it (IT Rules 2021, rule 3(1)(g)) | At least 180 days. Today we keep it indefinitely |
 | Reports you made or received, blocks, moderation records and any suspension | Safety and legal claims | Indefinitely |
 | Security log entries, including IP addresses | Security and investigating abuse | Indefinitely |
 | An account record without your name or email: an internal ID, account type, sign-up date and your settings switches | So the account can't be used again, and the records above stay consistent | Indefinitely |
-| Organisation memberships and host applications (organisers only) | Business records | Indefinitely |
+| Organisation memberships and host applications (organizers only) | Business records | Indefinitely |
 | Copies in server logs and error reports | Running and fixing the service | Up to 90 days |
 
 We can't take back what other people already have, such as your name if you revealed it, or their screenshots.
