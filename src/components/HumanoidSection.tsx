@@ -126,6 +126,12 @@ const HumanoidSection = () => {
                 }}
               ></div>
               
+              <div className="absolute top-4 right-4 z-20">
+                <div className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm text-white">
+                  <span className="text-sm font-medium">Overview</span>
+                </div>
+              </div>
+              
               <div className="relative z-10 p-5 sm:p-6 md:p-8 h-full flex items-center">
                 <div className="max-w-2xl">
                   <h3 className="text-2xl sm:text-3xl md:text-4xl font-display text-white font-bold leading-tight mb-3">
@@ -200,12 +206,6 @@ const HumanoidSection = () => {
                   backgroundBlendMode: "overlay"
                 }}
               ></div>
-              
-              <div className="absolute top-4 right-4 z-20">
-                <div className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm text-white">
-                  <span className="text-sm font-medium">Coming soon</span>
-                </div>
-              </div>
               
               <div className="relative z-10 p-5 sm:p-6 md:p-8 h-full flex items-center">
                 <div className="max-w-2xl">

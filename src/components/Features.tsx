@@ -15,9 +15,11 @@ interface FeatureCardProps {
   title: string;
   description: string;
   index: number;
+  /** Where the card sits in the grid. */
+  className?: string;
 }
 
-const FeatureCard = ({ icon, title, description, index }: FeatureCardProps) => {
+const FeatureCard = ({ icon, title, description, index, className }: FeatureCardProps) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [mousePosition, setMousePosition] = useState<{ x: number; y: number } | null>(null);
 
@@ -64,7 +66,8 @@ const FeatureCard = ({ icon, title, description, index }: FeatureCardProps) => {
       onMouseLeave={() => setMousePosition(null)}
       className={cn(
         "group relative opacity-0 overflow-hidden rounded-2xl border border-gray-200 bg-white/80 backdrop-blur-sm",
-        "shadow-elegant transition-all duration-300 hover:-translate-y-1 hover:shadow-elegant-hover"
+        "shadow-elegant transition-all duration-300 hover:-translate-y-1 hover:shadow-elegant-hover",
+        className
       )}
       style={{ animationDelay: `${0.1 * index}s` }}
     >
@@ -144,36 +147,41 @@ const Features = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 sm:gap-6 md:gap-8">
           <FeatureCard
             icon={<Sparkles className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
             title="The Pulse"
             description="Your city tonight: Featured picks, what’s happening now, and places near you—no doomscroll."
             index={0}
+            className="lg:col-span-2"
           />
           <FeatureCard
             icon={<MapPin className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
             title="Check‑in"
             description="Tap in when you’re at the event to unlock its room and matches."
             index={1}
+            className="lg:col-span-2"
           />
           <FeatureCard
             icon={<EyeOff className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
             title="Anonymous Match"
             description={`Made-up names until you choose to reveal. Pick what you’re here for: dating, friends, or networking.`}
             index={2}
+            className="lg:col-span-2"
           />
           <FeatureCard
             icon={<MessageCircle className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
             title="Event Chat (No Cringe)"
             description="Anonymous chat for every event. Ask questions, find the afters, or drop a one‑liner."
             index={3}
+            className="lg:col-span-2 lg:col-start-2"
           />
           <FeatureCard
             icon={<Users className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
             title="Crew Linking"
             description={`Roll with your people. Match your group with other squads on the same energy.`}
             index={4}
+            className="sm:col-span-2 lg:col-span-2"
           />
         </div>
       </div>
