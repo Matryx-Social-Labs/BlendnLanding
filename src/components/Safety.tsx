@@ -55,14 +55,14 @@ const Safety = () => (
           <div className="rounded-3xl bg-[#0D0C0C] p-2 shadow-elegant max-w-md mx-auto">
             <div className="overflow-hidden rounded-[1.25rem]">
               <Screen
-                name="room-banner"
-                alt="The notice at the top of every Blend’n room: this room is anonymous, be kind, keep it safe. Messages, posts and photos are checked automatically for safety, including by OpenAI."
+                name="held-back"
+                alt="In a Blend’n chat, a dashed outline where a message was: This message was removed by moderation."
                 sizes="(min-width: 1024px) 432px, calc(100vw - 48px)"
               />
             </div>
           </div>
           <figcaption className="mt-4 text-center text-sm text-gray-700">
-            The notice at the top of every room, from the test build
+            What the room sees when a message is taken down, from the test build
           </figcaption>
         </figure>
       </div>

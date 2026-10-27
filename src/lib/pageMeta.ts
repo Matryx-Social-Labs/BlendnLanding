@@ -47,10 +47,10 @@ export const PAGES: PageMeta[] = [
     url: `${SITE}/`,
     preload: [
       "/Header-background.webp",
-      // The hero phone (src/components/Hero.tsx), the largest thing on a phone screen.
+      // The hero photo (HERO_PHOTO in src/components/Hero.tsx), the largest thing on the first screen.
       {
-        srcset: "/screens/pulse-360.avif 360w, /screens/pulse-600.avif 600w",
-        sizes: "(min-width: 1280px) 284px, (min-width: 640px) 264px, 224px",
+        srcset: "/hero/hero-photo-414.avif 414w, /hero/hero-photo-828.avif 828w",
+        sizes: "(min-width: 640px) 448px, calc(100vw - 48px)",
         type: "image/avif",
       },
     ],

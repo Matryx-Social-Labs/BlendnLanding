@@ -1,15 +1,16 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 
-/** Real screens from the iOS test build, in public/screens/ at 360 and 600 wide, AVIF and WebP. */
+/**
+ * Real screens from the iOS test build, in public/screens/ at 360 and 600 wide, AVIF and WebP.
+ * The phone screens are cropped below the status bar (no clock, no "Settings" breadcrumb);
+ * the room's event photo is blurred, so no real person's face is shown.
+ */
 const HEIGHT_AT_600 = {
-  pulse: 1304,
-  find: 1304,
-  "blend-in": 1304,
-  room: 1304,
-  match: 1304,
-  plus: 1034,
-  "room-banner": 378,
+  "blend-in": 1230,
+  room: 1230,
+  match: 1230,
+  "held-back": 289,
 } as const;
 
 export type ScreenName = keyof typeof HEIGHT_AT_600;

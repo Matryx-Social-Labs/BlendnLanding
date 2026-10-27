@@ -3,7 +3,13 @@ import { ArrowRight } from "lucide-react";
 import AndroidBeta from "@/components/AndroidBeta";
 import { IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
 import { Highlighter } from "@/components/magicui/highlighter";
-import { PhoneFrame, REAL_SCREENS_CAPTION, Screen } from "@/components/Screen";
+
+// The people photo the site has always opened with, its overlay baked in (public/hero/).
+// src/lib/pageMeta.ts preloads the same srcset and sizes: change them together.
+const HERO_PHOTO = {
+  srcset: "/hero/hero-photo-414.avif 414w, /hero/hero-photo-828.avif 828w",
+  sizes: "(min-width: 640px) 448px, calc(100vw - 48px)",
+};
 
 const Hero = () => (
   <section
@@ -55,17 +61,30 @@ const Hero = () => (
           </div>
         </div>
 
-        <figure className="w-full lg:w-1/2 opacity-0 animate-fade-in" style={{ animationDelay: "0.3s" }}>
-          <PhoneFrame className="w-[240px] sm:w-[280px] xl:w-[300px] mx-auto">
-            <Screen
-              name="pulse"
-              alt="The Pulse in the Blend’n app: a map of the city with tonight’s featured events below it."
-              sizes="(min-width: 1280px) 284px, (min-width: 640px) 264px, 224px"
-              eager
-            />
-          </PhoneFrame>
-          <figcaption className="mt-4 text-center text-sm text-gray-700">{REAL_SCREENS_CAPTION}</figcaption>
-        </figure>
+        <div className="w-full lg:w-1/2">
+          <div className="max-w-md mx-auto">
+            <div className="hero-photo-settle overflow-hidden rounded-2xl sm:rounded-3xl shadow-2xl bg-dark-900">
+              <picture>
+                <source type="image/avif" srcSet={HERO_PHOTO.srcset} sizes={HERO_PHOTO.sizes} />
+                <source
+                  type="image/webp"
+                  srcSet="/hero/hero-photo-414.webp 414w, /hero/hero-photo-828.webp 828w"
+                  sizes={HERO_PHOTO.sizes}
+                />
+                <img
+                  src="/hero/hero-photo-828.webp"
+                  alt="Friends on a night out, raising their glasses to the camera"
+                  width={828}
+                  height={1021}
+                  loading="eager"
+                  decoding="async"
+                  {...{ fetchpriority: "high" }}
+                  className="block w-full h-auto"
+                />
+              </picture>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
