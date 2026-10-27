@@ -8,7 +8,7 @@ import terms from "@/content/terms.html?raw";
  * javascript: links out of it.
  */
 const TermsPage: React.FC = () => (
-  <DocPage title="Terms of use" lastUpdated="25 March 2026">
+  <DocPage title="Terms of use" lastUpdated="27 October 2026">
     <div dangerouslySetInnerHTML={{ __html: terms }} />
   </DocPage>
 );
