@@ -27,8 +27,8 @@ const BlendnPlus = () => (
         Free for the night. Blend’n+ if you want more.
       </h2>
       <p className="section-subtitle opacity-0 animate-on-scroll">
-        Everything you need for a night out is free. Blend’n+ is optional, adds two things, and is bought only in the app,
-        through your phone’s app store. The price is shown in the app.
+        Everything you need for a night out is free. Blend’n+ is an optional subscription that adds two things. It is
+        bought only in the app, and the price is shown in the app and in the App Store or Google Play.
       </p>
 
       <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1fr_minmax(0,18rem)] lg:items-start">

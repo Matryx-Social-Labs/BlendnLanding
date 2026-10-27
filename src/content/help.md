@@ -125,7 +125,7 @@ Blend'n is free to use. Blend'n+ adds:
 
 **What's never for sale, on any plan:** seeing who liked you; more asks or board requests than the caps allow; seeing a venue's room without going live there; a way round the reveal; boosting yourself in someone's Grid.
 
-**Buying.** Only in the app: **Me → Blend'n+**. It's never sold on the web. The store shows the price, in your currency, before you pay. In some cities Blend'n+ is free while Blend'n launches there: the screen then says "Unlocked during launch · nothing to buy".
+**Buying.** Only in the app: **Me → Blend'n+**. It's never sold on the web. The store shows the price, in your currency, before you pay.
 
 **Night Pass** is 24 hours of Blend'n+ from when you buy. It doesn't renew.
 
