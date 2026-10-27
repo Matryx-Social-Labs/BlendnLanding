@@ -21,7 +21,7 @@ These rules cover rooms, check-ins, direct messages, message requests, friends a
 - **Spam and scams:** flooding, repeat messages, unapproved promotion, asking for money, fake offers.
 - **Doxxing or unmasking:** sharing someone's real name, number, address, workplace or handles without consent, or working out who's behind a pseudonym and telling others.
 - **Screenshots used to identify someone:** sharing screenshots of rooms, profiles or messages to expose or shame anyone.
-- **Impersonation:** pretending to be another person, an organiser, a venue or a brand.
+- **Impersonation:** pretending to be another person, an organizer, a venue or a brand.
 - **Illegal activity:** selling drugs or weapons, or anything else unlawful.
 - **Under-18s:** you must be 18 or over. Don't make an account for anyone younger.
 
@@ -61,7 +61,7 @@ We screen messages automatically, and content can also be reviewed after it appe
 
 - **Automatic screening.** Room messages are checked for abusive words, spam and contact details, and by an AI moderation service. If that service is slow or down, a message can appear first and be hidden afterwards. Direct messages go through our word, spam and contact filters. Message requests, names and bios aren't screened automatically, so your reports matter.
 - **Automatic mutes.** If 3 of your messages are hidden within an hour, you're muted in that room for an hour.
-- **Organisers,** and a venue owner who has claimed the venue, can mute or ban people in the room, remove messages and review flagged ones.
+- **Organizers,** and a venue owner who has claimed the venue, can mute or ban people in the room, remove messages and review flagged ones.
 - **Our team.** People, not machines, review reports, so it isn't instant. We can remove messages, suspend accounts and take down events.
 
 ## Report and block
@@ -83,7 +83,7 @@ We never tell people who reported them. We can't yet tell you a report's outcome
 
 ## If you break the rules
 
-We or the organiser may:
+We or the organizer may:
 
 - hide or remove your messages or photos;
 - mute you in a room, or ban you from it;

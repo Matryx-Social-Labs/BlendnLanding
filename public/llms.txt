@@ -1,0 +1,35 @@
+# Blend'n
+
+> Blend'n is a free app for nights out, launching in India and Canada, strictly for adults 18 and over.
+> You find events and places near you, check in when you get there, and talk to the other people
+> in the room under made-up names. You only match with someone when you both say yes.
+
+Site: https://www.blendn.app/
+Made by: Matrix Social Labs (legal name: Matryx Social Labs Private Limited)
+Availability: iPhone beta via TestFlight (https://testflight.apple.com/join/V4HRASgg). Android beta coming soon. Not yet in the App Store or Google Play.
+Price: free. Blend'n+ is an optional subscription, bought only in the app; the price is shown in the app and in the App Store or Google Play. It adds staying live where you are past the free window (up to 4 hours) and your full night history beyond the last 3 nights.
+
+## How it works
+- Find what's on: the Pulse shows events and places near you tonight.
+- Check in when you get there: the event's room opens to you. You say why you're out: networking, making friends, dating, or just the event.
+- Talk to the room: everyone appears under a made-up name.
+- Match when it's mutual: if you both say yes, you can talk one to one, still anonymous until you choose to show who you are.
+
+## Safety
+- Strictly 18+. Date of birth is asked at sign-up and anyone younger is refused.
+- Messages, posts and photos are checked automatically for safety, including by OpenAI.
+- Report or block anyone. People review every report.
+- Emergencies: 112 in India, 911 in Canada. Blend'n can't send help.
+- Grievances (India): grievance@blendn.app. Privacy: privacy@blendn.app. Everything else: support@blendn.app.
+
+## Never for sale, on any plan
+Seeing who liked you; more asks or board requests than the caps allow; seeing a venue's room without going live there; a way round the reveal; boosting yourself in someone's Grid.
+
+## Pages
+- Help: https://www.blendn.app/help
+- Safety: https://www.blendn.app/safety
+- Community guidelines: https://www.blendn.app/community-guidelines
+- Privacy: https://www.blendn.app/privacy
+- Terms: https://www.blendn.app/terms
+- Delete your account: https://www.blendn.app/delete-account
+- For organizers and venues: https://organizers.blendn.app/

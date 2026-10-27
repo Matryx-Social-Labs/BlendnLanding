@@ -1,166 +1,181 @@
-
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { PhoneFrame, REAL_SCREENS_CAPTION, Screen, type ScreenName } from "@/components/Screen";
 
-interface StepCardProps {
-  number: string;
-  title: string;
-  description: string;
-  isActive: boolean;
-  onClick: () => void;
+type Step = { key: string; screen: ScreenName; title: string; body: string; alt: string };
+
+const STEPS: Step[] = [
+  {
+    key: "find",
+    screen: "map",
+    title: "Find what’s on",
+    body: "The Pulse is a live map of your city tonight, with the places that have something on lit up. Say you’re going, and bring a friend if you like.",
+    alt: "The Pulse in Blend’n: a 3D map of central Bengaluru at night, two buildings lit up where something is on, and “2 live now · 4 on tonight” below.",
+  },
+  {
+    key: "check-in",
+    screen: "blend-in",
+    title: "Check in when you get there",
+    body: "Check in at the event and its room opens to you. Say why you’re out tonight: networking, making friends, dating, or just here for the event.",
+    alt: "The question Blend’n asks after you check in: why do you go out? Networking, making friends, dating, or just here for the event.",
+  },
+  {
+    key: "room",
+    screen: "room",
+    title: "Talk to the room",
+    body: "Everyone in the room appears under a made-up name. Ask how long the queue is, save someone a seat, find the afters.",
+    alt: "An event room in Blend’n: people under made-up names like Cosmic Panda and Quiet Otter talking about seats and the queue.",
+  },
+  {
+    key: "match",
+    screen: "match",
+    title: "Match when it’s mutual",
+    body: "If you both say yes, you can talk one to one, still under your made-up names. You decide if and when to show who you are.",
+    alt: "A match in Blend’n: You both said yes. Both people are still anonymous and chatting about the night.",
+  },
+];
+
+const DESKTOP = "(min-width: 1024px)";
+
+/** Which step is in view. Desktop: the one crossing the middle of the screen. Mobile: the card swiped into the row. */
+function useActiveStep(stepRefs: React.MutableRefObject<(HTMLElement | null)[]>, trackRef: React.RefObject<HTMLElement>) {
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const query = window.matchMedia(DESKTOP);
+    let observer: IntersectionObserver | null = null;
+
+    const observe = () => {
+      observer?.disconnect();
+      const options: IntersectionObserverInit = query.matches
+        ? { rootMargin: "-50% 0px -50% 0px" }
+        : { root: trackRef.current, threshold: 0.6 };
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.step));
+        });
+      }, options);
+      stepRefs.current.forEach((el) => el && observer?.observe(el));
+    };
+
+    observe();
+    query.addEventListener("change", observe);
+    return () => {
+      query.removeEventListener("change", observe);
+      observer?.disconnect();
+    };
+  }, [stepRefs, trackRef]);
+
+  return active;
 }
 
-const StepCard = ({ number, title, description, isActive, onClick }: StepCardProps) => {
-  return (
-    <div 
-      className={cn(
-        "rounded-xl p-6 cursor-pointer transition-all duration-500 border",
-        isActive 
-          ? "bg-white shadow-elegant border-pulse-200" 
-          : "bg-white/50 hover:bg-white/80 border-transparent"
-      )}
-      onClick={onClick}
-    >
-      <div className="flex items-start">
-        <div className={cn(
-          "flex items-center justify-center rounded-full w-10 h-10 mr-4 flex-shrink-0 transition-colors duration-300",
-          isActive ? "bg-pulse-500 text-white" : "bg-gray-100 text-gray-500"
-        )}>
-          {number}
-        </div>
-        <div>
-          <h3 className={cn(
-            "text-lg font-semibold mb-2 transition-colors duration-300",
-            isActive ? "text-pulse-600" : "text-gray-800"
-          )}>
-            {title}
-          </h3>
-          <p className="text-gray-600 text-sm">{description}</p>
-        </div>
-      </div>
-    </div>
-  );
-};
+/** One step's screen, in a fixed 600:1230 box so nothing shifts while it loads. The one place to swap in a live phone. */
+const StepScreen = ({ step, sizes }: { step: Step; sizes: string }) => (
+  <div className="relative aspect-[600/1230]">
+    <Screen name={step.screen} alt={step.alt} sizes={sizes} />
+  </div>
+);
+
+const position = (index: number, active: number) => (index < active ? "before" : index === active ? "active" : "after");
 
 const HowItWorks = () => {
-  const [activeStep, setActiveStep] = React.useState(0);
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const stepsData = [
-    {
-      number: "01",
-      title: "Request Access",
-      description: "Fill out the application form to join our early access program and secure your spot in line.",
-      image: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-      number: "02",
-      title: "Personalization",
-      description: "We'll work with you to customize Atlas to your specific needs and preferences.",
-      image: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-      number: "03",
-      title: "Integration",
-      description: "Atlas arrives at your location and is integrated into your living or working environment.",
-      image: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-      number: "04",
-      title: "Adaptation",
-      description: "Through daily interaction, Atlas learns and adapts to your routines, preferences, and needs.",
-      image: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80"
-    }
-  ];
+  const stepRefs = useRef<(HTMLElement | null)[]>([]);
+  const trackRef = useRef<HTMLOListElement>(null);
+  const active = useActiveStep(stepRefs, trackRef);
 
-  useEffect(() => {
-    // Auto-cycle through steps
-    const interval = setInterval(() => {
-      setActiveStep((prev) => (prev + 1) % stepsData.length);
-    }, 5000);
-    
-    return () => clearInterval(interval);
-  }, [stepsData.length]);
-  
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("animate-fade-in");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-    
-    const elements = document.querySelectorAll(".fade-in-stagger");
-    elements.forEach((el, index) => {
-      (el as HTMLElement).style.animationDelay = `${0.1 * (index + 1)}s`;
-      observer.observe(el);
-    });
-    
-    return () => {
-      elements.forEach((el) => {
-        observer.unobserve(el);
-      });
-    };
-  }, []);
-  
+  const showStep = (index: number) => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stepRefs.current[index]?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", inline: "center", block: "nearest" });
+  };
+
   return (
-    <section className="py-20 bg-white relative" id="how-it-works" ref={sectionRef}>
-      {/* Background decorative elements */}
-      <div className="absolute -top-20 right-0 w-72 h-72 bg-pulse-50 rounded-full opacity-60 blur-3xl -z-10"></div>
-      <div className="absolute bottom-0 left-10 w-64 h-64 bg-gray-50 rounded-full opacity-70 blur-3xl -z-10"></div>
-      
+    <section id="how-it-works" className="relative py-12 sm:py-16 bg-background" aria-labelledby="how-it-works-title">
       <div className="section-container">
-        <div className="text-center mb-16 opacity-0 fade-in-stagger">
-          <div className="pulse-chip mx-auto mb-4">
-            <span>Process</span>
-          </div>
-          <h2 className="section-title mb-4">How Atlas Integrates Into Your Life</h2>
-          <p className="section-subtitle mx-auto">
-            A seamless four-step process from request to full integration.
-          </p>
+        <div className="pulse-chip mb-3 sm:mb-4 opacity-0 animate-on-scroll">
+          <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-pulse-500 text-[#0D0C0C] mr-2">04</span>
+          <span>How it works</span>
         </div>
-        
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div className="space-y-4 order-2 lg:order-1 opacity-0 fade-in-stagger">
-            {stepsData.map((step, index) => (
-              <StepCard
-                key={step.number}
-                number={step.number}
-                title={step.title}
-                description={step.description}
-                isActive={activeStep === index}
-                onClick={() => setActiveStep(index)}
-              />
-            ))}
-          </div>
-          
-          <div className="relative rounded-3xl overflow-hidden h-[400px] shadow-elegant order-1 lg:order-2 opacity-0 fade-in-stagger">
-            {stepsData.map((step, index) => (
-              <div
-                key={index}
-                className={cn(
-                  "absolute inset-0 transition-opacity duration-1000",
-                  activeStep === index ? "opacity-100" : "opacity-0 pointer-events-none"
-                )}
+        <h2 id="how-it-works-title" className="section-title opacity-0 animate-on-scroll">
+          One night, four steps
+        </h2>
+        <p className="section-subtitle opacity-0 animate-on-scroll">
+          From finding a plan to meeting someone there. {REAL_SCREENS_CAPTION}.
+        </p>
+
+        <div className="mt-8 lg:mt-4 lg:grid lg:grid-cols-2 lg:gap-16">
+          {/* Mobile: a row you swipe. Desktop: a column you scroll past while the phone stays put. */}
+          <ol
+            ref={trackRef}
+            className="-mx-4 px-4 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:px-0 lg:block lg:overflow-visible lg:pb-0"
+          >
+            {STEPS.map((step, index) => (
+              <li
+                key={step.key}
+                ref={(el) => (stepRefs.current[index] = el)}
+                data-step={index}
+                aria-current={index === active ? "step" : undefined}
+                className="snap-center shrink-0 w-[78%] sm:w-[46%] lg:w-auto lg:min-h-[70vh] lg:flex lg:items-center"
               >
-                <img
-                  src={step.image}
-                  alt={step.title}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-dark-900/70 to-transparent">
-                  <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                    <span className="text-pulse-400 font-medium mb-2 block">{step.number}</span>
-                    <h3 className="text-2xl font-semibold mb-2">{step.title}</h3>
-                    <p className="text-white/80">{step.description}</p>
+                <div className="w-full">
+                  <PhoneFrame className="w-full max-w-[240px] mx-auto mb-5 lg:hidden">
+                    <StepScreen step={step} sizes="224px" />
+                  </PhoneFrame>
+                  <div className="flex items-start gap-4">
+                    <span
+                      className={cn(
+                        "showcase-step-number mt-1 inline-flex shrink-0 items-center justify-center w-8 h-8 rounded-full border text-sm font-semibold",
+                        index === active ? "bg-pulse-500 border-pulse-500 text-[#0D0C0C]" : "bg-white border-gray-300 text-gray-700"
+                      )}
+                    >
+                      {index + 1}
+                    </span>
+                    <div>
+                      <h3 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold text-gray-900">{step.title}</h3>
+                      <p className="mt-2 text-gray-700 text-base sm:text-lg leading-relaxed max-w-md">{step.body}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </li>
             ))}
+          </ol>
+
+          <div className="mt-5 flex justify-center gap-2 lg:hidden">
+            {STEPS.map((step, index) => (
+              <button
+                key={step.key}
+                type="button"
+                onClick={() => showStep(index)}
+                aria-label={`Show step ${index + 1}: ${step.title}`}
+                aria-current={index === active ? "step" : undefined}
+                className="p-2"
+              >
+                <span
+                  className={cn(
+                    "showcase-step-number block w-2.5 h-2.5 rounded-full",
+                    index === active ? "bg-pulse-500" : "bg-gray-300"
+                  )}
+                />
+              </button>
+            ))}
+          </div>
+
+          <div className="hidden lg:block">
+            <div className="sticky top-[max(6rem,calc(50vh-20rem))]">
+              <PhoneFrame className="w-[280px] xl:w-[300px] mx-auto">
+                <div className="relative aspect-[600/1230]">
+                  {STEPS.map((step, index) => (
+                    <div
+                      key={step.key}
+                      className="showcase-screen absolute inset-0"
+                      data-pos={position(index, active)}
+                      aria-hidden={index !== active}
+                    >
+                      <StepScreen step={step} sizes="(min-width: 1280px) 284px, 264px" />
+                    </div>
+                  ))}
+                </div>
+              </PhoneFrame>
+            </div>
           </div>
         </div>
       </div>

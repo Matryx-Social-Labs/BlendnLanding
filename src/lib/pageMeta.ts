@@ -26,8 +26,9 @@ export type PageMeta = {
   noindex: boolean;
   /** og:url and canonical. */
   url?: string;
-  /** Images above the fold, fetched before the app asks for them. */
-  preload: string[];
+  /** Images above the fold, fetched before the app asks for them: a URL, or a responsive set
+   *  (the same srcset, sizes and type as the <img> it is for, so the browser fetches one file, once). */
+  preload: (string | { srcset: string; sizes: string; type: string })[];
 };
 
 export const PAGES: PageMeta[] = [
@@ -36,15 +37,23 @@ export const PAGES: PageMeta[] = [
     file: "index.html",
     title: "Blend'n: Where events meet serendipity",
     description:
-      "Discover events in your city and connect with people around you—live, in real-time, and anonymously. No catfish. No cringey bios. Just vibes.",
+      "Blend'n is a free app for nights out in India and Canada, for adults 18+. Find what's on, check in when you get there, and meet the people in the room under a made-up name.",
     ogTitle: "Blend'n: Where events meet serendipity",
     ogDescription:
-      "Discover events in your city and connect with people around you—live, in real-time, and anonymously. No catfish. No cringey bios. Just vibes.",
+      "A free app for nights out. Find what's on, check in when you get there, and meet the people in the room under a made-up name.",
     card: { headline: "Where events meet serendipity", subline: "Discover events in your city and meet the people who are there." },
     image: DEFAULT_IMAGE,
     noindex: false,
     url: `${SITE}/`,
-    preload: ["/Header-background.webp", "/lovable-uploads/hero-image.jpg"],
+    preload: [
+      "/Header-background.webp",
+      // The hero photo (HERO_PHOTO in src/components/Hero.tsx), the largest thing on the first screen.
+      {
+        srcset: "/hero/hero-photo-414.avif 414w, /hero/hero-photo-828.avif 828w",
+        sizes: "(min-width: 640px) 448px, calc(100vw - 48px)",
+        type: "image/avif",
+      },
+    ],
   },
   {
     path: "/privacy",
@@ -86,6 +95,47 @@ export const PAGES: PageMeta[] = [
     image: "og-delete-account.png",
     noindex: false,
     url: `${SITE}/delete-account`,
+    preload: [],
+  },
+  {
+    path: "/terms",
+    file: "terms.html",
+    title: "Terms of use · Blend'n",
+    description: "The terms for using Blend'n: your account, what you post, how we moderate, and how disputes are resolved.",
+    ogTitle: "Blend'n terms of use",
+    ogDescription: "The terms for using Blend'n: your account, what you post, and how we moderate.",
+    card: { headline: "Terms of use", subline: "The terms for using Blend'n." },
+    image: "og-terms.png",
+    noindex: false,
+    url: `${SITE}/terms`,
+    preload: [],
+  },
+  {
+    path: "/help",
+    file: "help.html",
+    title: "Help center · Blend'n",
+    description:
+      "Answers about checking in, rooms, matches, friends, crews, Blend'n+ and your account, and how to contact support. Blend'n is in India and Canada.",
+    ogTitle: "Blend'n help center",
+    ogDescription: "Checking in, rooms, matches, friends, crews, Blend'n+ and your account, and how to reach us.",
+    card: { headline: "Help center", subline: "Answers about check-ins, rooms, matches and your account." },
+    image: "og-help.png",
+    noindex: false,
+    url: `${SITE}/help`,
+    preload: [],
+  },
+  {
+    path: "/safety",
+    file: "safety.html",
+    title: "Safety · Blend'n",
+    description:
+      "How Blend'n keeps rooms safe, how to report or block someone, tips for meeting in person, and emergency numbers: 112 in India, 911 in Canada.",
+    ogTitle: "Safety on Blend'n",
+    ogDescription: "How we keep rooms safe, how to report or block someone, and who to call: 112 in India, 911 in Canada.",
+    card: { headline: "Safety on Blend'n", subline: "How we keep rooms safe, how to report, and who to call." },
+    image: "og-safety.png",
+    noindex: false,
+    url: `${SITE}/safety`,
     preload: [],
   },
   // Every /f/<token> link gets this file, so nothing in it may depend on the token: no og:url
@@ -143,6 +193,43 @@ export const PAGES: PageMeta[] = [
   },
 ];
 
+/** Pages a search engine should list: indexable, at a fixed path. The sitemap and the prerender read this. */
+export const INDEXED = (): PageMeta[] => PAGES.filter((page) => !page.noindex && !page.path.includes(":"));
+
+/** The app, on the home page only. Free; no store link while there is no public listing. */
+const MOBILE_APPLICATION = {
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  name: "Blend'n",
+  url: `${SITE}/`,
+  description:
+    "A free app for nights out in India and Canada, for adults 18+. Find what's on, check in when you get there, and meet the people in the room under a made-up name.",
+  operatingSystem: "iOS",
+  applicationCategory: "SocialNetworkingApplication",
+  isAccessibleForFree: true,
+  offers: [
+    { "@type": "Offer", price: "0", priceCurrency: "INR" },
+    { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+  ],
+  publisher: { "@id": `${SITE}/#organization` },
+};
+
+/** Home > this page, for every other indexed page. */
+const breadcrumbs = (page: PageMeta) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Blend'n", item: `${SITE}/` },
+    { "@type": "ListItem", position: 2, name: page.title.split(" · ")[0], item: page.url },
+  ],
+});
+
+/** Structured data for a page's <head>, beside the site-wide Organization and WebSite in index.html. */
+export function pageSchema(page: PageMeta): object | null {
+  if (page.path === "/") return MOBILE_APPLICATION;
+  return INDEXED().includes(page) ? breadcrumbs(page) : null;
+}
+
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 /** The tags of <head> that differ from page to page. */
@@ -168,7 +255,13 @@ export function pageHead(page: PageMeta): string {
     `<meta name="twitter:description" content="${escape(page.ogDescription)}" />`,
     `<meta name="twitter:image" content="${image}" />`,
     `<meta name="twitter:image:alt" content="${escape(page.ogTitle)}" />`,
-    ...page.preload.map((href) => `<link rel="preload" as="image" href="${href}" />`),
+    pageSchema(page) &&
+      `<script type="application/ld+json">${JSON.stringify(pageSchema(page)).replace(/</g, "\\u003c")}</script>`,
+    ...page.preload.map((image) =>
+      typeof image === "string"
+        ? `<link rel="preload" as="image" href="${image}" />`
+        : `<link rel="preload" as="image" type="${image.type}" imagesrcset="${image.srcset}" imagesizes="${image.sizes}" fetchpriority="high" />`
+    ),
   ];
   return tags.filter(Boolean).join("\n    ");
 }

@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://blendn.app/sitemap.xml
-
+Sitemap: https://www.blendn.app/sitemap.xml

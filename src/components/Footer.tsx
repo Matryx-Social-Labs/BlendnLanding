@@ -4,9 +4,13 @@ import { Link, useLocation } from "react-router-dom";
 import { Instagram } from "lucide-react";
 import AndroidBeta from "@/components/AndroidBeta";
 import { IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
+import { ORGANIZERS_URL } from "@/lib/links";
 
 const POLICIES = [
+  { to: "/terms", label: "Terms" },
   { to: "/privacy", label: "Privacy" },
+  { to: "/help", label: "Help" },
+  { to: "/safety", label: "Safety" },
   { to: "/community-guidelines", label: "Community guidelines" },
   { to: "/delete-account", label: "Delete account" },
 ];
@@ -26,8 +30,8 @@ const Footer = () => {
               <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-9 md:h-10 w-auto" loading="lazy" width={141} height={40} />
             </a>
             <p className="text-gray-600 text-sm leading-relaxed max-w-sm">
-              Blend'n helps you meet people IRL at events. Smart feed, anonymous
-              matching, crew linking and more built for real‑world connections.
+              Blend'n is a free app for nights out, for adults 18 and over in India
+              and Canada. Made by Matrix Social Labs.
             </p>
           </div>
 
@@ -38,6 +42,16 @@ const Footer = () => {
               <li>
                 <a href={sectionHref("features")} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
                   Features
+                </a>
+              </li>
+              <li>
+                <a href={sectionHref("how-it-works")} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
+                  How it works
+                </a>
+              </li>
+              <li>
+                <a href={sectionHref("blendn-plus")} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
+                  Blend'n+
                 </a>
               </li>
               <li>
@@ -56,6 +70,11 @@ const Footer = () => {
                   noteClassName="block py-1.5 md:py-2 text-gray-500"
                 />
               </li>
+              <li>
+                <a href={ORGANIZERS_URL} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
+                  For organizers
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -67,7 +86,7 @@ const Footer = () => {
                 href="https://www.instagram.com/blendn.social"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Blendn on Instagram"
+                aria-label="@blendn.social on Instagram"
                 className="inline-flex items-center gap-3 group"
                 title="Blendn on Instagram"
               >
@@ -80,7 +99,7 @@ const Footer = () => {
                 href="https://www.instagram.com/matrix.social.labs"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Matrix Social Labs on Instagram"
+                aria-label="@matrix.social.labs, Matrix Social Labs on Instagram"
                 className="inline-flex items-center gap-3 group"
                 title="Matrix Social Labs on Instagram"
               >
@@ -95,12 +114,13 @@ const Footer = () => {
 
         {/* Bottom bar */}
         <div className="mt-8 pt-6 border-t flex flex-col md:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-gray-500">
-            © {new Date().getFullYear()} Blendn. A product of Matrix Social Labs.
+          {/* The year is the build's in the prerendered HTML and the visitor's once hydrated. */}
+          <p className="text-xs text-gray-500" suppressHydrationWarning>
+            © {new Date().getFullYear()} Matryx Social Labs Private Limited
           </p>
           <nav aria-label="Policies" className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
             {POLICIES.map(({ to, label }) => (
-              <Link key={to} to={to} className="text-gray-500 hover:text-pulse-500 transition-colors">
+              <Link key={to} to={to} className="inline-block py-1 text-gray-600 hover:text-pulse-500 transition-colors">
                 {label}
               </Link>
             ))}
@@ -111,7 +131,7 @@ const Footer = () => {
               href="https://unbothered.studio"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#F05423] underline underline-offset-2 hover:text-[#BF5A6D]"
+              className="text-[#C2410C] underline underline-offset-2 hover:text-[#9A3412]"
             >
               Studio Unbothered
             </a>

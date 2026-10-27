@@ -57,14 +57,16 @@ const Navbar = () => {
       return rect.top + window.scrollY;
     };
 
-    const computeActive = () => {
-      const featuresEl = document.getElementById("features");
-      const faqEl = document.getElementById("faq");
-      const footerEl = document.getElementById("footer");
+    // In page order: the last section you have scrolled into is the active one.
+    // Past the features, nothing in the header is where you are, until the footer.
+    const SECTIONS: [string, "how" | "features" | "contact" | null][] = [
+      ["how-it-works", "how"],
+      ["features", "features"],
+      ["safety", null],
+      ["footer", "contact"],
+    ];
 
-      const featuresTop = getPageOffset(featuresEl as HTMLElement);
-      const faqTop = getPageOffset(faqEl as HTMLElement);
-      const footerTop = getPageOffset(footerEl as HTMLElement);
+    const computeActive = () => {
       const y = window.scrollY + 120; // offset to account for header
 
       // If we're at or near the very bottom, mark contact
@@ -76,15 +78,11 @@ const Navbar = () => {
         return;
       }
 
-      if (y < featuresTop - 100) {
-        setActiveSection("home");
-      } else if (y < faqTop - 100) {
-        setActiveSection("features");
-      } else if (y < footerTop - 100) {
-        setActiveSection("how");
-      } else {
-        setActiveSection("contact");
+      let active: "home" | (typeof SECTIONS)[number][1] = "home";
+      for (const [id, key] of SECTIONS) {
+        if (y >= getPageOffset(document.getElementById(id)) - 100) active = key;
       }
+      setActiveSection(active);
     };
 
     computeActive();
@@ -113,8 +111,9 @@ const Navbar = () => {
     <header
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300 overflow-visible min-h-[20px]",
-        // The home hero sits behind a transparent bar; plain pages scroll text under it, so give it a surface.
-        onHome ? "bg-transparent border-transparent" : "bg-background/90 backdrop-blur border-b border-gray-100"
+        // The home hero sits behind a transparent bar; once the page scrolls, and always on plain pages,
+        // text passes under it, so the bar gets a surface.
+        onHome && !isScrolled ? "bg-transparent border-transparent" : "bg-background/90 backdrop-blur border-b border-gray-100"
       )}
     >
       <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 min-h-[20px] relative">
@@ -170,21 +169,9 @@ const Navbar = () => {
             Home
           </a>
           <a
-            href={sectionHref("features")}
+            href={sectionHref("how-it-works")}
             className={cn(
-              "inline-flex items-center px-3 py-1.5 rounded-full text-sm transition-all backdrop-blur shadow-sm fadeIn stagger-3",
-              activeSection === "features"
-                ? "bg-gray-900 text-white shadow-md"
-                : "bg-white/70 text-gray-800 hover:bg-white"
-            )}
-            aria-current={activeSection === "features" ? "true" : undefined}
-          >
-            Features
-          </a>
-          <a
-            href={sectionHref("faq")}
-            className={cn(
-              "inline-flex items-center px-3 py-1.5 rounded-full text-sm transition-all backdrop-blur shadow-sm fadeIn stagger-4 whitespace-nowrap",
+              "inline-flex items-center px-3 py-1.5 rounded-full text-sm transition-all backdrop-blur shadow-sm fadeIn stagger-3 whitespace-nowrap",
               activeSection === "how"
                 ? "bg-gray-900 text-white shadow-md"
                 : "bg-white/70 text-gray-800 hover:bg-white"
@@ -192,6 +179,18 @@ const Navbar = () => {
             aria-current={activeSection === "how" ? "true" : undefined}
           >
             How it works
+          </a>
+          <a
+            href={sectionHref("features")}
+            className={cn(
+              "inline-flex items-center px-3 py-1.5 rounded-full text-sm transition-all backdrop-blur shadow-sm fadeIn stagger-4",
+              activeSection === "features"
+                ? "bg-gray-900 text-white shadow-md"
+                : "bg-white/70 text-gray-800 hover:bg-white"
+            )}
+            aria-current={activeSection === "features" ? "true" : undefined}
+          >
+            Features
           </a>
           <a
             href={sectionHref("footer")}
@@ -270,6 +269,20 @@ const Navbar = () => {
             Home
           </a>
           <a
+            href={sectionHref("how-it-works")}
+            className={cn(
+              "w-full text-center text-xl font-medium py-4 px-4 rounded-xl whitespace-nowrap",
+              activeSection === "how" ? "bg-gray-900 text-white" : "bg-gray-50 hover:bg-gray-100 text-gray-900"
+            )}
+            aria-current={activeSection === "how" ? "true" : undefined}
+            onClick={() => {
+              setIsMenuOpen(false);
+              document.body.style.overflow = '';
+            }}
+          >
+            How it works
+          </a>
+          <a
             href={sectionHref("features")}
             className={cn(
               "w-full text-center text-xl font-medium py-4 px-4 rounded-xl",
@@ -282,20 +295,6 @@ const Navbar = () => {
             }}
           >
             Features
-          </a>
-          <a
-            href={sectionHref("faq")}
-            className={cn(
-              "w-full text-center text-xl font-medium py-4 px-4 rounded-xl whitespace-nowrap",
-              activeSection === "how" ? "bg-gray-900 text-white" : "bg-gray-50 hover:bg-gray-100 text-gray-900"
-            )}
-            aria-current={activeSection === "how" ? "true" : undefined}
-            onClick={() => {
-              setIsMenuOpen(false);
-              document.body.style.overflow = '';
-            }}
-          >
-            How it works
           </a>
           <a
             href={sectionHref("footer")}

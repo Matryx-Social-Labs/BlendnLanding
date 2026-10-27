@@ -9,8 +9,8 @@ const SpecsSection = () => {
         <div className="flex items-center gap-4 mb-8 sm:mb-16">
           <div className="flex items-center gap-4">
             <div className="pulse-chip">
-              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-pulse-500 text-[#0D0C0C] mr-2">3</span>
-              <span>Specs</span>
+              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-pulse-500 text-[#0D0C0C] mr-2">03</span>
+              <span>In short</span>
             </div>
           </div>
           <div className="flex-1 h-[1px] bg-gray-300"></div>
@@ -18,9 +18,9 @@ const SpecsSection = () => {
         
         {/* Main content with text mask image - responsive text sizing */}
         <div className="max-w-5xl pl-4 sm:pl-8">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-display leading-tight mb-8 sm:mb-12">
+          <h2 className="text-reveal text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-display leading-tight mb-8 sm:mb-12">
             <span className="block bg-clip-text text-transparent bg-[url('/text-mask-image.jpg')] bg-cover bg-center">
-            Blend’n  doesn&apos;t replace how you connect—it supercharges it. By surfacing events, sparking anonymous interactions, and learning what vibes with you, Blend'n helps you do what matters most: show up, vibe out, and make real connections.
+            Blend’n doesn’t replace how you meet people. It gets you there: it shows you what’s on, opens the room when you arrive, and introduces you to people who are out for the same reason. Then it gets out of the way, so you can talk in person.
             </span>
           </h2>
         </div>

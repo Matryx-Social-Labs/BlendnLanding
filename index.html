@@ -16,8 +16,12 @@
     <meta name="revisit-after" content="7 days" />
     
     <!-- Performance hints -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://api.fontshare.com">
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+    <!-- Satoshi, the body face. Not render-blocking: the page paints in the fallback and swaps
+         (the CSS asks for font-display: swap). Was an @import at the top of src/index.css. -->
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,800&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,800&display=swap"></noscript>
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
 
     <!-- Inline CSS to prevent skip link flash before app CSS loads -->
@@ -36,25 +40,36 @@
       {
         "@context": "https://schema.org",
         "@type": "Organization",
-        "name": "Blendn",
+        "@id": "https://www.blendn.app/#organization",
+        "name": "Blend'n",
+        "alternateName": "Blendn",
         "url": "https://www.blendn.app/",
         "logo": "https://www.blendn.app/apple-touch-icon.png",
-        "sameAs": [
-          "https://www.instagram.com/blendn.social/"
-        ]
+        "email": "support@blendn.app",
+        "sameAs": ["https://www.instagram.com/blendn.social/"],
+        "parentOrganization": {
+          "@type": "Organization",
+          "name": "Matrix Social Labs",
+          "legalName": "Matryx Social Labs Private Limited",
+          "url": "https://www.matrixsociallabs.com/",
+          "sameAs": ["https://www.instagram.com/matrix.social.labs/"]
+        }
       }
     </script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebSite",
-        "name": "Blendn",
-        "url": "https://www.blendn.app/"
+        "name": "Blend'n",
+        "url": "https://www.blendn.app/",
+        "publisher": { "@id": "https://www.blendn.app/#organization" }
       }
     </script>
   </head>
 
   <body>
+    <!-- Without JavaScript nothing runs the scroll reveals, so show what they would have revealed. -->
+    <noscript><style>.opacity-0,.humanoid-card{opacity:1!important}</style></noscript>
     <a href="#main" class="skip-to-content">Skip to main content</a>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

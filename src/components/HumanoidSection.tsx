@@ -14,7 +14,8 @@ const HumanoidSection = () => {
     height: '60vh',
     maxHeight: '600px',
     borderRadius: '20px',
-    transition: 'transform 0.5s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.5s cubic-bezier(0.19, 1, 0.22, 1)',
+    // The app's DURATION.long on EASING.entrance. Under reduced motion, .humanoid-card fades without moving.
+    transition: 'transform 520ms cubic-bezier(0.16, 1, 0.3, 1), opacity 520ms cubic-bezier(0.16, 1, 0.3, 1)',
     willChange: 'transform, opacity'
   };
 
@@ -108,7 +109,7 @@ const HumanoidSection = () => {
           <div ref={cardsContainerRef} className="relative flex-1 perspective-1000">
             {/* First Card */}
             <div 
-              className={`absolute inset-0 overflow-hidden shadow-xl ${isFirstCardVisible ? 'animate-card-enter' : ''}`} 
+              className={`humanoid-card absolute inset-0 overflow-hidden shadow-xl ${isFirstCardVisible ? 'animate-card-enter' : ''}`} 
               style={{
                 ...cardStyle,
                 zIndex: 10,
@@ -119,7 +120,7 @@ const HumanoidSection = () => {
               <div
                 className="absolute inset-0 z-0 bg-gradient-to-b from-pulse-900/40 to-dark-900/80"
                 style={{
-                  backgroundImage: "url('/background-section1.png')",
+                  backgroundImage: "url('/background-section1.webp')",
                   backgroundSize: "cover",
                   backgroundPosition: "top center",
                   backgroundBlendMode: "overlay"
@@ -138,7 +139,7 @@ const HumanoidSection = () => {
                     One part event app. One part matchmaking. All parts awesome.
                   </h3>
                   <p className="text-white/90 text-base sm:text-lg md:text-xl">
-                    The app that brings real-life interactions back.
+                    A free app for nights out, for adults 18 and over in India and Canada.
                   </p>
                 </div>
               </div>
@@ -146,7 +147,7 @@ const HumanoidSection = () => {
             
             {/* Second Card */}
             <div 
-              className={`absolute inset-0 overflow-hidden shadow-xl ${isSecondCardVisible ? 'animate-card-enter' : ''}`} 
+              className={`humanoid-card absolute inset-0 overflow-hidden shadow-xl ${isSecondCardVisible ? 'animate-card-enter' : ''}`} 
               style={{
                 ...cardStyle,
                 zIndex: 20,
@@ -158,7 +159,7 @@ const HumanoidSection = () => {
               <div
                 className="absolute inset-0 z-0 bg-gradient-to-b from-pulse-900/40 to-dark-900/80"
                 style={{
-                  backgroundImage: "url('/background-section2.png')",
+                  backgroundImage: "url('/background-section2.webp')",
                   backgroundSize: "cover",
                   backgroundPosition: "center",
                   backgroundBlendMode: "overlay"
@@ -178,9 +179,9 @@ const HumanoidSection = () => {
                     Discover, Connect, Vibe
                   </h3>
                   <ul className="space-y-4 text-white/90 text-base sm:text-lg md:text-xl">
-                    <li>Discover curated local events you'll actually want to attend (yes, even the ones your friend gatekeeps)</li>
-                    <li>Check in and instantly go from invisible to visible (and vice versa)</li>
-                    <li>See who's around anonymously and vibe-match in real time</li>
+                    <li>Find what’s on near you tonight, events and places (yes, even the ones your friend gatekeeps)</li>
+                    <li>Check in when you’re at the event and its room opens</li>
+                    <li>Talk to the room under a made-up name, and match when you both say yes</li>
                   </ul>
                 </div>
               </div>
@@ -188,7 +189,7 @@ const HumanoidSection = () => {
             
             {/* Third Card */}
             <div 
-              className={`absolute inset-0 overflow-hidden shadow-xl ${isThirdCardVisible ? 'animate-card-enter' : ''}`} 
+              className={`humanoid-card absolute inset-0 overflow-hidden shadow-xl ${isThirdCardVisible ? 'animate-card-enter' : ''}`} 
               style={{
                 ...cardStyle,
                 zIndex: 30,
@@ -200,26 +201,20 @@ const HumanoidSection = () => {
               <div
                 className="absolute inset-0 z-0 bg-gradient-to-b from-pulse-900/40 to-dark-900/80"
                 style={{
-                  backgroundImage: "url('/background-section3.png')",
+                  backgroundImage: "url('/background-section3.webp')",
                   backgroundSize: "cover",
                   backgroundPosition: "bottom center",
                   backgroundBlendMode: "overlay"
                 }}
               ></div>
               
-              <div className="absolute top-4 right-4 z-20">
-                <div className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm text-white">
-                  <span className="text-sm font-medium">Coming soon</span>
-                </div>
-              </div>
-              
               <div className="relative z-10 p-5 sm:p-6 md:p-8 h-full flex items-center">
                 <div className="max-w-2xl">
                   <h3 className="text-2xl sm:text-3xl md:text-4xl font-display text-white font-bold leading-tight mb-4">
-                    AI-powered recommendations to help you find what and who you really connect with.
+                    Find what’s on, show up, and meet the people who are really there.
                   </h3>
                   <p className="text-white/90 text-base sm:text-lg md:text-xl">
-                    Because scrolling from your couch is out. Showing up and vibing <span className="text-[#FC4D0A] font-semibold">IRL</span>? That’s the Blend’n way.
+                    Because scrolling from your couch is out. Showing up and vibing <span className="font-semibold underline decoration-2 underline-offset-4">IRL</span>? That’s the Blend’n way.
                   </p>
                 </div>
               </div>
