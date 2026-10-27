@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
  * the room's event photo is blurred, so no real person's face is shown.
  */
 const HEIGHT_AT_600 = {
+  // The Pulse, cropped above the tab bar too; the drawer's peek band carries on to the bottom.
+  map: 1230,
   "blend-in": 1230,
   room: 1230,
   match: 1230,
