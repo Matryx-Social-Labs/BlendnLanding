@@ -15,7 +15,7 @@ import { useRef, useState } from 'react'
 
 import { PASS } from './app-source/copy'
 import { COLOR, DURATION, font, GRADIENT, ICON, span, springCurve } from './ds'
-import { plate } from './parts'
+import { Cover } from './photos'
 
 const HOLD_SPAN: [number, number] = [0.16, 0.56]
 const POUR_SPAN: [number, number] = [0.6, 0.86]
@@ -80,7 +80,8 @@ export function CheckInScreen({ progress, reduced }: { progress: MotionValue<num
         </p>
         <motion.div className="lp-eventstack" style={{ opacity: cardIn, y: cardY }}>
           <span className="lp-eventcard lp-eventcard-back" />
-          <span className="lp-eventcard" style={{ background: plate('liveMusic') }}>
+          <span className="lp-eventcard">
+            <Cover k="jazz" />
             <span className="lp-eventcard-chips">
               <span className="lp-chip-pill" style={font('meta', COLOR.textPrimary)}>
                 <i className="lp-live-dot" /> Live
@@ -105,7 +106,9 @@ export function CheckInScreen({ progress, reduced }: { progress: MotionValue<num
 
       <div className="lp-pass">
         <div className="lp-pass-head" aria-hidden="true">
-          <span className="lp-pass-thumb" style={{ background: plate('liveMusic') }} />
+          <span className="lp-pass-thumb">
+            <Cover k="jazz" thumb />
+          </span>
           <span className="lp-pass-text">
             <span style={font('label', COLOR.textSecondary)}>{PASS.here}</span>
             <span className="lp-ellipsis" style={font('title', COLOR.textPrimary)}>

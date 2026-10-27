@@ -1,0 +1,71 @@
+{
+  "licence": "Unsplash License (https://unsplash.com/license)",
+  "covers": {
+    "jazz": {
+      "id": "photo-1783496116757-cf1fd14a4621",
+      "alt": "Jazz trio with guitar, double bass and piano playing inside a restaurant"
+    },
+    "boardgames": {
+      "id": "photo-1715860738421-b30b98f8614f",
+      "alt": "Friends playing a board game with drinks at an outdoor cafe"
+    },
+    "comedy": {
+      "id": "photo-1728674115193-6febdf9fe365",
+      "alt": "Comedian gesturing with a microphone in front of a red curtain"
+    },
+    "vinyl": {
+      "id": "photo-1730818203797-897b2838105a",
+      "alt": "DJ mixing under purple club lights"
+    },
+    "film": {
+      "id": "photo-1721733258290-cac1a9204564",
+      "alt": "People on blankets watching an outdoor screen on a lawn at dusk"
+    },
+    "brewery": {
+      "id": "photo-1584225065152-4a1454aa3d4e",
+      "alt": "Beer being poured from a row of chrome taps"
+    },
+    "cafe": {
+      "id": "photo-1558996338-294a904a1815",
+      "alt": "Pour-over brewers and cupping bowls lined up at a coffee bar"
+    },
+    "listeningbar": {
+      "id": "photo-1770021601385-af0bf0136762",
+      "alt": "A rooftop bar overlooking city lights at dusk"
+    },
+    "longtable": {
+      "id": "photo-1574966739987-65e38db0f7ce",
+      "alt": "Long table set with glasses and menus for an intimate dinner"
+    }
+  },
+  "portraits": {
+    "you": {
+      "id": "photo-1607081692251-d689f1b9af84",
+      "alt": "Man around 30 smiling up, rust jacket, leafy street"
+    },
+    "mira": {
+      "id": "photo-1760552069633-c05f246a5d8c",
+      "alt": "Woman around 25, soft smile, dark top, autumn bokeh outdoors"
+    },
+    "cosmic": {
+      "id": "photo-1749700332031-cf99864959ea",
+      "alt": "Woman around 30 laughing, blue glasses, dark casual top"
+    },
+    "otter": {
+      "id": "photo-1697517529954-b6845f3245a0",
+      "alt": "Man around 25 in aviator glasses and a white shirt"
+    },
+    "amber": {
+      "id": "photo-1624610261655-777af2f586d7",
+      "alt": "Woman around 23 with braids and a leather jacket, smiling"
+    },
+    "owl": {
+      "id": "photo-1762709412743-3395ed866302",
+      "alt": "Man around 25 smiling, patterned shirt, dappled sunlight"
+    },
+    "koala": {
+      "id": "photo-1596215143922-eedeaba0d91c",
+      "alt": "Woman around 26 with curly hair and freckles, green backdrop"
+    }
+  }
+}

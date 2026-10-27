@@ -6,7 +6,7 @@
  */
 import { BUBBLE, REMOVED_WORDS } from './app-source/chat'
 import { COLOR, font, timeFont } from './ds'
-import { Creature } from './parts'
+import { Person } from './photos'
 
 const DASH = { stroke: 1.5, dash: '6 4' }
 /** chatShared `emojiOnly`: one to three emoji and nothing else. */
@@ -31,7 +31,7 @@ export function Bubble({ from, text, time, mine, held }: { from: string; text: s
         </span>
       ) : null}
       <div className="lp-msg-line">
-        {!mine ? <Creature pseudonym={from} size={BUBBLE.avatar} /> : null}
+        {!mine ? <Person who={from} size={BUBBLE.avatar} /> : null}
         <div
           className={`lp-bubble${!held && EMOJI_ONLY.test(text.trim()) ? ' is-emoji' : ''}`}
           style={{

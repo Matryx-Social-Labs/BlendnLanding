@@ -4,7 +4,7 @@
  * ±120 pt on `pop` and meet, three hearts arc across, their face bumps to 1.08
  * and settles on `snap`), then the DM with the reveal bar (ds/RevealBar) and the
  * opener (lib/matchOpener), then both shown: the bar goes, the faces become
- * people (invented monograms), "You see each other".
+ * people (their photos go sharp), "You see each other".
  *
  * Scroll-scrubbed; every move is one of the app's springs read as a curve
  * (`springCurve`), so it keeps the app's feel and reverses with the scroll.
@@ -15,7 +15,7 @@ import { useState } from 'react'
 
 import { MATCH, OPENER_TITLE, openerBody } from './app-source/copy'
 import { COLOR, font, GRADIENT, ICON, span, springCurve } from './ds'
-import { Creature, Monogram } from './parts'
+import { Person } from './photos'
 
 const pop = springCurve('pop')
 const snap = springCurve('snap')
@@ -27,6 +27,8 @@ const THEM = { pseudonym: 'Velvet Heron', name: 'Mira', initial: 'M', palette: 3
 const ROOM = ['Cosmic Panda', 'Velvet Heron', 'Amber Fox', 'Silent Otter', 'Lunar Owl', 'Swift Koala']
 const REASONS = ['Here 40 min', 'Both into jazz', 'Both into vinyl', 'Here 1 hr', 'Both into comedy', 'Here 20 min']
 const LIKED = 1
+/** A small creature on each larger blurred face: their pseudonym's mark, so a soft photo reads as anonymous by design, not as a broken image. Compared with none: this reads better. Too small to read under 56 pt, so the room's avatars have none. */
+const BADGE = true
 
 /** The beats, as parts of the step. */
 const LIKE: [number, number] = [0.08, 0.18]
@@ -90,7 +92,7 @@ export function MatchScreen({ progress, reduced }: { progress: MotionValue<numbe
           {ROOM.map((name, i) => (
             <span key={name} className="lp-face">
               <span className="lp-face-disc">
-                <Creature pseudonym={name} size={64} />
+                <Person who={name} size={64} badge={BADGE} />
                 {i === LIKED ? (
                   <motion.span className="lp-face-like" style={{ scale: liked, opacity: liked }}>
                     <Heart size={ICON.inline} strokeWidth={ICON.strokeActive} fill={COLOR.brandRose} color={COLOR.brandRose} />
@@ -112,10 +114,10 @@ export function MatchScreen({ progress, reduced }: { progress: MotionValue<numbe
       <motion.div className="lp-moment" style={{ opacity: scrim }}>
         <div className="lp-moment-faces">
           <motion.span style={{ x: youX }}>
-            <Creature pseudonym={YOU.pseudonym} size={112} />
+            <Person who={YOU.pseudonym} size={112} badge={BADGE} />
           </motion.span>
           <motion.span style={{ x: themX, scale: bump }}>
-            <Creature pseudonym={THEM.pseudonym} size={112} />
+            <Person who={THEM.pseudonym} size={112} badge={BADGE} />
           </motion.span>
           {HEARTS.map((h, i) => (
             <Hearted key={i} m={m} {...h} />
@@ -136,10 +138,10 @@ export function MatchScreen({ progress, reduced }: { progress: MotionValue<numbe
           <ChevronLeft size={ICON.nav} strokeWidth={ICON.stroke} color={COLOR.textPrimary} />
           <span className="lp-swap">
             <motion.span style={{ opacity: barGone }}>
-              <Creature pseudonym={THEM.pseudonym} size={36} />
+              <Person who={THEM.pseudonym} size={36} />
             </motion.span>
             <motion.span style={{ opacity: revealed }}>
-              <Monogram initial={THEM.initial} palette={THEM.palette} size={36} />
+              <Person who={THEM.pseudonym} size={36} shown />
             </motion.span>
           </span>
           <span className="lp-dm-who">
@@ -155,7 +157,7 @@ export function MatchScreen({ progress, reduced }: { progress: MotionValue<numbe
         <motion.div className="lp-reveal" style={{ opacity: barGone, scale: useTransform(barGone, [0, 1], [0.96, 1]) }}>
           <div className="lp-reveal-sides">
             <span className="lp-reveal-side">
-              <Creature pseudonym={YOU.pseudonym} size={32} />
+              <Person who={YOU.pseudonym} size={32} />
               <span>
                 <span style={font('caption', COLOR.textPrimary)}>You · {YOU.pseudonym}</span>
                 <span className="lp-dm-line" style={font('caption', COLOR.textSecondary)}>
@@ -165,7 +167,7 @@ export function MatchScreen({ progress, reduced }: { progress: MotionValue<numbe
             </span>
             <ArrowLeftRight size={ICON.control} strokeWidth={ICON.stroke} color={COLOR.textSecondary} />
             <span className="lp-reveal-side">
-              <Creature pseudonym={THEM.pseudonym} size={32} />
+              <Person who={THEM.pseudonym} size={32} />
               <span>
                 <span style={font('caption', COLOR.textPrimary)}>{THEM.pseudonym}</span>
                 <span className="lp-dm-line" style={font('caption', COLOR.textSecondary)}>
@@ -186,13 +188,13 @@ export function MatchScreen({ progress, reduced }: { progress: MotionValue<numbe
           <span className="lp-opener-faces">
             {shown ? (
               <>
-                <Monogram initial={YOU.initial} palette={YOU.palette} size={40} ring={COLOR.surface} />
-                <Monogram initial={THEM.initial} palette={THEM.palette} size={40} ring={COLOR.surface} />
+                <Person who={YOU.pseudonym} size={40} shown />
+                <Person who={THEM.pseudonym} size={40} shown />
               </>
             ) : (
               <>
-                <Creature pseudonym={YOU.pseudonym} size={40} />
-                <Creature pseudonym={THEM.pseudonym} size={40} />
+                <Person who={YOU.pseudonym} size={40} />
+                <Person who={THEM.pseudonym} size={40} />
               </>
             )}
           </span>

@@ -1,6 +1,6 @@
 /*
  * Step 3, "Be somebody else for the night": an event's room. The app's top
- * bar, guidelines banner, date chip, bubbles (ds/ChatBubble: name once, the
+ * bar, date chip, bubbles (ds/ChatBubble: name once, the
  * 32 pt creature, 20 pt radius with a 6 pt tail, the mono time), the dashed
  * "removed by moderation" frame (ds/DashedFrame) and its toast, and the
  * composer, which here is a local sandbox: nothing leaves the page.
@@ -10,17 +10,18 @@
  * transform and opacity written straight to the elements, never React state.
  */
 import { animate, useMotionValue, type MotionValue } from 'framer-motion'
-import { ChevronLeft, EllipsisVertical, Info, Send, Shield } from 'lucide-react'
+import { ChevronLeft, EllipsisVertical, Info, Send } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 
-import { AI_MODERATION_NOTICE, COMPOSER_PLACEHOLDER, GUIDELINES_LINE, WITHHELD_TOAST } from './app-source/chat'
+import { COMPOSER_PLACEHOLDER, WITHHELD_TOAST } from './app-source/chat'
 import { DEMO_FLAGGED, ROOM, SCRIPT } from './demoData'
 import { bezier, COLOR, font, ICON, RISE, span } from './ds'
-import { plate } from './parts'
+import { Cover } from './photos'
 import { Bubble } from './Bubble'
 
 /** Each scripted message arrives over its own window of the step. */
-const FIRST = 0.08
+/** The first message is already there as the step opens (it's a room already talking), the rest arrive. */
+const FIRST = -0.12
 const STEP = 0.16
 const LENGTH = 0.12
 /** The toast comes in with the held message and stays to the step's end (its dwell, on a scroll). */
@@ -76,7 +77,8 @@ export function RoomScreen({ progress, reduced, onSend }: { progress: MotionValu
     // Sent messages are always in; the list follows the newest.
     const lastSent = bottoms.current[SCRIPT.length + sent.length] ?? 0
     if (sent.length) bottom = Math.max(bottom, lastSent)
-    const y = Math.min(0, view - bottom) + shift.get()
+    // Newest at the foot, as the app's list sits: a quiet room's few messages rest above the composer.
+    const y = view - bottom + shift.get()
     col.style.transform = `translateY(${y}px)`
     if (toast.current) {
       const show = sent.length ? (sent[sent.length - 1].held ? 1 : 0) : reduced ? 1 : span(p, TOAST_AFTER, TOAST_AFTER + 0.05)
@@ -130,17 +132,6 @@ export function RoomScreen({ progress, reduced, onSend }: { progress: MotionValu
       <div className="lp-room-list" ref={list} aria-hidden="true">
         <div className="lp-room-column" ref={column}>
           <div ref={(el) => void (items.current[0] = el)} className="lp-room-head">
-            <div className="lp-banner">
-              <Shield size={ICON.control} strokeWidth={ICON.stroke} color={COLOR.textPrimary} />
-              <p style={font('meta', COLOR.textPrimary)}>{GUIDELINES_LINE}</p>
-              <p style={font('meta', COLOR.textPrimary)}>
-                {AI_MODERATION_NOTICE} See the <u style={{ fontWeight: 700 }}>privacy policy</u>.
-              </p>
-              <p style={font('meta', COLOR.textPrimary)}>
-                Read the <u style={{ fontWeight: 700 }}>community guidelines</u>.
-              </p>
-              <span style={font('button', COLOR.textPrimary)}>Got it</span>
-            </div>
             <span className="lp-datechip" style={font('caption', COLOR.textSecondary)}>
               Today
             </span>
@@ -160,7 +151,9 @@ export function RoomScreen({ progress, reduced, onSend }: { progress: MotionValu
 
       <div className="lp-glass lp-room-bar" aria-hidden="true">
         <ChevronLeft size={ICON.nav} strokeWidth={ICON.stroke} color={COLOR.textPrimary} />
-        <span className="lp-room-thumb" style={{ background: plate(ROOM.plate) }} />
+        <span className="lp-room-thumb">
+          <Cover k={ROOM.cover} thumb />
+        </span>
         <span className="lp-room-title" style={font('bodyStrong', COLOR.textPrimary)}>
           {ROOM.title}
         </span>
