@@ -67,3 +67,25 @@ Simply open [Lovable](https://lovable.dev/projects/35d72d2e-6e25-40e5-9b0c-c0d1a
 ## I want to use a custom domain - is that possible?
 
 We don't support custom domains (yet). If you want to deploy your project under your own domain then we recommend using Netlify. Visit our docs for more details: [Custom domains](https://docs.lovable.dev/tips-tricks/custom-domain/)
+
+## Event and venue share pages (Flow 16)
+
+`/event/<id>`, `/e/<id>` and `/v/<id>` are rendered per event and per venue by a Vercel
+Function (`api/share.ts`), so a link preview (WhatsApp, iMessage, X, Slack) shows the event's
+own title, date and card without running any script. `/api/og/event/<id>` and
+`/api/og/venue/<id>` (`api/og.ts`) draw the 1200x630 card from the Flow 16 templates. Both read
+the admin's public share API and fall back to the generic page and the static card
+(`public/og/og-event-link.png`) whenever it says no or cannot answer. The logic and its rules are
+in `src/lib/share.ts`, `src/lib/sharePage.ts` and `src/lib/shareCard.ts`; tests in
+`src/lib/share.test.ts`.
+
+Environment variables (Vercel → Settings → Environment Variables; never commit values):
+
+| Variable | Production | Preview | What it does |
+|---|---|---|---|
+| `SHARE_API_ORIGIN` | `https://api.blendn.app` | `https://staging-api.blendn.app` | Where `GET /api/public/share/{events,venues}/<id>` lives. Unset: every link gets the generic page. |
+| `SHARE_PROXY_SECRET` | the admin's production `SHARE_PROXY_SECRET` | the admin's staging one | Sent as `x-share-proxy`, with the visitor's address as `x-share-client`, so the API's 120/min limit counts each visitor instead of Vercel. Must equal the admin's value (32+ characters). Unset: the API limits Vercel's own address. |
+| `COVER_HOSTS` | the production public bucket's two hosts, `<TIGRIS_BUCKET>.fly.storage.tigris.dev,<TIGRIS_BUCKET>.t3.storage.dev` (admin default bucket: `blendn-media`) | `blendn-media-staging.fly.storage.tigris.dev,blendn-media-staging.t3.storage.dev` | The only hosts a card may fetch a cover from (https, under `/events/`). Unset: no covers; cards use the typographic template. |
+
+`@vercel/og` stays on 0.11: 1.0.x fails to load in a Node ES module. The functions need TypeScript 5.7+ (`api/tsconfig.json` rewrites the `.ts` imports Node's tests
+use into `.js` for Vercel's output).

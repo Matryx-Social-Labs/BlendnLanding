@@ -29,8 +29,9 @@ function served(path: string): string {
     if (route.handle === "filesystem") {
       const file = path === "/" ? "index.html" : path.slice(1);
       if (existsSync(join(dist, file)) && statSync(join(dist, file)).isFile()) return file;
-    } else if (new RegExp(route.src!).test(path) && !route.continue) {
-      return route.dest!.slice(1);
+    } else if (!route.continue) {
+      const match = path.match(new RegExp(route.src!));
+      if (match) return route.dest!.slice(1).replace(/\$(\d)/g, (_, i) => match[Number(i)]);
     }
   }
   throw new Error(`no route serves ${path}`);
@@ -92,11 +93,12 @@ test("an invite's page names no URL: the token must not reach a crawler", () => 
   assert.ok(!html.includes(TOKEN));
 });
 
-test("an event link's page names no URL: one file serves every event", () => {
-  const html = readFileSync(join(dist, served(`/event/${EVENT_ID}`)), "utf8");
-  assert.equal(served(`/event/${EVENT_ID}`), "event.html");
-  assert.doesNotMatch(html, /rel="canonical"|og:url/);
-  assert.ok(!html.includes(EVENT_ID));
+test("event and venue links go to the share function, never to a static file", () => {
+  for (const path of [`/event/${EVENT_ID}`, `/e/${EVENT_ID}`, `/v/${EVENT_ID}`, `/e/${EVENT_ID}/`]) assert.match(served(path), new RegExp(`^api/share\\?kind=(event|venue)&id=${EVENT_ID}$`), path);
+  assert.equal(served(`/api/og/event/${EVENT_ID}`), `api/og?kind=event&id=${EVENT_ID}`);
+  // A segment the app would never mint still gets the one "isn't available" page, with no id passed on.
+  assert.equal(served("/e/not%20an%20id"), "api/share?kind=event");
+  assert.equal(served("/v/<script>"), "api/share?kind=venue");
 });
 
 test("the apple-app-site-association route stays first, and the file is still served", () => {
@@ -108,12 +110,13 @@ test("the apple-app-site-association route stays first, and the file is still se
   // Each path the app opens from www.blendn.app; a page here without its line opens Safari instead.
   const aasa = JSON.parse(readFileSync(join(ROOT, "public/.well-known/apple-app-site-association"), "utf8"));
   const paths = aasa.applinks.details.flatMap((detail: { components: { "/": string }[] }) => detail.components.map((c) => c["/"]));
-  assert.deepEqual(paths.sort(), ["/event/*", "/f/*"]);
+  assert.deepEqual(paths.sort(), ["/e/*", "/event/*", "/f/*", "/v/*"]);
 });
 
 test("every route's file is in the build, and anything else falls back to the home page", () => {
-  for (const route of routes.filter((route) => route.dest)) assert.ok(existsSync(join(dist, route.dest!)), route.dest);
-  for (const path of ["/nope", "/privacy-policy", "/f", "/event", "/events/x", "/assets"]) assert.equal(served(path), "index.html", path);
+  for (const route of routes.filter((route) => route.dest && !route.dest.startsWith("/api/"))) assert.ok(existsSync(join(dist, route.dest!)), route.dest);
+  for (const route of routes.filter((route) => route.dest?.startsWith("/api/"))) assert.ok(existsSync(join(ROOT, `${route.dest!.split("?")[0]}.ts`)), route.dest);
+  for (const path of ["/nope", "/privacy-policy", "/f", "/event", "/e", "/v", "/events/x", "/e/x/y", "/assets"]) assert.equal(served(path), "index.html", path);
 });
 
 test("each page's card is its own, unless the page deliberately shares the default", () => {

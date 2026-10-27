@@ -152,20 +152,8 @@ export const PAGES: PageMeta[] = [
     noindex: true,
     preload: ["/Header-background.webp"],
   },
-  // Every /event/<id> link gets this file, the same way: no og:url or canonical. Nothing here
-  // names the event either; the site has no way to look one up, so the card is generic.
-  {
-    path: "/event/:id",
-    file: "event.html",
-    title: "An event on Blend'n",
-    description: "Someone shared an event with you on Blend'n. Open the link in the app to see what's on, when and where.",
-    ogTitle: "An event on Blend'n",
-    ogDescription: "Open the link in the app to see what's on, when and where.",
-    card: { headline: "An event on Blend'n", subline: "Open the link in the app to see what's on, when and where." },
-    image: "og-event-link.png",
-    noindex: true,
-    preload: ["/Header-background.webp"],
-  },
+  // /event/<id>, /e/<id> and /v/<id> are not here: api/share.ts renders each one with its own
+  // tags (src/lib/share.ts). public/og/og-event-link.png stays as their fallback card.
   // Reached from an email, never shared; they just shouldn't advertise the home page.
   {
     path: "/unsubscribe",

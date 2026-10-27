@@ -17,7 +17,6 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const UnsubscribeSuccess = lazy(() => import("./pages/UnsubscribeSuccess"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const FriendInvite = lazy(() => import("./pages/FriendInvite"));
-const EventLink = lazy(() => import("./pages/EventLink"));
 const SmoothCursor = lazy(() => import("@/components/ui/smooth-cursor").then((m) => ({ default: m.SmoothCursor })));
 
 type AppProps = {
@@ -63,7 +62,6 @@ const App = ({ router = inBrowser }: AppProps) => {
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/unsubscribe-success" element={<UnsubscribeSuccess />} />
             <Route path="/f/:token" element={<FriendInvite />} />
-            <Route path="/event/:id" element={<EventLink />} />
             <Route path="/privacy" element={<MarkdownPage page="privacy" />} />
             <Route path="/community-guidelines" element={<MarkdownPage page="community-guidelines" />} />
             <Route path="/delete-account" element={<MarkdownPage page="delete-account" />} />
