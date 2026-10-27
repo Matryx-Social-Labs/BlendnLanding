@@ -16,7 +16,7 @@ import { StaticRouter } from "react-router-dom/server";
 import App from "./App";
 import { INDEXED } from "./lib/pageMeta";
 
-/** Pages a crawler should read: indexable, and at a fixed path (not /f/:token or /event/:id). */
+/** Pages a crawler should read: indexable, and at a fixed path (not /f/:token). */
 export const PRERENDERED = INDEXED();
 
 export function render(path: string): Promise<string> {

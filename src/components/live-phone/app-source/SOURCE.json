@@ -1,0 +1,25 @@
+{
+  "client": {
+    "ref": "origin/dev",
+    "sha": "6f8b5377"
+  },
+  "admin": {
+    "ref": "origin/dev",
+    "sha": "08815466"
+  },
+  "files": [
+    "tokens.ts",
+    "motion.ts",
+    "theme.ts",
+    "mapTheme.ts",
+    "mapStyleEmber.ts",
+    "mapLit.ts",
+    "pseudonymAvatar.ts",
+    "creatures.ts",
+    "monogram.ts",
+    "chat.ts",
+    "copy.ts",
+    "anonymousNames.ts",
+    "tokens.css"
+  ]
+}

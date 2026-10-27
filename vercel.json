@@ -15,7 +15,11 @@
     { "src": "^/unsubscribe/?$", "dest": "/unsubscribe.html" },
     { "src": "^/unsubscribe-success/?$", "dest": "/unsubscribe-success.html" },
     { "src": "^/f/(.*)$", "dest": "/invite.html" },
-    { "src": "^/event/(.*)$", "dest": "/event.html" },
+    { "src": "^/(?:event|e)/([A-Za-z0-9_-]{1,64})/?$", "dest": "/api/share?kind=event&id=$1" },
+    { "src": "^/(?:event|e)/[^/]+/?$", "dest": "/api/share?kind=event" },
+    { "src": "^/v/([A-Za-z0-9_-]{1,64})/?$", "dest": "/api/share?kind=venue&id=$1" },
+    { "src": "^/v/[^/]+/?$", "dest": "/api/share?kind=venue" },
+    { "src": "^/api/og/(event|venue)/([A-Za-z0-9_-]{1,64})/?$", "dest": "/api/og?kind=$1&id=$2" },
     { "handle": "filesystem" },
     { "src": "/.*", "dest": "/index.html" }
   ]

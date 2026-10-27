@@ -1,20 +1,26 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PhoneFrame, REAL_SCREENS_CAPTION, Screen, type ScreenName } from "@/components/Screen";
+// Below the fold: the phone and its motion code load with the section, not with the page.
+const LiveSteps = lazy(() => import("@/components/LiveSteps"));
+import type { StepId } from "@/components/live-phone/LivePhone";
 
-type Step = { key: string; screen: ScreenName; title: string; body: string; alt: string };
+/** The app rebuilt in a phone (src/components/live-phone): its own tokens, words and motion, with invented data. */
+const LIVE_CAPTION = "Interactive preview of the app";
+
+type Step = { key: string; screen: StepId; title: string; body: string; alt: string };
 
 const STEPS: Step[] = [
   {
     key: "find",
-    screen: "map",
+    screen: "find",
     title: "Find what’s on",
     body: "The Pulse is a live map of your city tonight, with the places that have something on lit up. Say you’re going, and bring a friend if you like.",
     alt: "The Pulse in Blend’n: a 3D map of central Bengaluru at night, two buildings lit up where something is on, and “2 live now · 4 on tonight” below.",
   },
   {
     key: "check-in",
-    screen: "blend-in",
+    screen: "checkin",
     title: "Check in when you get there",
     body: "Check in at the event and its room opens to you. Say why you’re out tonight: networking, making friends, dating, or just here for the event.",
     alt: "The question Blend’n asks after you check in: why do you go out? Networking, making friends, dating, or just here for the event.",
@@ -69,19 +75,42 @@ function useActiveStep(stepRefs: React.MutableRefObject<(HTMLElement | null)[]>,
   return active;
 }
 
-/** One step's screen, in a fixed 600:1230 box so nothing shifts while it loads. The one place to swap in a live phone. */
-const StepScreen = ({ step, sizes }: { step: Step; sizes: string }) => (
-  <div className="relative aspect-[600/1230]">
-    <Screen name={step.screen} alt={step.alt} sizes={sizes} />
-  </div>
-);
+const PHONE_STEPS = STEPS.map((s) => s.screen);
+/** Whether an element is near the viewport (the map loads then, not before). */
+function useNear(ref: React.RefObject<HTMLElement>) {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), { rootMargin: "25% 0px" });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref, near]);
+  return near;
+}
 
-const position = (index: number, active: number) => (index < active ? "before" : index === active ? "active" : "after");
+function useDesktop() {
+  const [desktop, setDesktop] = useState<boolean | null>(null);
+  useEffect(() => {
+    const query = window.matchMedia(DESKTOP);
+    const read = () => setDesktop(query.matches);
+    read();
+    query.addEventListener("change", read);
+    return () => query.removeEventListener("change", read);
+  }, []);
+  return desktop;
+}
 
 const HowItWorks = () => {
   const stepRefs = useRef<(HTMLElement | null)[]>([]);
   const trackRef = useRef<HTMLOListElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const active = useActiveStep(stepRefs, trackRef);
+  const desktop = useDesktop();
+  const near = useNear(sectionRef);
+  const scrollRefs = [useRef<HTMLElement>(null), useRef<HTMLElement>(null), useRef<HTMLElement>(null), useRef<HTMLElement>(null)];
+  const [replays, setReplays] = useState([0, 0, 0, 0]);
+  const replay = (index: number) => setReplays((r) => r.map((n, i) => (i === index ? n + 1 : n)));
 
   const showStep = (index: number) => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -89,7 +118,7 @@ const HowItWorks = () => {
   };
 
   return (
-    <section id="how-it-works" className="relative py-12 sm:py-16 bg-background" aria-labelledby="how-it-works-title">
+    <section ref={sectionRef} id="how-it-works" className="relative py-12 sm:py-16 bg-background" aria-labelledby="how-it-works-title">
       <div className="section-container">
         <div className="pulse-chip mb-3 sm:mb-4 opacity-0 animate-on-scroll">
           <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-pulse-500 text-[#0D0C0C] mr-2">04</span>
@@ -99,7 +128,7 @@ const HowItWorks = () => {
           One night, four steps
         </h2>
         <p className="section-subtitle opacity-0 animate-on-scroll">
-          From finding a plan to meeting someone there. {REAL_SCREENS_CAPTION}.
+          From finding a plan to meeting someone there. Scroll to play it, or try it: the phone is an {LIVE_CAPTION.toLowerCase()}, with invented events and people.
         </p>
 
         <div className="mt-8 lg:mt-4 lg:grid lg:grid-cols-2 lg:gap-16">
@@ -111,15 +140,39 @@ const HowItWorks = () => {
             {STEPS.map((step, index) => (
               <li
                 key={step.key}
-                ref={(el) => (stepRefs.current[index] = el)}
+                ref={(el) => {
+                  stepRefs.current[index] = el;
+                  (scrollRefs[index] as React.MutableRefObject<HTMLElement | null>).current = el;
+                }}
                 data-step={index}
                 aria-current={index === active ? "step" : undefined}
                 className="snap-center shrink-0 w-[78%] sm:w-[46%] lg:w-auto lg:min-h-[70vh] lg:flex lg:items-center"
               >
                 <div className="w-full">
-                  <PhoneFrame className="w-full max-w-[240px] mx-auto mb-5 lg:hidden">
-                    <StepScreen step={step} sizes="224px" />
-                  </PhoneFrame>
+                  {desktop === false && near ? (
+                    <div className="mb-5">
+                      <Suspense fallback={<div className="w-full max-w-[220px] mx-auto aspect-[426/898] rounded-[2.4rem] bg-[#0D0C0C]" aria-hidden="true" />}>
+                      <LiveSteps
+                        mode="card"
+                        className="w-full max-w-[220px] mx-auto"
+                        steps={[step.screen]}
+                        playing={index === active}
+                        replay={replays[index]}
+                        near={near && index === active}
+                      />
+                      </Suspense>
+                      <button
+                        type="button"
+                        onClick={() => replay(index)}
+                        className="mt-3 mx-auto flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-gray-300 text-sm font-semibold text-gray-800"
+                        aria-label={`Replay step ${index + 1}: ${step.title}`}
+                      >
+                        <RotateCcw className="w-4 h-4" aria-hidden="true" /> Replay
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="mb-5 w-full max-w-[220px] mx-auto aspect-[426/898] lg:hidden" aria-hidden="true" />
+                  )}
                   <div className="flex items-start gap-4">
                     <span
                       className={cn(
@@ -161,20 +214,14 @@ const HowItWorks = () => {
 
           <div className="hidden lg:block">
             <div className="sticky top-[max(6rem,calc(50vh-20rem))]">
-              <PhoneFrame className="w-[280px] xl:w-[300px] mx-auto">
-                <div className="relative aspect-[600/1230]">
-                  {STEPS.map((step, index) => (
-                    <div
-                      key={step.key}
-                      className="showcase-screen absolute inset-0"
-                      data-pos={position(index, active)}
-                      aria-hidden={index !== active}
-                    >
-                      <StepScreen step={step} sizes="(min-width: 1280px) 284px, 264px" />
-                    </div>
-                  ))}
-                </div>
-              </PhoneFrame>
+              {desktop === true && near ? (
+                <Suspense fallback={<div className="w-[300px] xl:w-[320px] mx-auto aspect-[426/898] rounded-[2.4rem] bg-[#0D0C0C]" aria-hidden="true" />}>
+                  <LiveSteps mode="sticky" className="w-[300px] xl:w-[320px] mx-auto" steps={PHONE_STEPS} targets={scrollRefs} active={active} near={near} />
+                </Suspense>
+              ) : (
+                <div className="w-[300px] xl:w-[320px] mx-auto aspect-[426/898]" aria-hidden="true" />
+              )}
+              <p className="mt-3 text-center text-sm text-gray-700">{LIVE_CAPTION}</p>
             </div>
           </div>
         </div>

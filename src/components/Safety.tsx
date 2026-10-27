@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { Screen } from "@/components/Screen";
+import HeldBackSlot from "@/components/HeldBackSlot";
 
 // Each line is backed by the app or by /safety; keep them in step with src/content/safety.md.
 const SAFETY_POINTS = [
@@ -53,16 +53,10 @@ const Safety = () => (
 
         <figure className="mt-10 lg:mt-0 opacity-0 animate-on-scroll">
           <div className="rounded-3xl bg-[#0D0C0C] p-2 shadow-elegant max-w-md mx-auto">
-            <div className="overflow-hidden rounded-[1.25rem]">
-              <Screen
-                name="held-back"
-                alt="In a Blend’n chat, a dashed outline where a message was: This message was removed by moderation."
-                sizes="(min-width: 1024px) 432px, calc(100vw - 48px)"
-              />
-            </div>
+            <HeldBackSlot />
           </div>
           <figcaption className="mt-4 text-center text-sm text-gray-700">
-            What the room sees when a message is taken down, from the test build
+            What you see when a message you send is held back. Nobody else sees it.
           </figcaption>
         </figure>
       </div>
