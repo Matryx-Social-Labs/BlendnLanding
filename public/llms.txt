@@ -7,7 +7,7 @@
 Site: https://www.blendn.app/
 Made by: Matrix Social Labs (legal name: Matryx Social Labs Private Limited)
 Availability: iPhone beta via TestFlight (https://testflight.apple.com/join/V4HRASgg). Android beta coming soon. Not yet in the App Store or Google Play.
-Price: free. Blend'n+ is optional and bought only in the app; the price is shown there. It adds staying live where you are past the free window (up to 4 hours) and your full night history beyond the last 3 nights.
+Price: free. Blend'n+ is an optional subscription, bought only in the app; the price is shown in the app and in the App Store or Google Play. It adds staying live where you are past the free window (up to 4 hours) and your full night history beyond the last 3 nights.
 
 ## How it works
 - Find what's on: the Pulse shows events and places near you tonight.
