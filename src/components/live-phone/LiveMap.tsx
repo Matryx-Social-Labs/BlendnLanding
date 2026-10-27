@@ -11,8 +11,7 @@
 import type { LightSpecification, StyleSpecification } from '@maplibre/maplibre-gl-style-spec'
 import { Map as MapLibre, Marker, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-// maplibre-gl 6 finds its worker beside its own module; a bundler moves both, so it is told where.
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
+import workerUrl from './mapWorker'
 import type { MotionValue } from 'framer-motion'
 import { useEffect, useRef } from 'react'
 
@@ -209,8 +208,8 @@ function chipElement(place: DemoPlace, onSelect: (id: string) => void): HTMLButt
 
 export default function LiveMap({ progress, drawerTop, reduced, segment, selected, onSelect, onReady, onFail }: Props) {
   const container = useRef<HTMLDivElement>(null)
+  // What the per-frame painter reads; kept current by the effect below, never written during render.
   const state = useRef({ segment, selected, reduced })
-  state.current = { segment, selected, reduced }
   const api = useRef<{ apply: () => void } | null>(null)
 
   useEffect(() => {
@@ -383,7 +382,10 @@ export default function LiveMap({ progress, drawerTop, reduced, segment, selecte
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // A segment switch or a selection redraws the lit set and the chips.
-  useEffect(() => api.current?.apply(), [segment, selected, reduced])
+  useEffect(() => {
+    state.current = { segment, selected, reduced }
+    api.current?.apply()
+  }, [segment, selected, reduced])
 
   return <div ref={container} className="lp-map" />
 }

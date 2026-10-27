@@ -9,7 +9,7 @@
  */
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from 'framer-motion'
 import { Bell, Calendar, CircleUserRound, Info, MapPin, MessageCircle, Navigation, Radio, Search, SlidersHorizontal, X } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { mapCreditLine } from './app-source/mapStyleEmber'
 import { MAP_THEME } from './app-source/mapTheme'
@@ -37,14 +37,19 @@ const sheetEase = bezier('sheet')
 const entrance = bezier('entrance')
 const ICONS = { radio: Radio, calendar: Calendar, 'message-circle': MessageCircle, 'circle-user-round': CircleUserRound } as const
 
-/** WebGL, or the poster stays. */
+const noSubscribe = () => () => {}
+let webglCached: boolean | null = null
+
+/** WebGL, or the poster stays. Asked once. */
 function hasWebGL(): boolean {
+  if (webglCached !== null) return webglCached
   try {
     const c = document.createElement('canvas')
-    return !!(c.getContext('webgl2') || c.getContext('webgl'))
+    webglCached = !!(c.getContext('webgl2') || c.getContext('webgl'))
   } catch {
-    return false
+    webglCached = false
   }
+  return webglCached
 }
 
 export { TabBar }
@@ -53,9 +58,8 @@ export function FindScreen({ progress, reduced, near }: { progress: MotionValue<
   const [segment, setSegment] = useState<Segment>('events')
   const [selected, setSelected] = useState<string | null>(null)
   const [mapState, setMapState] = useState<'poster' | 'ready' | 'failed'>('poster')
-  // Read on the client only: the sites render this on the server first.
-  const [webgl, setWebgl] = useState(false)
-  useEffect(() => setWebgl(hasWebGL()), [])
+  // Read on the client only (false on the server, which renders this first).
+  const webgl = useSyncExternalStore(noSubscribe, hasWebGL, () => false)
   const peek = useMotionValue(peekFor('events'))
   const drawerTop = useTransform<number, number>([progress, peek], ([p, pk]) => {
     const t = reduced ? 1 : sheetEase(span(p, ...DRAWER_SPAN))

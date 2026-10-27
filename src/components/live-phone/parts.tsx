@@ -114,9 +114,10 @@ function StatusBar() {
 }
 
 /** A CSS device: 402 × 874 pt screen (iPhone 17 Pro, the captures' size), Dynamic Island, a clean status bar. */
-export function PhoneFrame({ children }: { children: ReactNode }) {
+export function PhoneFrame({ children, bare = false }: { children: ReactNode; bare?: boolean }) {
+  // `bare`: the screen alone, for a site that draws its own device around it.
   return (
-    <div className="lp-root lp-device">
+    <div className={bare ? 'lp-root lp-bare' : 'lp-root lp-device'}>
       <div className="lp-screen">
         {children}
         <StatusBar />

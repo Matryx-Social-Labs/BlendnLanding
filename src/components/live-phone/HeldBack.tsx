@@ -7,9 +7,11 @@ import { Info } from 'lucide-react'
 
 import { WITHHELD_TOAST } from './app-source/chat'
 import { COLOR, font, ICON } from './ds'
+import { useCdnFonts } from './fonts'
 import { Bubble } from './Bubble'
 
 export function HeldBack({ className }: { className?: string }) {
+  useCdnFonts()
   return (
     <div className={`lp-root lp-heldback${className ? ` ${className}` : ''}`} aria-hidden="true">
       <div className="lp-heldback-toast">

@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CheckInScreen } from './CheckInScreen'
 import { FindScreen } from './FindScreen'
 import { MatchScreen } from './MatchScreen'
+import { useCdnFonts } from './fonts'
 import { PhoneFrame } from './parts'
 import { PlusScreen } from './PlusScreen'
 import { RoomScreen } from './RoomScreen'
@@ -29,6 +30,8 @@ export type LivePhoneProps = {
   onRoomSend?: (held: boolean) => void
   /** Only these steps are drawn (a site may show fewer). */
   steps?: readonly StepId[]
+  /** The screen alone, without this component's device (a site draws its own). */
+  bare?: boolean
 }
 
 function Layer({ index, screen, front, children }: { index: number; screen: MotionValue<number>; front: number; children: React.ReactNode }) {
@@ -45,11 +48,12 @@ function Layer({ index, screen, front, children }: { index: number; screen: Moti
   )
 }
 
-export function LivePhone({ progress, screen, reduced, near, onRoomSend, steps = STEPS }: LivePhoneProps) {
+export function LivePhone({ progress, screen, reduced, near, onRoomSend, steps = STEPS, bare = false }: LivePhoneProps) {
+  useCdnFonts()
   const [front, setFront] = useState(() => Math.round(screen.get()))
   useMotionValueEvent(screen, 'change', (s) => setFront(Math.round(s)))
   return (
-    <PhoneFrame>
+    <PhoneFrame bare={bare}>
       {steps.map((id, i) => {
         const p = { progress: progress[id], reduced }
         return (

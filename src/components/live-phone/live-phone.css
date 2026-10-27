@@ -37,6 +37,12 @@
   overflow: hidden;
   isolation: isolate;
   background: var(--c-ink);
+  /* The app's ink and face, whatever the host page sets (a light site's body text is dark). */
+  color: var(--c-textPrimary);
+  font-family: Satoshi, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+  line-height: normal;
   contain: strict;
   user-select: none;
 }
@@ -1441,4 +1447,9 @@
 
 .lp-heldback .lp-msg-line {
   max-width: 86%;
+}
+
+/* Bare: the screen alone, square-cornered; the site's own device clips it. */
+.lp-bare .lp-screen {
+  border-radius: 0;
 }
