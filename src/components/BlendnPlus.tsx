@@ -1,7 +1,7 @@
 import React from "react";
 import { History, Radio } from "lucide-react";
-import { Screen } from "@/components/Screen";
 
+// Text only: a paywall capture would show a store price in one currency.
 // Word for word from the app: PLUS_FEATURES in the client's lib/plus.ts, NEVER_FOR_SALE in components/ds/NeverForSalePanel.tsx.
 const PLUS_FEATURES = [
   { icon: Radio, title: "Stay live while you’re there", detail: "Past the free window, up to 4 hours" },
@@ -31,7 +31,7 @@ const BlendnPlus = () => (
         bought only in the app, and the price is shown in the app and in the App Store or Google Play.
       </p>
 
-      <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1fr_minmax(0,18rem)] lg:items-start">
+      <div className="mt-10 grid gap-6 md:grid-cols-2 md:items-start">
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-elegant opacity-0 animate-on-scroll">
           <h3 className="text-xl font-semibold text-gray-900">What Blend’n+ adds</h3>
           <ul className="mt-4 space-y-4">
@@ -66,19 +66,6 @@ const BlendnPlus = () => (
           </ul>
         </div>
 
-        <figure className="opacity-0 animate-on-scroll" style={{ animationDelay: "112ms" }}>
-          <div className="rounded-[2.25rem] bg-[#0D0C0C] p-2 shadow-elegant max-w-[18rem] mx-auto">
-            <div className="relative overflow-hidden rounded-[1.75rem] aspect-[600/820]">
-              <Screen
-                name="plus"
-                alt="The Blend’n+ screen in the app: what you get, and what is never for sale on any plan."
-                sizes="(min-width: 1024px) 272px, 272px"
-              />
-              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0D0C0C] to-transparent" />
-            </div>
-          </div>
-          <figcaption className="mt-4 text-center text-sm text-gray-700">The same lists, in the test build</figcaption>
-        </figure>
       </div>
     </div>
   </section>

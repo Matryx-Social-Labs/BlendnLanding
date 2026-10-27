@@ -69,7 +69,7 @@ const FeatureCard = ({ icon, title, description, index, className }: FeatureCard
         "shadow-elegant transition-all duration-300 hover:-translate-y-1 hover:shadow-elegant-hover",
         className
       )}
-      style={{ animationDelay: `${0.1 * index}s` }}
+      style={{ animationDelay: `${index * 60}ms` }}
     >
       {/* Spotlight hover */}
       <div
