@@ -91,7 +91,8 @@ const FAQ = () => (
           {FAQS.map(({ id, question, answer }) => (
             <AccordionItem key={id} value={id} className="border-gray-200">
               <AccordionTrigger className="text-left text-lg">{question}</AccordionTrigger>
-              <AccordionContent>
+              {/* forceMount: a closed answer stays in the page, hidden, so the prerendered HTML carries every answer. */}
+              <AccordionContent forceMount>
                 <p className="text-gray-700">{answer}</p>
                 {id === "platforms" && <PlatformLinks />}
                 {id === "organizers" && (

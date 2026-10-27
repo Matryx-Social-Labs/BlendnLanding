@@ -114,7 +114,8 @@ const Footer = () => {
 
         {/* Bottom bar */}
         <div className="mt-8 pt-6 border-t flex flex-col md:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-gray-500">
+          {/* The year is the build's in the prerendered HTML and the visitor's once hydrated. */}
+          <p className="text-xs text-gray-500" suppressHydrationWarning>
             © {new Date().getFullYear()} Matryx Social Labs Private Limited
           </p>
           <nav aria-label="Policies" className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">

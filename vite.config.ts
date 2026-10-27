@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
-import { PAGES, pageHead } from "./src/lib/pageMeta.ts";
+import { INDEXED, PAGES, pageHead } from "./src/lib/pageMeta.ts";
 
 const PLACEHOLDER = "<!--page-head-->";
 
@@ -16,6 +16,8 @@ function pageHeads(): Plugin {
   const others = PAGES.filter((page) => page !== home);
   return {
     name: "page-heads",
+    // The prerender's --ssr build has no index.html to write pages from.
+    apply: (_, env) => !env.isSsrBuild,
     enforce: "post", // generateBundle has to run after Vite has emitted index.html
     transformIndexHtml: {
       order: "pre",
@@ -30,6 +32,13 @@ function pageHeads(): Plugin {
       if (!html.includes(pageHead(home))) throw new Error(`the built ${home.file} lost the tags from pageHead()`);
       for (const page of others)
         this.emitFile({ type: "asset", fileName: page.file, source: html.replace(pageHead(home), pageHead(page)) });
+      // The sitemap lists exactly the pages that are indexable, from the same table.
+      const urls = INDEXED().map((page) => `  <url><loc>${page.url}</loc></url>`).join("\n");
+      this.emitFile({
+        type: "asset",
+        fileName: "sitemap.xml",
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+      });
     },
   };
 }

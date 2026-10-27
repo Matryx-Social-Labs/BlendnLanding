@@ -193,6 +193,43 @@ export const PAGES: PageMeta[] = [
   },
 ];
 
+/** Pages a search engine should list: indexable, at a fixed path. The sitemap and the prerender read this. */
+export const INDEXED = (): PageMeta[] => PAGES.filter((page) => !page.noindex && !page.path.includes(":"));
+
+/** The app, on the home page only. Free; no store link while there is no public listing. */
+const MOBILE_APPLICATION = {
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  name: "Blend'n",
+  url: `${SITE}/`,
+  description:
+    "A free app for nights out in India and Canada, for adults 18+. Find what's on, check in when you get there, and meet the people in the room under a made-up name.",
+  operatingSystem: "iOS",
+  applicationCategory: "SocialNetworkingApplication",
+  isAccessibleForFree: true,
+  offers: [
+    { "@type": "Offer", price: "0", priceCurrency: "INR" },
+    { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+  ],
+  publisher: { "@id": `${SITE}/#organization` },
+};
+
+/** Home > this page, for every other indexed page. */
+const breadcrumbs = (page: PageMeta) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Blend'n", item: `${SITE}/` },
+    { "@type": "ListItem", position: 2, name: page.title.split(" · ")[0], item: page.url },
+  ],
+});
+
+/** Structured data for a page's <head>, beside the site-wide Organization and WebSite in index.html. */
+export function pageSchema(page: PageMeta): object | null {
+  if (page.path === "/") return MOBILE_APPLICATION;
+  return INDEXED().includes(page) ? breadcrumbs(page) : null;
+}
+
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 /** The tags of <head> that differ from page to page. */
@@ -218,6 +255,8 @@ export function pageHead(page: PageMeta): string {
     `<meta name="twitter:description" content="${escape(page.ogDescription)}" />`,
     `<meta name="twitter:image" content="${image}" />`,
     `<meta name="twitter:image:alt" content="${escape(page.ogTitle)}" />`,
+    pageSchema(page) &&
+      `<script type="application/ld+json">${JSON.stringify(pageSchema(page)).replace(/</g, "\\u003c")}</script>`,
     ...page.preload.map((image) =>
       typeof image === "string"
         ? `<link rel="preload" as="image" href="${image}" />`
