@@ -1,0 +1,1444 @@
+/*
+ * <LivePhone>'s own styles: every class is `lp-`, every value a token var from
+ * app-source/tokens.css (scoped to `.lp-root`) or a measured app constant named
+ * in its comment. Points are CSS pixels. Portable: the sites copy this file.
+ */
+
+.lp-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- device -- */
+
+/* 402 × 874 pt (iPhone 17 Pro, the size of the rc7/rc9 captures) in a 12 px bezel. */
+.lp-device {
+  width: 426px;
+  height: 898px;
+  padding: 12px;
+  border-radius: 74px;
+  background: #0a0a0b;
+  box-shadow:
+    inset 0 0 0 1px #2c2c2f,
+    0 0 0 1.5px #46464a,
+    0 40px 80px -24px rgba(0, 0, 0, 0.7),
+    0 0 120px -40px rgba(240, 84, 35, 0.18);
+}
+
+.lp-screen {
+  position: relative;
+  width: 402px;
+  height: 874px;
+  border-radius: 62px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--c-ink);
+  contain: strict;
+  user-select: none;
+}
+
+.lp-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.lp-status {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px 4px 50px;
+  pointer-events: none;
+  z-index: 20;
+  color: #fff;
+}
+
+.lp-status-time {
+  width: 48px;
+  text-align: center;
+  font: 600 17px/22px -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  letter-spacing: -0.2px;
+}
+
+.lp-status-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lp-island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 126px;
+  height: 37px;
+  margin-left: -63px;
+  border-radius: 20px;
+  background: #000;
+  z-index: 21;
+}
+
+.lp-home-indicator {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 139px;
+  height: 5px;
+  margin-left: -69.5px;
+  border-radius: 3px;
+  background: #fff;
+  z-index: 21;
+  pointer-events: none;
+}
+
+/* Material, iOS glass tier: the bar tint over a 20 pt blur, a 0.5 pt edge. */
+.lp-glass {
+  background: var(--m-glassTintBar);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: inset 0 0 0 0.5px var(--c-hairline);
+}
+
+.lp-circle {
+  width: var(--z-circleButton);
+  height: var(--z-circleButton);
+  border-radius: var(--r-capsule);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ------------------------------------------------------------ find (map) -- */
+
+.lp-find {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.lp-map-wrap,
+.lp-map,
+.lp-poster {
+  position: absolute;
+  inset: 0;
+}
+
+.lp-map-wrap .lp-map {
+  /* Over maplibre's own `.maplibregl-map { position: relative }`. */
+  position: absolute;
+}
+
+.lp-map canvas {
+  outline: none;
+}
+
+/* Until the map is ready (or without WebGL), the poster: a still of this map. */
+.lp-poster {
+  z-index: 1;
+  background:
+    url('/live-phone/poster-map.webp') center / cover no-repeat,
+    radial-gradient(120% 60% at 50% 30%, #1f1e27 0%, #14131c 70%);
+  transition: opacity 520ms cubic-bezier(0.33, 1, 0.68, 1);
+  pointer-events: none;
+}
+
+.lp-poster.is-gone {
+  opacity: 0;
+}
+
+.lp-topbar {
+  position: absolute;
+  top: 64px;
+  left: var(--s-lg);
+  right: var(--s-lg);
+  display: flex;
+  justify-content: space-between;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* The controls floating on the map take the icon tint (MATERIAL.glassTintIcon), lighter than a bar's. */
+.lp-topbar .lp-glass,
+.lp-locate {
+  background: var(--m-glassTintIcon);
+}
+
+.lp-wordmark {
+  height: var(--z-circleButton);
+  padding: 0 var(--s-lg);
+  border-radius: var(--r-capsule);
+  display: flex;
+  align-items: center;
+}
+
+.lp-credit {
+  position: absolute;
+  top: 116px;
+  left: var(--s-lg);
+  right: var(--s-lg);
+  z-index: 3;
+  text-shadow: 0 0 4px #0e0d15;
+  pointer-events: none;
+}
+
+.lp-locate {
+  position: absolute;
+  top: 0;
+  right: var(--s-lg);
+  z-index: 3;
+}
+
+/* MapLitLayers' MapChip: a 44 pt target, the name and its line in an ink capsule edged in the crown colour, a stem. */
+.lp-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0;
+  transition: transform 100ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.lp-chip:active {
+  transform: scale(0.97);
+}
+
+.lp-chip-body {
+  display: flex;
+  align-items: center;
+  gap: var(--s-xs);
+  max-width: 200px;
+  padding: var(--s-xs) var(--s-sm);
+  border-radius: var(--r-capsule);
+  border: 1px solid var(--crown);
+  background: var(--c-ink);
+  text-align: left;
+}
+
+.lp-chip-pin {
+  flex: none;
+  fill: none;
+  stroke: var(--crown);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lp-chip-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-family: Satoshi, system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.1px;
+}
+
+.lp-chip-title,
+.lp-chip-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lp-chip-title {
+  color: var(--c-textPrimary);
+}
+
+.lp-chip-line {
+  color: var(--c-textSecondary);
+}
+
+.lp-chip-line.is-live {
+  color: var(--crown);
+}
+
+.lp-chip-stem {
+  width: var(--s-xxs);
+  height: var(--s-md);
+  background: var(--crown);
+}
+
+.lp-chip.is-selected .lp-chip-body {
+  box-shadow: 0 0 0 2px var(--c-ink), 0 0 0 3px var(--crown);
+}
+
+/* HomeDrawer: a sheet with a 24 pt top radius, the glass sheet tint at half and peek. */
+.lp-drawer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 874px;
+  z-index: 4;
+  padding: 0 var(--s-xl);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  /* The blur tier's sheet tint, without the blur: a backdrop blur over a WebGL map that redraws every
+     scroll frame is a full-width render pass per frame (measured: 34 ms GPU frames). At 94% ink it reads the same. */
+  background: var(--m-blurTintSheet);
+  box-shadow: inset 0 0.5px 0 var(--c-hairline);
+}
+
+.lp-handle {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lp-handle span {
+  /* ui/Grabber: 40 × 4, textTertiary. */
+  width: 40px;
+  height: 4px;
+  border-radius: var(--r-capsule);
+  background: var(--c-textTertiary);
+}
+
+/* TitleTabs: the words at `title`, the selected one underlined (4 pt, 2 pt off the row's foot) in the screen's hue. */
+.lp-titletabs {
+  height: var(--z-control);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-md);
+}
+
+.lp-titletabs-words {
+  display: flex;
+  gap: var(--s-xl);
+}
+
+.lp-titletab {
+  position: relative;
+  height: var(--z-control);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: color 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.lp-underline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--s-xxs);
+  height: var(--s-xs);
+  border-radius: var(--r-capsule);
+  background: var(--c-brandOrange);
+}
+
+.lp-city {
+  height: var(--z-tag);
+  padding: 0 var(--s-md);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-sm);
+  border-radius: var(--r-capsule);
+  background: var(--c-chipFillOnGlass);
+  box-shadow: inset 0 0 0 1px var(--c-hairlineStrong);
+  color: var(--c-textPrimary);
+}
+
+.lp-peekline {
+  height: 28px;
+  padding-top: 4px;
+}
+
+.lp-search-row {
+  /* Measured on rc9 ios-pulse-restart: the field's top is 40 pt under the title tabs. */
+  margin-top: 40px;
+  display: flex;
+  gap: var(--s-sm);
+}
+
+.lp-search {
+  flex: 1;
+  height: var(--z-control);
+  padding: 0 var(--s-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--s-md);
+  border-radius: var(--r-capsule);
+  box-shadow: inset 0 0 0 1px var(--c-inputBorder);
+  background: var(--c-chipFillOnGlass);
+}
+
+.lp-filter {
+  width: var(--z-control);
+  height: var(--z-control);
+  background: var(--c-chipFillOnGlass);
+  box-shadow: inset 0 0 0 1px var(--c-hairlineStrong);
+}
+
+.lp-section-head {
+  margin-top: var(--s-xxxl);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lp-why {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-sm);
+}
+
+.lp-featured {
+  margin-top: var(--s-lg);
+  display: flex;
+  gap: var(--s-md);
+  width: 600px;
+}
+
+.lp-feature-card {
+  flex: none;
+  width: 280px;
+  height: 320px;
+  border-radius: var(--r-card);
+  padding: var(--s-lg);
+}
+
+.lp-tag {
+  display: inline-flex;
+  align-items: center;
+  height: var(--z-tag);
+  padding: 0 var(--s-md);
+  border-radius: var(--r-capsule);
+  background: var(--m-scrimPill);
+  box-shadow: inset 0 0 0 1px var(--c-hairline);
+}
+
+/* The card a lit place opens: concentric radii, the card's 32 around the plate's 24 at an 8 pt inset. */
+.lp-card {
+  position: absolute;
+  top: 0;
+  left: var(--s-lg);
+  right: var(--s-lg);
+  height: 132px;
+  z-index: 5;
+  display: flex;
+  gap: var(--s-md);
+  padding: var(--s-sm);
+  border-radius: var(--r-card);
+  background: var(--c-surfaceCard);
+  box-shadow:
+    inset 0 0 0 0.5px var(--c-hairline),
+    0 16px 40px -12px rgba(0, 0, 0, 0.6);
+}
+
+.lp-card-plate {
+  flex: none;
+  width: 116px;
+  height: 116px;
+  border-radius: var(--r-mediaInCard);
+}
+
+.lp-card-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-xxs);
+  padding-right: 36px;
+}
+
+.lp-card-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: var(--s-xxs);
+}
+
+.lp-card-close {
+  position: absolute;
+  top: var(--s-xs);
+  right: var(--s-xs);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r-capsule);
+  background: none;
+  color: var(--c-textSecondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* ds/TabBar: Pulse · Going · the disc · Banter · Me in a 64 pt capsule, 16 pt in from each side. */
+.lp-tabbar {
+  position: absolute;
+  left: var(--s-tabBarInset);
+  right: var(--s-tabBarInset);
+  bottom: 34px;
+  height: var(--z-tabBar);
+  z-index: 6;
+  padding: 0 var(--s-xs);
+  border-radius: var(--r-tabBar);
+  display: flex;
+  align-items: center;
+}
+
+.lp-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lp-tab > span,
+.lp-tab > svg {
+  flex: none;
+}
+
+.lp-tab:not(:has(.lp-disc)) {
+  flex-direction: column;
+  gap: var(--s-xxs);
+  height: var(--z-primary);
+}
+
+.lp-tab.is-on {
+  position: relative;
+}
+
+.lp-tab.is-on::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--z-primary);
+  height: var(--z-primary);
+  margin-left: calc(var(--z-primary) / -2);
+  border-radius: var(--r-capsule);
+  background: var(--c-tabCapsule);
+  z-index: -1;
+}
+
+.lp-tab.is-on {
+  isolation: isolate;
+}
+
+.lp-disc {
+  width: var(--z-disc);
+  height: var(--z-disc);
+  border-radius: var(--r-capsule);
+  background: var(--c-ink);
+  box-shadow: inset 0 0 0 1px var(--c-hairlineStrong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ------------------------------------------------------------------ room -- */
+
+.lp-room {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--c-ink);
+  /* The page grain (grainAlpha 0.05). */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The list runs under the glass top bar and ends 12 pt above the composer. */
+.lp-room-list {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 101px;
+  overflow: hidden;
+  /* Under the status bar the list fades out, as the app's does under its top bar. */
+  -webkit-mask-image: linear-gradient(transparent 48px, #000 112px);
+  mask-image: linear-gradient(transparent 48px, #000 112px);
+}
+
+.lp-room-column {
+  padding: 0 var(--s-xl);
+  will-change: transform;
+}
+
+.lp-room-head {
+  padding-top: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lp-banner {
+  align-self: stretch;
+  padding: var(--s-lg);
+  border-radius: var(--r-rowInCard);
+  background: var(--c-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-sm);
+  text-align: center;
+}
+
+.lp-banner u {
+  text-underline-offset: 2px;
+}
+
+.lp-datechip {
+  margin-top: var(--s-lg);
+  height: 22px;
+  padding: 0 var(--s-md);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--r-capsule);
+  background: var(--c-surfaceRaised);
+}
+
+.lp-item {
+  padding-top: 20px;
+}
+
+.lp-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-xs);
+}
+
+.lp-msg.is-mine {
+  align-items: flex-end;
+}
+
+.lp-msg-name,
+.lp-msg:not(.is-mine) .lp-msg-time {
+  padding-left: 40px;
+}
+
+.lp-msg-line {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-sm);
+  max-width: 86%;
+}
+
+.lp-bubble {
+  position: relative;
+  padding: var(--s-sm) var(--s-md);
+  border-radius: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lp-dashed {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lp-room-bar {
+  position: absolute;
+  top: 64px;
+  left: var(--s-lg);
+  right: var(--s-lg);
+  height: 56px;
+  z-index: 3;
+  border-radius: var(--r-capsule);
+  display: flex;
+  align-items: center;
+  padding: 0 14px 0 14px;
+}
+
+.lp-room-bar > svg:first-child {
+  margin: 0 20px 0 0;
+}
+
+.lp-room-thumb {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-thumb);
+  margin-right: 10px;
+}
+
+.lp-room-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: 12px;
+}
+
+.lp-room-bar > svg:last-child {
+  margin-left: 16px;
+}
+
+.lp-toast {
+  position: absolute;
+  top: 124px;
+  left: var(--s-lg);
+  right: var(--s-lg);
+  height: 46px;
+  z-index: 3;
+  padding: 0 var(--s-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--s-md);
+  border-radius: var(--r-capsule);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lp-composer {
+  position: absolute;
+  left: var(--s-lg);
+  right: var(--s-lg);
+  bottom: 35px;
+  height: var(--z-input);
+  z-index: 3;
+  padding: 0 6px 0 var(--s-lg);
+  display: flex;
+  align-items: center;
+  border-radius: var(--r-capsule);
+}
+
+.lp-composer input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  caret-color: var(--c-brandOrange);
+}
+
+.lp-composer input::placeholder {
+  color: var(--c-textPlaceholder);
+  opacity: 1;
+}
+
+.lp-composer:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 0.5px var(--c-hairline), 0 0 0 2px var(--c-focusRing);
+}
+
+.lp-send {
+  flex: none;
+  width: var(--z-circleButton);
+  height: var(--z-circleButton);
+  border: 0;
+  border-radius: var(--r-capsule);
+  background: var(--c-surfaceRaised);
+  color: var(--c-textSecondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 100ms cubic-bezier(0.2, 0, 0, 1), color 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.lp-send:not(:disabled) {
+  color: var(--c-textPrimary);
+}
+
+.lp-send:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.lp-send:disabled {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-poster,
+  .shuffle,
+  .lp-send,
+  .lp-chip,
+  .lp-titletab {
+    transition-duration: 0ms;
+  }
+}
+
+/* ------------------------------------------------------------ shared bits -- */
+
+.lp-monogram {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-capsule);
+  color: #fff;
+  font-family: Satoshi, system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lp-bell {
+  position: relative;
+}
+
+/* SIZE.badge with SPACE.badgeRing in the ink it sits on. */
+.lp-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: var(--z-badge);
+  height: var(--z-badge);
+  padding: 0 4px;
+  border-radius: var(--r-capsule);
+  background: var(--c-textPrimary);
+  color: var(--c-ink);
+  box-shadow: 0 0 0 var(--s-badgeRing) var(--c-ink);
+  font: 700 11px/18px 'Geist Mono', ui-monospace, monospace;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-capsule {
+  height: var(--z-circleButton);
+  padding: 0 var(--s-lg);
+  border-radius: var(--r-capsule);
+  display: inline-flex;
+  align-items: center;
+}
+
+.lp-ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.lp-mono {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-weight: 500;
+  color: var(--c-textPrimary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------- step 2: Tonight -- */
+
+.lp-tonight {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--c-ink);
+}
+
+/* The orbs, still: a rose wash high on the screen. */
+.lp-tonight-glow {
+  position: absolute;
+  inset: -20% -30% 40%;
+  background: radial-gradient(60% 50% at 40% 30%, rgba(190, 92, 113, 0.28), transparent 70%), radial-gradient(40% 40% at 80% 10%, rgba(146, 93, 169, 0.2), transparent 70%);
+}
+
+.lp-tonight-back {
+  position: absolute;
+  top: 64px;
+  left: var(--s-lg);
+}
+
+.lp-tonight-head {
+  position: absolute;
+  top: 124px;
+  left: var(--s-xl);
+  right: var(--s-xl);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.lp-seeall {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.lp-tonight-line {
+  position: absolute;
+  top: 172px;
+  left: var(--s-xl);
+  right: var(--s-xl);
+}
+
+.lp-eventstack {
+  position: absolute;
+  top: 212px;
+  left: var(--s-xl);
+  right: var(--s-xl);
+  height: 300px;
+}
+
+.lp-eventcard {
+  position: absolute;
+  inset: 0 0 24px;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--s-lg);
+  box-shadow: inset 0 0 0 0.5px var(--c-hairline);
+}
+
+.lp-eventcard::after {
+  content: '';
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, rgba(13, 12, 12, 0.85));
+}
+
+.lp-eventcard-back {
+  inset: 12px -10px 12px;
+  background: var(--c-surface);
+  transform: rotate(-2.5deg);
+  opacity: 0.8;
+}
+
+.lp-eventcard-chips {
+  display: flex;
+  gap: var(--s-sm);
+  z-index: 1;
+}
+
+.lp-chip-pill {
+  height: var(--z-tag);
+  padding: 0 var(--s-md);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--r-capsule);
+  background: var(--m-scrimPill);
+}
+
+.lp-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--c-live);
+}
+
+.lp-eventcard-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-xxs);
+  z-index: 1;
+}
+
+.lp-pager {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.lp-pager i {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--c-textTertiary);
+}
+
+.lp-pager i.is-on {
+  width: 18px;
+  background: var(--c-textPrimary);
+}
+
+/* VenuePass: the sheet tier, inset over the home indicator. */
+.lp-pass {
+  position: absolute;
+  left: var(--s-sm);
+  right: var(--s-sm);
+  bottom: 30px;
+  padding: var(--s-lg);
+  border-radius: var(--r-sheet);
+  background: var(--c-surfaceSunken);
+  box-shadow: inset 0 0 0 0.5px var(--c-hairline);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lp-pass-head {
+  display: flex;
+  gap: var(--s-md);
+  align-items: center;
+  margin-bottom: var(--s-lg);
+}
+
+.lp-pass-thumb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-rowInCard);
+}
+
+.lp-pass-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HoldToConfirm: a 56 pt sunken track; the gradient fills from the left; the label is drawn twice. */
+.lp-hold {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--z-primary);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-button);
+  background: var(--c-surface);
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.lp-hold-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-sm);
+}
+
+.lp-hold-fill {
+  position: absolute;
+  inset: 0;
+}
+
+.lp-pass-note {
+  margin-top: var(--s-md);
+  text-align: center;
+}
+
+/* MomentPour: the brand fill floods up through the pass. */
+.lp-pour {
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.lp-pour-text {
+  position: absolute;
+  left: var(--s-lg);
+  bottom: var(--s-lg);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------- step 4: match -- */
+
+.lp-match {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--c-ink);
+}
+
+.lp-roomgrid-bar {
+  position: absolute;
+  top: 64px;
+  left: var(--s-lg);
+  right: var(--s-lg);
+  display: flex;
+  justify-content: space-between;
+}
+
+.lp-roomgrid-actions {
+  display: flex;
+  gap: var(--s-sm);
+}
+
+.lp-roomgrid-title {
+  position: absolute;
+  top: 140px;
+  left: var(--s-xl);
+}
+
+.lp-faces {
+  position: absolute;
+  top: 184px;
+  left: var(--s-xl);
+  right: var(--s-xl);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-md);
+}
+
+.lp-face {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-xxs);
+  padding: var(--s-lg) var(--s-sm) var(--s-md);
+  border-radius: var(--r-rowInCard);
+  background: var(--c-surfaceSunken);
+  text-align: center;
+}
+
+.lp-face > .lp-ellipsis {
+  max-width: 100%;
+}
+
+.lp-face-disc {
+  position: relative;
+  margin-bottom: var(--s-sm);
+}
+
+.lp-face-like {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-capsule);
+  background: var(--c-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lp-moment {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgba(13, 12, 12, 0.78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-xl);
+  padding: 0 var(--s-xl);
+}
+
+.lp-moment-faces {
+  position: relative;
+  display: flex;
+}
+
+.lp-moment-faces > span:nth-child(2) {
+  margin-left: calc(var(--s-lg) * -1);
+}
+
+.lp-heart {
+  position: absolute;
+  left: calc(50% - 10px);
+  top: 46px;
+}
+
+.lp-moment-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-sm);
+  text-align: center;
+}
+
+.lp-lit {
+  margin-top: var(--s-md);
+  height: var(--z-primary);
+  padding: 0 var(--s-xxl);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--r-button);
+}
+
+.lp-dm {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background-color: var(--c-ink);
+}
+
+.lp-dm-bar {
+  position: absolute;
+  top: 64px;
+  left: var(--s-lg);
+  right: var(--s-lg);
+  height: 56px;
+  border-radius: var(--r-capsule);
+  display: flex;
+  align-items: center;
+  gap: var(--s-md);
+  padding: 0 14px;
+  z-index: 2;
+}
+
+.lp-swap {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+
+.lp-swap > span {
+  position: absolute;
+  inset: 0;
+}
+
+.lp-dm-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lp-dm-line {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-xs);
+}
+
+/* RevealBar: the sheet tier under the header, you on the left, them on the right. */
+.lp-reveal {
+  position: absolute;
+  top: 132px;
+  left: var(--s-lg);
+  right: var(--s-lg);
+  padding: var(--s-md) var(--s-lg);
+  border-radius: var(--r-sheet);
+  background: var(--c-surfaceSunken);
+  box-shadow: inset 0 0 0 0.5px var(--c-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-md);
+}
+
+.lp-reveal-sides {
+  display: flex;
+  align-items: center;
+  gap: var(--s-md);
+}
+
+.lp-reveal-side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-sm);
+}
+
+.lp-reveal-side > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lp-reveal-show {
+  height: var(--z-control);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-sm);
+  border-radius: var(--r-capsule);
+  background: var(--c-selectionRoseFill);
+  box-shadow: inset 0 0 0 1px var(--c-selectionRoseGlyph);
+}
+
+.lp-reveal-ask {
+  align-self: flex-start;
+  height: var(--z-control);
+  padding: 0 var(--s-lg);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--r-capsule);
+  background: var(--m-fillOnGlass);
+}
+
+.lp-opener {
+  position: absolute;
+  top: 316px;
+  left: var(--s-lg);
+  right: var(--s-lg);
+  padding: var(--s-lg);
+  border-radius: var(--r-sheet);
+  background: var(--c-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-sm);
+  text-align: center;
+}
+
+.lp-opener-faces {
+  display: flex;
+}
+
+.lp-opener-faces > * + * {
+  margin-left: -10px;
+}
+
+.lp-composer-static {
+  justify-content: space-between;
+}
+
+.lp-composer-static .lp-send {
+  color: var(--c-textSecondary);
+}
+
+/* ----------------------------------------------------------- step 5: plus -- */
+
+.lp-plus {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--c-ink);
+  padding: 120px var(--s-xl) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-lg);
+}
+
+.lp-plus-bar {
+  position: absolute;
+  top: 64px;
+  left: var(--s-lg);
+  right: var(--s-lg);
+  display: flex;
+  justify-content: space-between;
+}
+
+.lp-plus-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-xs);
+  text-align: center;
+}
+
+.lp-plus-disc {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-capsule);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--s-sm);
+}
+
+.lp-plus-h {
+  margin-bottom: var(--s-sm);
+}
+
+.lp-plus-gets {
+  border-radius: var(--r-sheet);
+  background: var(--c-surface);
+}
+
+.lp-plus-get {
+  display: flex;
+  align-items: center;
+  gap: var(--s-md);
+  padding: var(--s-md) var(--s-lg);
+}
+
+.lp-plus-get + .lp-plus-get {
+  box-shadow: inset 0 0.5px 0 var(--c-hairline);
+}
+
+.lp-plus-get > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+/* NeverForSalePanel: a surface card, a heading, em-dash lines at body size. */
+.lp-never {
+  border-radius: var(--r-sheet);
+  background: var(--c-surface);
+  padding: var(--s-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-md);
+}
+
+.lp-never-line {
+  display: flex;
+  gap: var(--s-md);
+  align-items: flex-start;
+}
+
+/* Worst-case text (break-ui pass): long names end in an ellipsis or a second line, never past the screen. */
+.lp-eventcard-text > span:first-child,
+.lp-card-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lp-dm-who > span,
+.lp-reveal-side > span:last-child > span,
+.lp-moment-text p:nth-child(2) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ChatBubble: one to three emoji alone at 32 pt, no bubble. */
+.lp-bubble.is-emoji {
+  background: transparent !important;
+  padding: 0;
+  font-size: 32px !important;
+  line-height: 40px !important;
+}
+
+.lp-card-text > span:nth-child(n + 3) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swipe-card > p.hint {
+  display: none;
+}
+
+/* ------------------------------------------------- held back (Safety card) -- */
+
+.lp-heldback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-lg);
+  padding: var(--s-lg) var(--s-lg) var(--s-xl);
+  border-radius: var(--r-card);
+  background: var(--c-ink);
+  color: var(--c-textPrimary);
+  font-family: Satoshi, system-ui, sans-serif;
+}
+
+.lp-heldback-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--s-md);
+  height: 46px;
+  padding: 0 var(--s-lg);
+  border-radius: var(--r-capsule);
+  background: var(--c-surfaceSunken);
+  box-shadow: inset 0 0 0 0.5px var(--c-hairline);
+}
+
+.lp-heldback .lp-msg-line {
+  max-width: 86%;
+}
