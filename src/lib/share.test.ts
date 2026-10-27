@@ -202,6 +202,36 @@ test("a cover is fetched only from the bucket, over https, under events/", () =>
   assert.equal(allowedCover(ok, []), null, "no COVER_HOSTS is no covers");
 });
 
+test("an Unsplash photo is a cover only when images.unsplash.com is in COVER_HOSTS, and is re-issued with our query", () => {
+  const photo = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622";
+  const ours = `${photo}?auto=format&fit=crop&w=1200&q=80`;
+  const hosts = [...HOSTS, "images.unsplash.com"];
+  assert.equal(allowedCover(photo, hosts), ours);
+  assert.equal(allowedCover(`${photo}?ixlib=rb-4.0.3&w=400&evil=1#frag`, hosts), ours);
+  assert.equal(allowedCover("https://IMAGES.unsplash.com/photo-1511795409834-ef04bbd61622", hosts), ours);
+  assert.equal(allowedCover(photo, HOSTS), null, "the host list is the switch");
+  for (const bad of [
+    "https://images.unsplash.com.evil.com/photo-1511795409834-ef04bbd61622",
+    "http://images.unsplash.com/photo-1511795409834-ef04bbd61622",
+    "https://user:pw@images.unsplash.com/photo-1511795409834-ef04bbd61622",
+    "https://images.unsplash.com@evil.com/photo-1511795409834-ef04bbd61622",
+    "https://images.unsplash.com:8443/photo-1511795409834-ef04bbd61622",
+    "https://images.unsplash.com/photo-x/../../x",
+    "https://images.unsplash.com/photo-1511795409%2f1234567",
+    "https://images.unsplash.com/photo-1511795409%5c1234567",
+    "https://images.unsplash.com/photos/1511795409834-ef04bbd61622",
+    "https://images.unsplash.com/photo-1511795409834-ef04bbd61622/x",
+    "https://images.unsplash.com/events/abc.jpg",
+    "https://plus.unsplash.com/photo-1511795409834-ef04bbd61622",
+    "https://images.unsplash.com/photo-",
+    "https://images.unsplash.com/photo-abc",
+    `https://images.unsplash.com/photo-${"a".repeat(81)}`,
+  ])
+    assert.equal(allowedCover(bad, [...hosts, "plus.unsplash.com"]), null, bad);
+  // the bucket rule is unchanged with Unsplash switched on
+  assert.equal(allowedCover("https://blendn-media.fly.storage.tigris.dev/avatars/abc.jpg", hosts), null);
+});
+
 test("a cover that redirects, is not a JPEG or PNG, or is too big, is not drawn", async () => {
   const url = "https://blendn-media.fly.storage.tigris.dev/events/abc.jpg";
   let init: RequestInit | undefined;

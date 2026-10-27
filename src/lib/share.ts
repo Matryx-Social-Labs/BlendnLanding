@@ -329,10 +329,17 @@ export function headTags(m: Meta): string {
 export const coverHosts = (raw: string | undefined): string[] =>
   (raw ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
 
+const UNSPLASH_HOST = "images.unsplash.com";
+const UNSPLASH_PHOTO_PATH = /^\/photo-[A-Za-z0-9_-]{6,80}$/;
+/** Our parameters, never the stored ones: we fetch what this returns, so the query is ours to choose. */
+const UNSPLASH_COVER_QUERY = "?auto=format&fit=crop&w=1200&q=80";
+
 /**
- * A cover we may fetch, or null: https on an allowed host, no credentials or port, under
- * /events/, no encoded separators. The API applies the same test (publicCoverUrl); this is the
- * SSRF guard on our side, so a regression there cannot point our fetch at anything else.
+ * A cover we may fetch, or null: https on an allowed host, no credentials or port, no encoded
+ * separators, and either under /events/ (the bucket) or, on images.unsplash.com (only when
+ * COVER_HOSTS lists it), exactly /photo-<id>, re-issued with our fixed query. The API applies the
+ * same test (publicCoverUrl); this is the SSRF guard on our side, so a regression there cannot
+ * point our fetch at anything else.
  */
 export function allowedCover(raw: string | null, hosts: string[]): string | null {
   if (!raw) return null;
@@ -343,7 +350,11 @@ export function allowedCover(raw: string | null, hosts: string[]): string | null
     return null;
   }
   if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
-  if (!hosts.includes(url.hostname.toLowerCase())) return null;
-  if (/%2f|%5c/i.test(url.pathname) || !url.pathname.startsWith("/events/") || url.pathname === "/events/") return null;
+  const host = url.hostname.toLowerCase();
+  if (!hosts.includes(host) || /%2f|%5c/i.test(url.pathname)) return null;
+  if (host === UNSPLASH_HOST) {
+    return UNSPLASH_PHOTO_PATH.test(url.pathname) ? `${url.origin}${url.pathname}${UNSPLASH_COVER_QUERY}` : null;
+  }
+  if (!url.pathname.startsWith("/events/") || url.pathname === "/events/") return null;
   return `${url.origin}${url.pathname}`;
 }
