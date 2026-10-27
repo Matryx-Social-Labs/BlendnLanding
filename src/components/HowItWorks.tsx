@@ -2,17 +2,15 @@ import React, { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { PhoneFrame, REAL_SCREENS_CAPTION, Screen, type ScreenName } from "@/components/Screen";
 
-/** `screen: null` is a screen still being captured: it draws MapPending, never a stand-in shot. */
-type Step = { key: string; screen: ScreenName | null; title: string; body: string; alt: string };
+type Step = { key: string; screen: ScreenName; title: string; body: string; alt: string };
 
 const STEPS: Step[] = [
   {
     key: "find",
-    // TODO(map-hero): the Pulse map with lit buildings, from plans/landing/screens/map-hero/ (its README names the shot).
-    screen: null,
+    screen: "map",
     title: "Find what’s on",
-    body: "The Pulse is a live map of your city tonight: events and places near you. Say you’re going, and bring a friend if you like.",
-    alt: "The Pulse in Blend’n: a live map of the city tonight.",
+    body: "The Pulse is a live map of your city tonight, with the places that have something on lit up. Say you’re going, and bring a friend if you like.",
+    alt: "The Pulse in Blend’n: a 3D map of central Bengaluru at night, two buildings lit up where something is on, and “2 live now · 4 on tonight” below.",
   },
   {
     key: "check-in",
@@ -71,19 +69,10 @@ function useActiveStep(stepRefs: React.MutableRefObject<(HTMLElement | null)[]>,
   return active;
 }
 
-/** Clearly not a screenshot: a dashed frame saying what goes here. Never ships in place of the map. */
-const MapPending = () => (
-  <div className="absolute inset-0 flex items-center justify-center bg-[#1a1716] p-6 text-center">
-    <div className="rounded-2xl border-2 border-dashed border-white/30 p-4 text-sm text-white/80">
-      Placeholder: the Pulse map with lit buildings. The capture is in progress.
-    </div>
-  </div>
-);
-
-/** One step's screen, in a fixed 600:1230 box so nothing shifts while it loads. */
+/** One step's screen, in a fixed 600:1230 box so nothing shifts while it loads. The one place to swap in a live phone. */
 const StepScreen = ({ step, sizes }: { step: Step; sizes: string }) => (
   <div className="relative aspect-[600/1230]">
-    {step.screen ? <Screen name={step.screen} alt={step.alt} sizes={sizes} /> : <MapPending />}
+    <Screen name={step.screen} alt={step.alt} sizes={sizes} />
   </div>
 );
 

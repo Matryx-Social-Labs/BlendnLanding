@@ -29,3 +29,10 @@ test("every in-page link has its anchor", () => {
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]));
   for (const [, anchor] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(anchor), `#${anchor}`);
 });
+
+test("disputes go to arbitration in Bengaluru under Indian law, with no Belgian forum left", () => {
+  assert.match(html, /Arbitration and Conciliation Act, 1996 \(India\)/);
+  assert.match(html, /seat and venue of arbitration shall be Bengaluru, Karnataka, India/);
+  assert.match(html, /courts at Bengaluru, Karnataka shall have exclusive jurisdiction/);
+  assert.doesNotMatch(html, /Belgi|Brussels|ICAC|European Arbitration/);
+});
