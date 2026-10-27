@@ -37,7 +37,7 @@ const FAQS: { id: string; question: string; answer: string }[] = [
     id: "free",
     question: "Is Blend’n free? What is Blend’n+?",
     answer:
-      "Yes, everything you need for a night out is free. Blend’n+ is optional and adds two things: staying live where you are past the free window, up to 4 hours, and your full night history beyond the last 3 nights. It is bought only in the app, and the price is shown there. During launch in your city, both may be free for everyone.",
+      "Yes, everything you need for a night out is free. Blend’n+ is an optional subscription that adds two things: staying live where you are past the free window, up to 4 hours, and your full night history beyond the last 3 nights. It is bought only in the app, and the price is shown in the app and in the App Store or Google Play.",
   },
   {
     id: "never-for-sale",
