@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 28 September 2026
+Last updated: 1 November 2026
 
 Blend'n is an app for meeting people at real events. At an event you join its room under a pseudonym, and you choose whether and when people learn who you are. This policy explains what we collect, who can see it, how long we keep it and what you can do about it.
 
@@ -288,14 +288,14 @@ We send data abroad only to services that need it to run Blend'n, under their bu
 | Your position while browsing | Not saved in our database. In server logs and error reports for up to 90 days |
 | Room messages | Indefinitely, including after you delete your account (under your pseudonym) |
 | Direct messages | Indefinitely, including after an unmatch, a block or account deletion |
-| Photos or videos posted in chats | Indefinitely, including after you delete your account |
+| Photos or videos posted in chats | Until you delete your account, then erased. Ones that were reported or removed for breaking the rules are kept for 180 days after you delete your account, then erased. If a report filed before you deleted your account is still open at that point, we keep that photo or video until the report is resolved, and for no more than 15 days longer |
 | Message requests | Received: indefinitely. Sent: the text is removed when you delete your account |
 | Friends, friend requests, invite link | Until you remove them or delete your account |
 | RSVPs | Upcoming events: until you cancel or delete your account. Past events: indefinitely |
 | Saved events, likes, matches, reactions, poll votes | Indefinitely, including after you delete your account |
 | Event ratings and reviews, and ratings of people you met | Indefinitely, including after you delete your account |
 | Event board posts | Until you delete your account |
-| Content removed for breaking the rules, with its records | At least 180 days, as the IT Rules require. Today we keep it indefinitely |
+| Content removed for breaking the rules, with its records | At least 180 days, as the IT Rules require. Today we keep it indefinitely, except photos and videos in chats, which go 180 days after you delete your account (see above) |
 | Reports, blocks and moderation records | Indefinitely, including after you delete your account |
 | In-app notifications | 30 days once read, 90 days if unread |
 | Usage events | 180 days |
