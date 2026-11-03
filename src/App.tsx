@@ -11,6 +11,7 @@ const queryClient = new QueryClient();
 // The policy pages and their Markdown renderer load only when one is opened, not with the home page.
 const MarkdownPage = lazy(() => import("./components/MarkdownPage"));
 const TermsPage = lazy(() => import("./components/TermsPage"));
+const PricingPage = lazy(() => import("./components/PricingPage"));
 // So do the other pages (Unsubscribe brings Supabase) and the desktop cursor (it brings framer-motion):
 // a phone opening the home page downloads neither.
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -68,6 +69,11 @@ const App = ({ router = inBrowser }: AppProps) => {
             <Route path="/help" element={<MarkdownPage page="help" />} />
             <Route path="/safety" element={<MarkdownPage page="safety" />} />
             <Route path="/terms" element={<TermsPage />} />
+            <Route path="/about" element={<MarkdownPage page="about" />} />
+            <Route path="/contact" element={<MarkdownPage page="contact" />} />
+            <Route path="/pricing" element={<PricingPage />} />
+            <Route path="/refund-policy" element={<MarkdownPage page="refund-policy" />} />
+            <Route path="/shipping" element={<MarkdownPage page="shipping" />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -7,8 +7,13 @@ import { IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
 import { ORGANIZERS_URL } from "@/lib/links";
 
 const POLICIES = [
+  { to: "/about", label: "About" },
+  { to: "/contact", label: "Contact" },
+  { to: "/pricing", label: "Pricing" },
   { to: "/terms", label: "Terms" },
   { to: "/privacy", label: "Privacy" },
+  { to: "/refund-policy", label: "Refunds & cancellation" },
+  { to: "/shipping", label: "Shipping & delivery" },
   { to: "/help", label: "Help" },
   { to: "/safety", label: "Safety" },
   { to: "/community-guidelines", label: "Community guidelines" },
