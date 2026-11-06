@@ -44,8 +44,8 @@ export const MARKETS: Record<MarketCode, Market> = {
     currency: "INR",
     organizerPlans: [
       { name: "Free", detail: "Events, GPS check-in, live headcount, room chat and each event's own numbers", price: inr(0) },
-      { name: "Event Pass", detail: "Deeper analytics for one event, for good. A single payment", ...plusGst(499) },
-      { name: "Analytics, monthly", detail: "Every Event Pass feature for every event, plus return rates and comparisons", ...plusGst(1_999) },
+      { name: "Event Insights", detail: "Deeper analytics for one event, for good. A single payment", ...plusGst(499) },
+      { name: "Analytics, monthly", detail: "Every Event Insights feature for every event, plus return rates and comparisons", ...plusGst(1_999) },
       { name: "Analytics, yearly", ...plusGst(19_990) },
     ],
     venuePlans: [

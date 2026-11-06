@@ -28,7 +28,7 @@ test("India's prices are billing-plans.ts's, before and with 18% GST", () => {
   const rows = [...MARKETS.IN.organizerPlans!, ...MARKETS.IN.venuePlans!].map((row) => [row.name, row.price, row.note ?? ""]);
   assert.deepEqual(rows, [
     ["Free", "₹0", ""],
-    ["Event Pass", "₹499 + GST", "₹589 with 18% GST"],
+    ["Event Insights", "₹499 + GST", "₹589 with 18% GST"],
     ["Analytics, monthly", "₹1,999 + GST", "₹2,359 with 18% GST"],
     ["Analytics, yearly", "₹19,990 + GST", "₹23,588 with 18% GST"],
     ["Listing", "₹0", ""],

@@ -7,7 +7,7 @@ Everything sold on Blend'n is digital. No physical goods are shipped, and there 
 ## How each purchase is delivered
 
 - **Tickets** are delivered instantly in the Blend'n app, under **Going → My ticket**, and confirmed by email. Show the ticket's QR or door code at the door.
-- **Organizer and venue plans** (Analytics, Event Pass, Venue Pro) switch on immediately after payment, as soon as Razorpay confirms it. The dashboard's Plan page shows what is on and until when.
+- **Organizer and venue plans** (Analytics, Event Insights, Venue Pro) switch on immediately after payment, as soon as Razorpay confirms it. The dashboard's Plan page shows what is on and until when.
 - **Blend'n+** switches on in the app immediately after the App Store or Google Play purchase.
 
 ## If something hasn't arrived

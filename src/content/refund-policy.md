@@ -23,9 +23,9 @@ If an event links to tickets sold on another site (for example Eventbrite or Sho
 - Cancelling stops the plan renewing. Nothing more is charged, and the plan stays on until the end of the period already paid for.
 - The period already started is not refunded in part, except in the cases below.
 - A plan that was started but never paid for ends at once, with nothing charged.
-- An Event Pass is a single payment that opens one event's analytics as soon as it is paid. It is not refundable once delivered, except in the cases below.
+- Event Insights is a single payment that opens one event's analytics as soon as it is paid. It is not refundable once delivered, except in the cases below.
 
-We refund a plan or pass in full if you were charged twice for the same thing, if you paid and it was not delivered and we can't deliver it, or if you were charged an amount other than the price on our [Pricing](/pricing) page. Email [support@blendn.app](mailto:support@blendn.app) within 30 days of the payment, with your organization's name and the payment or invoice reference from your Plan page. An approved refund is issued through Razorpay to the original payment method; your bank may take 5–7 business days to show it.
+We refund a plan or Event Insights in full if you were charged twice for the same thing, if you paid and it was not delivered and we can't deliver it, or if you were charged an amount other than the price on our [Pricing](/pricing) page. Email [support@blendn.app](mailto:support@blendn.app) within 30 days of the payment, with your organization's name and the payment or invoice reference from your Plan page. An approved refund is issued through Razorpay to the original payment method; your bank may take 5–7 business days to show it.
 
 ## Blend'n+
 
