@@ -13,7 +13,7 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const MAX_CARD_BYTES = 300 * 1024; // WhatsApp is reported to drop previews above ~300 KB
 const TOKEN = "AbCdEfGhIjKlMnOpQrStU_";
 const EVENT_ID = "3f1c2b9e-8a4d-4c1e-9b7a-0d2e5f6a7b8c";
-const routes: { src?: string; dest?: string; handle?: string; continue?: boolean; headers?: Record<string, string> }[] =
+const routes: { src?: string; dest?: string; handle?: string; continue?: boolean; status?: number; headers?: Record<string, string> }[] =
   JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8")).routes;
 
 let dist = "";
@@ -31,6 +31,7 @@ function served(path: string): string {
       if (existsSync(join(dist, file)) && statSync(join(dist, file)).isFile()) return file;
     } else if (!route.continue) {
       const match = path.match(new RegExp(route.src!));
+      if (match && route.status) return `${route.status} ${route.headers!.Location}`;
       if (match) return route.dest!.slice(1).replace(/\$(\d)/g, (_, i) => match[Number(i)]);
     }
   }
@@ -99,6 +100,14 @@ test("event and venue links go to the share function, never to a static file", (
   // A segment the app would never mint still gets the one "isn't available" page, with no id passed on.
   assert.equal(served("/e/not%20an%20id"), "api/share?kind=event");
   assert.equal(served("/v/<script>"), "api/share?kind=venue");
+});
+
+test("/refunds and /cancellation redirect to the refund policy", () => {
+  for (const path of ["/refunds", "/refunds/", "/cancellation", "/cancellation/"]) assert.equal(served(path), "308 /refund-policy", path);
+});
+
+test("/api/geo reaches its function, not the home page", () => {
+  assert.equal(served("/api/geo"), "api/geo");
 });
 
 test("the apple-app-site-association route stays first, and the file is still served", () => {
