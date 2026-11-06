@@ -91,7 +91,7 @@ More in [Location](#location).
 | Friends, friend requests, your invite link | You | Optional | Friends |
 | Likes and matches | You | Optional | Meeting people at an event. We don't store waves |
 | RSVPs, saved events, check-ins and check-outs | You | Optional | The events you go to |
-| Event board posts and requests | You | Optional | Finding company for an event |
+| Lobby posts and requests | You | Optional | Finding company for an event |
 | Event ratings and reviews, and private ratings of people you met | You | Optional | Feedback and safety |
 | Reactions and poll votes | You | Optional | Room features. Poll votes are never shown with your name |
 | Reports and blocks | You | Optional | Safety |
@@ -206,7 +206,7 @@ We screen messages automatically, and content can also be reviewed after it appe
 
 - **Room messages** are checked for abusive words, spam and contact details before they're posted. They're also sent to OpenAI's moderation service. If OpenAI doesn't answer within about a second, or isn't available, the message is posted first and checked afterwards. If it fails the check, it's hidden then.
 - **Direct messages** go through our own filters for abusive words, spam and contact details. A message with abusive words isn't delivered. Direct messages are never sent to OpenAI.
-- **Event board posts** are checked, including by OpenAI, before they're posted.
+- **Lobby posts** are checked, including by OpenAI, before they're posted.
 - **Profile photos** are checked by OpenAI just after you upload them, and removed if they fail. They can be visible briefly before the check finishes.
 - **Not screened automatically:** message requests, names, bios and job titles. We find problems there through reports.
 - **Automatic mutes:** if 3 of your messages are hidden within an hour, you're muted in that room for an hour.
@@ -216,7 +216,7 @@ We screen messages automatically, and content can also be reviewed after it appe
 
 We send OpenAI:
 
-- **for safety:** the text of room messages and event board posts, and links to profile photos and to any images posted in rooms;
+- **for safety:** the text of room messages and Lobby posts, and links to profile photos and to any images posted in rooms;
 - **for event feedback:** the text of room messages, up to 500 characters each, without your name, pseudonym or account ID. OpenAI labels the mood and any problems mentioned, such as queues or safety. Organizers see these labels in their event feedback.
 
 We never send direct messages to OpenAI.
@@ -249,7 +249,7 @@ These companies process data for us to run Blend'n. We use them under their busi
 | Railway | Everything we store, all traffic to our servers, and server logs | Hosting our servers and database | Singapore |
 | Railway (Redis) | IP addresses, account IDs, email addresses entered for password resets, and temporary sign-in and password-reset data | Rate limits, and short-lived sign-in and password-reset data | United States |
 | Tigris | Profile photos, any chat media, venue claim documents | File storage | Global. Files are served from locations near the viewer |
-| OpenAI | The text of room messages and board posts; links to photos and room images | Moderation and event feedback | USA |
+| OpenAI | The text of room messages and Lobby posts; links to photos and room images | Moderation and event feedback | USA |
 | Expo | Your push token and the notification text | Sending push notifications | USA |
 | Sentry | Error reports: an internal account ID (not your name or email), device and app details, and recent app activity, including the web addresses the app called | Finding and fixing bugs | United States |
 | Resend | Your email address, your name and the email itself | Sending service emails | USA |
@@ -294,7 +294,7 @@ We send data abroad only to services that need it to run Blend'n, under their bu
 | RSVPs | Upcoming events: until you cancel or delete your account. Past events: indefinitely |
 | Saved events, likes, matches, reactions, poll votes | Indefinitely, including after you delete your account |
 | Event ratings and reviews, and ratings of people you met | Indefinitely, including after you delete your account |
-| Event board posts | Until you delete your account |
+| Lobby posts | Until you delete your account |
 | Content removed for breaking the rules, with its records | At least 180 days, as the IT Rules require. Today we keep it indefinitely |
 | Reports, blocks and moderation records | Indefinitely, including after you delete your account |
 | In-app notifications | 30 days once read, 90 days if unread |

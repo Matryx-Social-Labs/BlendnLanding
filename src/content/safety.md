@@ -34,7 +34,7 @@ Blend'n puts you in a room with real people who are really there. That's the poi
 
 - **Blocking works both ways.** You can't see or message each other, and any friendship or conversation between you ends.
 - **We never tell people who reported them.**
-- To report an event board post, email grievance@blendn.app.
+- To report a Lobby post, email grievance@blendn.app.
 
 ### Control what people see
 

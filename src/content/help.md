@@ -57,7 +57,7 @@ In the app: **Me → Settings → Delete account**, then confirm. Without the ap
 ## Checking in at an event
 
 1. Go to the event. The check-in area is the venue and a little around it, so the queue outside counts.
-2. Open **Tonight** (or the event) and **hold the pass** ("Hold to blend in"). With VoiceOver on, it's a plain **Check in** button.
+2. Open **Tonight** (or the event) and **hold the pass** ("Hold to Blend’n"). With VoiceOver on, it's a plain **Check in** button.
 3. Your phone checks its location. If you're there, you're in, and the room opens.
 
 Good to know:
@@ -100,7 +100,7 @@ No event on? Every bar, café, brewery and venue on Blend'n has its own room, **
 
 - **Likes and matches.** In a room, you can **like** someone. If they like you back, it's a **match**, and a chat opens in **Banter**. Likes only work between people checked in to the same event. You never see who liked you unless it's mutual. That's not for sale, on any plan.
 - **Message requests.** You can send a message request to someone who was checked in to the same event as you. If they accept, you can chat, using real names. If they don't, leave it.
-- **Banter** holds your matches, requests, and crew and Blend chats.
+- **Banter** holds your matches, requests, and crew and Mix chats.
 - **Ending a chat.** Use **⋮ → Unmatch**, **Unmatch and report**, or **Block and report**.
 
 ## Friends
@@ -110,10 +110,10 @@ No event on? Every bar, café, brewery and venue on Blend'n has its own room, **
 - In rooms, friends see only your made-up name, unless you turn on **Friends can see who I am in rooms**. If you do, they'll see you in a **Friends here** section and can message you directly.
 - Anyone signed in who opens your invite link sees your name and a photo, so share it only with people you know.
 
-## Crews and Blends
+## Crews and Mixes
 
 - A **crew** is a small group of friends who go out together.
-- When your crew and another crew both like each other, a **Blend** opens: one room for both groups, for the night.
+- When your crew and another crew both like each other, a **Mix** opens: one room for both groups, for the night.
 - **Keep me anonymous even when my crew reveals.** Any member can reveal the crew. You can stay anonymous yourself with this setting in the crew's screen.
 
 ## Blend'n+
@@ -123,7 +123,7 @@ Blend'n is free to use. Blend'n+ adds:
 - **Stay live while you're there:** past the free window, up to 4 hours;
 - **Your full night history:** beyond the last 3 nights.
 
-**What's never for sale, on any plan:** seeing who liked you; more asks or board requests than the caps allow; seeing a venue's room without going live there; a way round the reveal; boosting yourself in someone's Grid.
+**What's never for sale, on any plan:** seeing who liked you; more asks or Lobby requests than the caps allow; seeing a venue's room without going live there; a way round the reveal; boosting yourself in someone's Grid.
 
 **Buying.** Only in the app: **Me → Blend'n+**. It's never sold on the web. The store shows the price, in your currency, before you pay.
 
@@ -177,7 +177,7 @@ Blend'n is free to use. Blend'n+ adds:
 
 - **In the app:** Me → Settings → **Contact support**. It opens an email with your account ID filled in. Nothing is sent until you press Send.
 - **Email:** support@blendn.app.
-- **Safety concern or report:** use **Report** in the app first. For an event board post, email grievance@blendn.app.
+- **Safety concern or report:** use **Report** in the app first. For a Lobby post, email grievance@blendn.app.
 - **Complaints (India):** grievance officer Likhith Gowda, grievance@blendn.app. We acknowledge within 24 hours and resolve within 15 days.
 - **Privacy (India and Canada):** privacy@blendn.app.
 - **Emergencies:** call **112** (India) or **911** (Canada). We can't send help.

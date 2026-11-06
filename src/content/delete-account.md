@@ -32,7 +32,7 @@ These are removed from Blend'n as soon as you delete your account. Indian law re
 - The GPS coordinates and device details from every check-in, and your last position in any room.
 - Your RSVPs to upcoming events. Your place goes to the next person on the waitlist.
 - Your friends, the friend requests you sent or received, and your invite link.
-- Your event board posts, and the text of board requests and message requests you sent.
+- Your Lobby posts, and the text of Lobby requests and message requests you sent.
 - Your in-app notifications. In other people's notifications, your name is replaced with "Someone".
 - Your per-event preferences, your usage events, and any record of a city you were in that had no events yet.
 - Your sign-in sessions, push notification tokens and password-reset links.

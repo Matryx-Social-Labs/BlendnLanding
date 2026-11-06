@@ -79,7 +79,7 @@ We screen messages automatically, and content can also be reviewed after it appe
 
 Blocking works both ways: you can't see or message each other, and any friendship or conversation between you ends. Unblocking doesn't bring back a match.
 
-We never tell people who reported them. We can't yet tell you a report's outcome. To report an event board post, email grievance@blendn.app.
+We never tell people who reported them. We can't yet tell you a report's outcome. To report a Lobby post, email grievance@blendn.app.
 
 ## If you break the rules
 

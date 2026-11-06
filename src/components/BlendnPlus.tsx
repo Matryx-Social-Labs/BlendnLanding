@@ -10,7 +10,7 @@ const PLUS_FEATURES = [
 
 const NEVER_FOR_SALE = [
   "Seeing who liked you",
-  "More asks or board requests than the caps allow",
+  "More asks or Lobby requests than the caps allow",
   "Seeing a venue’s room without going live there",
   "A way round the reveal",
   "Boosting yourself in someone’s Grid",

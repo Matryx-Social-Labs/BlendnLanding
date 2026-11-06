@@ -2,7 +2,7 @@
 /* eslint-disable */
 // @ts-nocheck
 export const PASS = {
-  "holdLabel": "Hold to blend in",
+  "holdLabel": "Hold to Blend’n",
   "note": "Checks you in. Other people at this event will see you.",
   "here": "YOU’RE HERE",
   "youreIn": "You’re in",
@@ -24,7 +24,7 @@ export const MATCH = {
 export const NEVER_TITLE = "Never for sale, on any plan"
 export const NEVER_FOR_SALE = [
   'Seeing who liked you',
-  'More asks or board requests than the caps allow',
+  'More asks or Lobby requests than the caps allow',
   'Seeing a venue’s room without going live there',
   'A way round the reveal',
   'Boosting yourself in someone’s Grid',

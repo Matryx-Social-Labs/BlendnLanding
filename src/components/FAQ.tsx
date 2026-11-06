@@ -43,7 +43,7 @@ const FAQS: { id: string; question: string; answer: string }[] = [
     id: "never-for-sale",
     question: "What can’t you pay for?",
     answer:
-      "Seeing who liked you, more asks or board requests than the caps allow, seeing a venue’s room without going live there, a way round the reveal, or boosting yourself in someone’s Grid. None of these are for sale, on any plan.",
+      "Seeing who liked you, more asks or Lobby requests than the caps allow, seeing a venue’s room without going live there, a way round the reveal, or boosting yourself in someone’s Grid. None of these are for sale, on any plan.",
   },
   { id: "platforms", question: "Is Blend’n on iOS and Android?", answer: PLATFORMS_ANSWER },
   {
