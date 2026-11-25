@@ -34,9 +34,9 @@ after(() => {
   rmSync(ssr, { recursive: true, force: true });
 });
 
-/** The words a reader sees: tags gone, their content, alt, aria-label and title kept, entities a crawler would decode. */
+/** The words a reader sees: tags gone, their content, alt, aria-label, title, placeholder and value kept, entities a crawler would decode. */
 const text = (html: string) =>
-  [html, ...[...html.matchAll(/\b(?:content|alt|aria-label|title)="([^"]*)"/g)].map((m) => m[1])]
+  [html, ...[...html.matchAll(/\b(?:content|alt|aria-label|title|placeholder|value)="([^"]*)"/g)].map((m) => m[1])]
     .join(" ")
     .replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 
@@ -82,15 +82,16 @@ test("the home page's section chips count up from 01 with no gap", () => {
 
 test("the live preview draws the app's wave, never a match, a like, a price or Blend'n+", () => {
   const dir = join(ROOT, "src/components/live-phone");
-  const source = readdirSync(dir, { recursive: true, encoding: "utf8" })
-    .filter((f) => /\.(tsx?|css)$/.test(f))
-    .map((f) => readFileSync(join(dir, f), "utf8"))
-    .join("\n");
+  const files = readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => /\.(tsx?|css)$/.test(f));
+  const read = (fs: string[]) => fs.map((f) => readFileSync(join(dir, f), "utf8")).join("\n");
+  const source = read(files);
   assert.doesNotMatch(source, /liked each other|said yes|say yes|It[’']s mutual|Never for sale|Blend[’']n\+|PlusScreen|lp-plus|'plus'|PLUS_/);
-  // The step is still called "match" in code; the words it draws come from copy.ts.
-  const words = readFileSync(join(dir, "app-source/copy.ts"), "utf8");
-  assert.match(words, /You both waved/);
-  assert.doesNotMatch(words, /\bmatch(es|ed)?\b/);
+  // The step is still called "match" in code, so only what it draws is read: copy.ts's strings and every screen's JSX text.
+  const copy = readFileSync(join(dir, "app-source/copy.ts"), "utf8");
+  const jsx = read(files.filter((f) => f.endsWith(".tsx")));
+  const drawn = [...copy.matchAll(/[:=] "([^"]*)"|`([^`]*)`/g), ...jsx.matchAll(/>([^<>{}=;()]+)</g)].map((m) => m[1] ?? m[2]).join("\n");
+  assert.match(drawn, /You both waved/);
+  for (const banned of [MATCH, PAID, /\bmutual\b|\blike[sd]? (you|each other)\b|\bupgrade\b|\bPlus\b/i]) assert.doesNotMatch(drawn, banned);
 });
 
 test("the head has no keywords, language or revisit-after meta", () => {

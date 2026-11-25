@@ -52,7 +52,7 @@ test("the App Store banner and the app's download link exist only once the App S
 test("share pages lead with Blend'n's name, offer every download link and say which stores are still to come", () => {
   const html = storeLinks();
   const [first, ...rest] = downloadLinks();
-  assert.ok(html.includes(`Don&#39;t have Blend&#39;n yet? ${first.label}`));
+  assert.ok(html.includes(`href="${first.url}" target="_blank" rel="noopener noreferrer">Don&#39;t have Blend&#39;n yet? ${first.label}`));
   for (const d of rest) assert.ok(html.includes(`>${d.label}</a>`), d.label);
   const note = comingSoon();
   if (note) assert.ok(html.includes(note));
