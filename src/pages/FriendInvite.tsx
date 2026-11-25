@@ -80,7 +80,7 @@ const FriendInvite: React.FC = () => {
             </a>
           ) : null}
           <GetTheApp
-            lead="Don’t have it yet?"
+            lead="Don’t have Blend’n yet?"
             primaryClassName="button-secondary w-full bg-white/70 text-center sm:w-auto"
             secondaryClassName="button-secondary w-full bg-white/70 text-center sm:w-auto"
             noteClassName="text-sm text-gray-600"

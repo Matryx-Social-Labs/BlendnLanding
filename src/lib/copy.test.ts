@@ -34,9 +34,11 @@ after(() => {
   rmSync(ssr, { recursive: true, force: true });
 });
 
-/** The words a reader sees: tags gone, entities a crawler would decode. */
+/** The words a reader sees: tags gone, their content, alt, aria-label and title kept, entities a crawler would decode. */
 const text = (html: string) =>
-  html.replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  [html, ...[...html.matchAll(/\b(?:content|alt|aria-label|title)="([^"]*)"/g)].map((m) => m[1])]
+    .join(" ")
+    .replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 
 const llms = readFileSync(join(ROOT, "public/llms.txt"), "utf8");
 
@@ -84,7 +86,7 @@ test("the live preview draws the app's wave, never a match, a like, a price or B
     .filter((f) => /\.(tsx?|css)$/.test(f))
     .map((f) => readFileSync(join(dir, f), "utf8"))
     .join("\n");
-  assert.doesNotMatch(source, /liked each other|said yes|It’s mutual|Never for sale|Plus|PLUS_/);
+  assert.doesNotMatch(source, /liked each other|said yes|It’s mutual|Never for sale|Blend[’']n\+|PlusScreen|lp-plus|'plus'|PLUS_/);
   // The step is still called "match" in code; the words it draws come from copy.ts.
   const words = readFileSync(join(dir, "app-source/copy.ts"), "utf8");
   assert.match(words, /You both waved/);

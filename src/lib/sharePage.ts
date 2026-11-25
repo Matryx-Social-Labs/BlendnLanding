@@ -122,7 +122,7 @@ const appLink = (kind: Kind, id: string) => `blendn://${kind}/${id}`;
 /** The honest store state: the download links, then the stores still to come. */
 export function storeLinks(): string {
   const links = downloadLinks().map(
-    (d, i) => `<a class="secondary" href="${x(d.url ?? "")}" target="_blank" rel="noopener noreferrer">${i === 0 ? "Don&#39;t have it yet? " : ""}${x(d.label)}</a>`
+    (d, i) => `<a class="secondary" href="${x(d.url ?? "")}" target="_blank" rel="noopener noreferrer">${i === 0 ? "Don&#39;t have Blend&#39;n yet? " : ""}${x(d.label)}</a>`
   );
   const note = comingSoon();
   return links.join("") + (note ? `<p class="foot small">${x(note)}</p>` : "");
