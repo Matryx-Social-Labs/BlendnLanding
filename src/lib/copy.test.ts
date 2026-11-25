@@ -46,7 +46,7 @@ test("the words a reader sees include the head's and each tag's text: meta conte
   const head = '<meta name="description" content="Find a match"><img alt="A safe night"><a aria-label="Night Pass" title="matchmaking"></a>';
   assert.match(text(head), MATCH);
   assert.match(text(head), NEVER_SAY);
-  assert.match(text(head), /Night Pass.*matchmaking|matchmaking.*Night Pass/);
+  assert.match(text(head), PAID);
 });
 
 test("no page and no llms.txt sells Blend'n+ or a Night Pass, or says matchmaking", () => {
