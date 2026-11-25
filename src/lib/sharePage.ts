@@ -26,6 +26,10 @@ const ICON: Record<string, string> = {
   calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
   pinOff:
     '<path d="M12.75 7.09a3 3 0 0 1 2.16 2.16"/><path d="M17.072 17.072c-1.634 2.17-3.527 3.912-4.471 4.727a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 1.432-4.568"/><path d="m2 2 20 20"/><path d="M8.475 2.818A8 8 0 0 1 20 10c0 1.183-.31 2.377-.81 3.533"/><path d="M9.13 9.13a3 3 0 0 0 3.74 3.74"/>',
+  linkOff:
+    '<path d="M9 17H7A5 5 0 0 1 7 7"/><path d="M15 7h2a5 5 0 0 1 4 8"/><line x1="8" x2="12" y1="12" y2="12"/><line x1="2" x2="22" y1="2" y2="22"/>',
+  users:
+    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
 };
 const icon = (name: string, size: number) =>
@@ -66,8 +70,8 @@ h1{margin:0;font:700 26px/30px var(--brand);letter-spacing:-.4px;text-wrap:balan
 .row small{display:block;font:400 12px/16px var(--mono);color:var(--t2)}
 .row .i{color:var(--t3);flex:none}
 .dock{display:flex;flex-direction:column;gap:10px;margin-top:4px}
-.primary{height:56px;border-radius:28px;background:var(--fill);display:flex;align-items:center;justify-content:center;font:700 16px/20px var(--brand);color:#fff;text-decoration:none}
-.secondary{height:44px;border-radius:22px;background:var(--surf);display:flex;align-items:center;justify-content:center;font:500 15px/20px var(--brand);color:#fff;text-decoration:none}
+.primary{min-height:56px;padding:8px 16px;text-align:center;border-radius:28px;background:var(--fill);display:flex;align-items:center;justify-content:center;font:700 16px/20px var(--brand);color:#fff;text-decoration:none}
+.secondary{min-height:44px;padding:8px 16px;text-align:center;border-radius:22px;background:var(--surf);display:flex;align-items:center;justify-content:center;font:500 15px/20px var(--brand);color:#fff;text-decoration:none}
 .foot{font:400 14px/20px var(--brand);color:var(--t2);text-align:center;margin:0}
 .small{font-size:12px;line-height:16px;color:var(--t2)}
 .refusal{margin-top:24px;border-radius:24px;background:var(--surf);padding:24px 20px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
@@ -87,7 +91,7 @@ const FONTS =
   [FONTSHARE, GEIST].map((href) => `<link rel="stylesheet" href="${href}" media="print" onload="this.media='all'">`).join("") +
   `<noscript><link rel="stylesheet" href="${FONTSHARE}"><link rel="stylesheet" href="${GEIST}"></noscript>`;
 
-function document(meta: Meta, body: string): string {
+export function document(meta: Meta, body: string, extraCss = ""): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -98,7 +102,7 @@ function document(meta: Meta, body: string): string {
 ${headTags(meta)}
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${FONTS}
-<style>${CSS}</style>
+<style>${CSS}${extraCss}</style>
 </head>
 <body>
 <main>
@@ -110,15 +114,18 @@ ${body}
 
 const appLink = (kind: Kind, id: string) => `blendn://${kind}/${id}`;
 
-/** "Open in Blend'n", then the honest store state: the iOS beta, the Android beta or its note. */
-function dock(kind: Kind, id: string | null): string {
-  const open = `<a class="primary" href="${id ? appLink(kind, id) : "blendn://"}">Open in Blend&#39;n</a>`;
+/** The honest store state: the iOS beta, the Android beta or its note. */
+export function betaLinks(): string {
   const ios = `<a class="secondary" href="${IOS_BETA_URL}" target="_blank" rel="noopener noreferrer">Don&#39;t have it yet? Get the iOS beta</a>`;
   const android = ANDROID_BETA_URL
     ? `<a class="secondary" href="${x(ANDROID_BETA_URL)}" target="_blank" rel="noopener noreferrer">Get the Android beta</a>`
     : `<p class="foot small">Android beta coming soon</p>`;
-  return `<div class="dock">${open}${ios}${android}</div>`;
+  return `${ios}${android}`;
 }
+
+/** "Open in Blend'n", then the betas. */
+export const openDock = (href: string) => `<div class="dock"><a class="primary" href="${href}">Open in Blend&#39;n</a>${betaLinks()}</div>`;
+const dock = (kind: Kind, id: string | null) => openDock(id ? appLink(kind, id) : "blendn://");
 
 function upcomingList(list: Upcoming[]): string {
   const rows = list
@@ -130,23 +137,23 @@ function upcomingList(list: Upcoming[]): string {
   return `<ul class="list">${rows.join("")}</ul>`;
 }
 
-function refusal(kind: Kind, title: string, body: string): string {
-  return `<section class="refusal"><div class="well">${icon(kind === "event" ? "calendar" : "pinOff", 28)}</div><h1>${title}</h1><p>${body}</p></section>`;
+export function refusal(iconName: string, title: string, body: string): string {
+  return `<section class="refusal"><div class="well">${icon(iconName, 28)}</div><h1>${title}</h1><p>${body}</p></section>`;
 }
 
 /** The one page for every reason an event or a venue cannot be shown (private, draft, deleted, suspended, unknown). */
 export function unavailablePage(kind: Kind, meta: Meta): string {
   const card =
     kind === "event"
-      ? refusal(kind, "This event isn&#39;t available", "It may be private, or no longer on Blend&#39;n. If someone sent you this, ask them in the app.")
-      : refusal(kind, "This place isn&#39;t on Blend&#39;n", "The link may be old. Nothing else to see here.");
+      ? refusal("calendar", "This event isn&#39;t available", "It may be private, or no longer on Blend&#39;n. If someone sent you this, ask them in the app.")
+      : refusal("pinOff", "This place isn&#39;t on Blend&#39;n", "The link may be old. Nothing else to see here.");
   return document(meta, `${card}${dock(kind, null)}`);
 }
 
 /** Our side failed (the API is down or not configured): no claim about the event either way. */
 export function errorPage(kind: Kind, id: string, meta: Meta): string {
   const what = kind === "event" ? "an event" : "a place";
-  const card = refusal(kind, `Someone shared ${what} with you`, "We couldn&#39;t load it just now. Open it in the Blend&#39;n app, or try again in a moment.");
+  const card = refusal(kind === "event" ? "calendar" : "pinOff", `Someone shared ${what} with you`, "We couldn&#39;t load it just now. Open it in the Blend&#39;n app, or try again in a moment.");
   return document(meta, `${card}${dock(kind, isSegment(id) ? id : null)}`);
 }
 

@@ -16,6 +16,8 @@
     { "src": "^/unsubscribe/?$", "dest": "/unsubscribe.html" },
     { "src": "^/unsubscribe-success/?$", "dest": "/unsubscribe-success.html" },
     { "src": "^/f/(.*)$", "dest": "/invite.html" },
+    { "src": "^/c/([A-Za-z0-9_-]{22})/?$", "dest": "/api/crew?token=$1" },
+    { "src": "^/c/[^/]+/?$", "dest": "/api/crew" },
     { "src": "^/(?:event|e)/([A-Za-z0-9_-]{1,64})/?$", "dest": "/api/share?kind=event&id=$1" },
     { "src": "^/(?:event|e)/[^/]+/?$", "dest": "/api/share?kind=event" },
     { "src": "^/v/([A-Za-z0-9_-]{1,64})/?$", "dest": "/api/share?kind=venue&id=$1" },
