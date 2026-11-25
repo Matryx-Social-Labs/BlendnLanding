@@ -40,6 +40,8 @@ jobs:
   deploy:
     # Vercel's Git integration is off (vercel.json git.deploymentEnabled): Hobby
     # blocks it for every commit not authored by the project owner. CI deploys.
+    # Vercel builds server-side: no npm ci, build or other repo code runs in a
+    # job that holds VERCEL_TOKEN. Keep it that way; the CLI version is pinned.
     name: Deploy to Vercel (production)
     needs: [verify]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -56,9 +58,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
       # Hobby accepts only the project owner's commit email. Amended in this
       # runner only, never pushed: GitHub history keeps the real author.
       - name: Re-author HEAD for Vercel's Hobby-plan owner check
@@ -69,20 +68,12 @@ jobs:
       # Merging isn't shipping: the last step looks for this on the live site.
       - name: Stamp the commit
         run: echo "$GITHUB_SHA" > public/version.txt
-      - run: npm install -g vercel@latest
-      # SHARE_API_ORIGIN and COVER_HOSTS are sensitive, so they pull empty. Only
-      # the functions read them, at request time; the build needs no env.
-      - name: Pull project settings
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: vercel pull --yes --environment=production
-      - name: Build
-        run: vercel build --prod
+      - run: npm install -g vercel@66.6.0
       - name: Deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          url=$(vercel deploy --prebuilt --archive=tgz --prod --yes)
+          url=$(vercel deploy --archive=tgz --prod --yes)
           echo "Deployed $GITHUB_SHA to $url" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: www.blendn.app serves this commit
         run: |
@@ -113,27 +104,18 @@ jobs:
           # here, and `git commit --amend` needs them.
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
       - name: Re-author HEAD for Vercel's Hobby-plan owner check
         run: |
           git config user.email "contact@matrixsociallabs.com"
           git config user.name "Blendn Deploy"
           git commit --amend --reset-author --no-edit
-      - run: npm install -g vercel@latest
-      - name: Pull project settings
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: vercel pull --yes --environment=preview
-      - name: Build
-        run: vercel build
+      - run: npm install -g vercel@66.6.0
       - name: Deploy
         id: deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          url=$(vercel deploy --prebuilt --archive=tgz --yes)
+          url=$(vercel deploy --archive=tgz --yes)
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Preview: $url"
       - name: Comment the preview URL
