@@ -3,14 +3,14 @@
 // each prerendered page's head (vite build) plus its body (the prerender entry), and llms.txt.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "vite";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const PAID = /Blend[’']n\+|Night Pass|matchmaking/i;
+const PAID = /Blend[’']n\+|Night Pass|matchmaking|Prices didn['’]t load/i;
 const MATCH = /\bmatch(es|ed)?\b/i;
 const NEVER_SAY = /\bmeet(ing)? strangers\b|\bsafe\b/i; // "Safety" is fine: it names the section, not a promise
 // Legal and policy text (legal Epic SCRUM-1122) and the safety page (seo/11) describe the app in their own words;
@@ -40,6 +40,13 @@ const text = (html: string) =>
 
 const llms = readFileSync(join(ROOT, "public/llms.txt"), "utf8");
 
+test("the words a reader sees include the head's and each tag's text: meta content, alt, aria-label, title", () => {
+  const head = '<meta name="description" content="Find a match"><img alt="A safe night"><a aria-label="Night Pass" title="matchmaking"></a>';
+  assert.match(text(head), MATCH);
+  assert.match(text(head), NEVER_SAY);
+  assert.match(text(head), /Night Pass.*matchmaking|matchmaking.*Night Pass/);
+});
+
 test("no page and no llms.txt sells Blend'n+ or a Night Pass, or says matchmaking", () => {
   assert.ok(served.size >= 7, `prerendered ${[...served.keys()]}`);
   for (const [path, html] of served) assert.doesNotMatch(text(html), PAID, path);
@@ -63,6 +70,25 @@ test("the home page leads with the headline and carries the support address", ()
   assert.equal(text(h1.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim(), "Meet the people at the event you’re already at.");
   const footer = home.match(/<footer[\s>][\s\S]*?<\/footer>/)?.[0] ?? "";
   assert.match(footer, /href="mailto:support@blendn\.app"/);
+});
+
+test("the home page's section chips count up from 01 with no gap", () => {
+  const chips = [...served.get("/")!.matchAll(/mr-2">(\d\d)<\/span>/g)].map((m) => Number(m[1]));
+  assert.ok(chips.length >= 6, `chips ${chips}`);
+  assert.deepEqual(chips, chips.map((_, i) => i + 1));
+});
+
+test("the live preview draws the app's wave, never a match, a like, a price or Blend'n+", () => {
+  const dir = join(ROOT, "src/components/live-phone");
+  const source = readdirSync(dir, { recursive: true, encoding: "utf8" })
+    .filter((f) => /\.(tsx?|css)$/.test(f))
+    .map((f) => readFileSync(join(dir, f), "utf8"))
+    .join("\n");
+  assert.doesNotMatch(source, /liked each other|said yes|It’s mutual|Never for sale|Plus|PLUS_/);
+  // The step is still called "match" in code; the words it draws come from copy.ts.
+  const words = readFileSync(join(dir, "app-source/copy.ts"), "utf8");
+  assert.match(words, /You both waved/);
+  assert.doesNotMatch(words, /\bmatch(es|ed)?\b/);
 });
 
 test("the head has no keywords, language or revisit-after meta", () => {
