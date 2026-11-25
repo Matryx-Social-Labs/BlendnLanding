@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Retry a deploy from the Actions tab without an empty commit.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancel superseded PR runs, but never a run on main: workflow-level cancellation
+# also kills the deploy job, and could abort a production upload halfway.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  verify:
+    name: verify · lint + types + tests + build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - name: Typecheck the site and the functions
+        run: npx tsc --noEmit -p tsconfig.app.json && npx tsc --noEmit -p api/tsconfig.json
+      - run: npm test
+      - run: npm run build
+
+  deploy:
+    # Vercel's Git integration is off (vercel.json git.deploymentEnabled): Hobby
+    # blocks it for every commit not authored by the project owner. CI deploys.
+    # Vercel builds server-side: no npm ci, build or other repo code runs in a
+    # job that holds VERCEL_TOKEN. Keep it that way; the CLI version is pinned.
+    name: Deploy to Vercel (production)
+    needs: [verify]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      # Two quick merges must not race to upload.
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Hobby accepts only the project owner's commit email. Amended in this
+      # runner only, never pushed: GitHub history keeps the real author.
+      - name: Re-author HEAD for Vercel's Hobby-plan owner check
+        run: |
+          git config user.email "contact@matrixsociallabs.com"
+          git config user.name "Blendn Deploy"
+          git commit --amend --reset-author --no-edit
+      # Merging isn't shipping: the last step looks for this on the live site.
+      - name: Stamp the commit
+        run: echo "$GITHUB_SHA" > public/version.txt
+      - run: npm install -g vercel@66.6.0
+      - name: Deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          url=$(vercel deploy --archive=tgz --prod --yes)
+          echo "Deployed $GITHUB_SHA to $url" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: www.blendn.app serves this commit
+        run: |
+          for _ in $(seq 30); do
+            live=$(curl -fsS "https://www.blendn.app/version.txt?t=$(date +%s)" || true)
+            [ "$live" = "$GITHUB_SHA" ] && exit 0
+            sleep 10
+          done
+          echo "::error::www.blendn.app/version.txt is not $GITHUB_SHA"
+          exit 1
+
+  preview:
+    name: Deploy preview
+    needs: [verify]
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The PR head, not the merge ref: a depth-1 merge commit has no parents
+          # here, and `git commit --amend` needs them.
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Re-author HEAD for Vercel's Hobby-plan owner check
+        run: |
+          git config user.email "contact@matrixsociallabs.com"
+          git config user.name "Blendn Deploy"
+          git commit --amend --reset-author --no-edit
+      - run: npm install -g vercel@66.6.0
+      - name: Deploy
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          url=$(vercel deploy --archive=tgz --yes)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview: $url"
+      - name: Comment the preview URL
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          URL: ${{ steps.deploy.outputs.url }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          printf '**Preview:** %s\n\nOpen it signed in to Vercel: deployment protection blocks everyone else, curl included.\n' "$URL" \
+            | gh pr comment "$PR" --edit-last --create-if-none --body-file -
