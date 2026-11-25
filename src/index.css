@@ -366,7 +366,7 @@
 
 /* Hero: the photo settles in (DURATION.long, EASING.entrance). Reduced motion: it is simply there. */
 @keyframes hero-settle {
-  from { opacity: 0; transform: scale(1.03); }
+  from { transform: scale(1.03); }
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
