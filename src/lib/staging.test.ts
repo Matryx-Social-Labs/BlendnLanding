@@ -83,6 +83,25 @@ test("the yellow banner is in a staging build's app and absent from production's
   assert.ok(!bundle(production).includes(BANNER));
 });
 
+test("a staging build serves the production app links: the same AASA and assetlinks, byte for byte", () => {
+  for (const file of [".well-known/apple-app-site-association", ".well-known/assetlinks.json"])
+    assert.deepEqual(readFileSync(join(staging, file)), readFileSync(join(ROOT, "public", file)), file);
+  const [link] = JSON.parse(readFileSync(join(staging, ".well-known/assetlinks.json"), "utf8"));
+  assert.equal(link.target.package_name, "com.matryxsociallabs.blendn");
+});
+
+test("CI names the staging host once: the alias and every preview's SITE_URL follow it", () => {
+  const ci = readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8");
+  // One line to change when staging.blendn.app is in: the workflow-level STAGING_HOST.
+  assert.equal(ci.match(/^ {2}STAGING_HOST: [a-z0-9.-]+$/gm)?.length, 1);
+  assert.equal(ci.match(/blendn-landing-staging\.vercel\.app|staging\.blendn\.app/g)?.length, 1);
+  const previewDeploys = ci.match(/vercel deploy --archive=tgz --yes[^\n]*/g) ?? [];
+  assert.equal(previewDeploys.length, 2); // the PR preview and the staging job
+  for (const deploy of previewDeploys)
+    assert.match(deploy, /--build-env SITE_URL="https:\/\/\$STAGING_HOST" --env SITE_URL="https:\/\/\$STAGING_HOST"/);
+  assert.match(ci, /\{\\"alias\\":\\"\$STAGING_HOST\\"\}/);
+});
+
 test("a build that claims www.blendn.app fails if it would read the staging API", () => {
   const dir = mkdtempSync(join(tmpdir(), "blendn-guard-"));
   try {
