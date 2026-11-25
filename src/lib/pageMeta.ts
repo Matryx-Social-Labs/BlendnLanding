@@ -39,7 +39,7 @@ export const PAGES: PageMeta[] = [
     file: "index.html",
     title: "Blend'n: Where events meet serendipity",
     description:
-      "Blend'n is a free app for nights out in India and Canada, for adults 18+. Find what's on, check in when you get there, and meet the people in the room under a made-up name.",
+      "Blend'n is a free app for nights out in India and Canada, for adults 18+. Check in at the event and meet the people in the room under a made-up name.",
     ogTitle: "Blend'n: Where events meet serendipity",
     ogDescription:
       "A free app for nights out. Find what's on, check in when you get there, and meet the people in the room under a made-up name.",
