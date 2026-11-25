@@ -14,12 +14,14 @@ import { Writable } from "node:stream";
 import { renderToPipeableStream } from "react-dom/server";
 import { StaticRouter } from "react-router-dom/server";
 import App from "./App";
-import { INDEXED } from "./lib/pageMeta";
+import { INDEXED, PAGES } from "./lib/pageMeta";
 
-/** Pages a crawler should read: indexable, and at a fixed path (not /f/:token). */
-export const PRERENDERED = INDEXED();
+/** Pages a crawler should read: indexable, and at a fixed path (not /f/:token); and the 404 page. */
+export const PRERENDERED = [...INDEXED(), PAGES.find((page) => page.path === "*")!];
 
+/** The page's HTML; "*" (the 404 page) renders at a path no route claims. */
 export function render(path: string): Promise<string> {
+  const location = path === "*" ? "/404" : path;
   return new Promise((resolve, reject) => {
     let html = "";
     const sink = new Writable({
@@ -30,7 +32,7 @@ export function render(path: string): Promise<string> {
     });
     sink.on("finish", () => resolve(html));
     const stream = renderToPipeableStream(
-      <App router={(routes) => <StaticRouter location={path}>{routes}</StaticRouter>} />,
+      <App router={(routes) => <StaticRouter location={location}>{routes}</StaticRouter>} />,
       {
         onAllReady: () => stream.pipe(sink),
         onShellError: reject,

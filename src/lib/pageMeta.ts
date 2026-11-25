@@ -7,7 +7,7 @@
 //   - scripts/render-og.mjs renders public/og/<image> from design/og/cards.html for each page with a card.
 // No JSX and no "@/" imports, so Node and vite.config.ts can load this as it is.
 import { type Download, downloadState } from "./downloads.ts";
-import { IS_PRODUCTION_SITE, SITE } from "./share.ts";
+import { IS_PRODUCTION_SITE, jsonLd, SITE } from "./share.ts";
 
 export { SITE };
 export const DEFAULT_IMAGE = "og-default.png";
@@ -181,6 +181,18 @@ export const PAGES: PageMeta[] = [
     url: `${SITE}/unsubscribe-success`,
     preload: [],
   },
+  // Every path nothing else serves: vercel.json answers it 404 with this file.
+  {
+    path: "*",
+    file: "404.html",
+    title: "Page not found · Blend'n",
+    description: "There is no page at this address on Blend'n.",
+    ogTitle: "Page not found · Blend'n",
+    ogDescription: "There is no page at this address on Blend'n.",
+    image: DEFAULT_IMAGE,
+    noindex: true,
+    preload: [],
+  },
 ];
 
 /** Pages a search engine should list: indexable, at a fixed path. The sitemap and the prerender read this. */
@@ -234,6 +246,7 @@ const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quo
 /** The tags of <head> that differ from page to page. */
 export function pageHead(page: PageMeta): string {
   const image = `${SITE}/og/${page.image}`;
+  const schema = pageSchema(page);
   const tags = [
     `<title>${escape(page.title)}</title>`,
     `<meta name="description" content="${escape(page.description)}" />`,
@@ -255,8 +268,7 @@ export function pageHead(page: PageMeta): string {
     `<meta name="twitter:image" content="${image}" />`,
     `<meta name="twitter:image:alt" content="${escape(page.ogTitle)}" />`,
     appStoreMeta(),
-    pageSchema(page) &&
-      `<script type="application/ld+json">${JSON.stringify(pageSchema(page)).replace(/</g, "\\u003c")}</script>`,
+    schema && jsonLd(schema),
     ...page.preload.map((image) =>
       typeof image === "string"
         ? `<link rel="preload" as="image" href="${image}" />`

@@ -97,3 +97,11 @@ test("the live preview draws the app's wave, never a match, a like, a price or B
 test("the head has no keywords, language or revisit-after meta", () => {
   for (const [path, html] of served) assert.doesNotMatch(html, /name="(keywords|language|revisit-after)"/, path);
 });
+
+test("unknown paths get the not-found page prerendered: one <h1>, readable without script", () => {
+  const html = served.get("*");
+  assert.ok(html, "the 404 page is prerendered");
+  const body = html.slice(html.indexOf('<div id="root"'));
+  assert.equal(body.match(/<h1[\s>]/g)?.length, 1);
+  assert.match(text(body), /Page not found/);
+});

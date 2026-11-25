@@ -257,6 +257,9 @@ export const placeLine = (e: Pick<ShareEvent, "venue" | "area" | "indexable">, s
 export const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
+/** A JSON-LD <script>: "<" escaped, so no value can close the tag or open a comment. */
+export const jsonLd = (data: object) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
+
 export type Meta = {
   title: string;
   ogTitle: string;
