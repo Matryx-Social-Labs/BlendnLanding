@@ -34,7 +34,12 @@ let production = "";
 before(() => {
   staging = mkdtempSync(join(tmpdir(), "blendn-staging-"));
   production = mkdtempSync(join(tmpdir(), "blendn-production-"));
-  for (const [dir, env] of [[staging, { SITE_URL: STAGING, SHARE_API_ORIGIN: STAGING_API }], [production, {}]] as const) {
+  for (const [dir, env] of [
+    // A trailing slash is trimmed, or every URL would carry "//".
+    [staging, { SITE_URL: `${STAGING}/`, SHARE_API_ORIGIN: STAGING_API }],
+    // What Vercel's production build sees: no SITE_URL, the production API.
+    [production, { VERCEL_ENV: "production", SHARE_API_ORIGIN: "https://api.blendn.app" }],
+  ] as const) {
     const run = viteBuild(dir, env);
     assert.equal(run.status, 0, run.stderr);
   }
@@ -83,7 +88,7 @@ test("a build that claims www.blendn.app fails if it would read the staging API"
   try {
     const run = viteBuild(dir, { SHARE_API_ORIGIN: STAGING_API });
     assert.notEqual(run.status, 0);
-    assert.match(run.stderr, /SHARE_API_ORIGIN/);
+    assert.match(run.stderr, /SHARE_API_ORIGIN is the staging API but SITE_URL is www\.blendn\.app/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -94,7 +99,7 @@ test("a production deploy fails if SITE_URL is set to anything but www.blendn.ap
   try {
     const run = viteBuild(dir, { VERCEL_ENV: "production", SITE_URL: STAGING });
     assert.notEqual(run.status, 0);
-    assert.match(run.stderr, /SITE_URL/);
+    assert.match(run.stderr, /SITE_URL is set on a production deploy/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -117,6 +122,17 @@ test("a staging event page is noindex, canonical on staging, and carries the ban
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
   assert.match(html, new RegExp(`<link rel="canonical" href="${STAGING}/e/${ID}">`));
   assert.ok(html.includes(BANNER));
+});
+
+test("a production event page is indexed and has no banner", async () => {
+  const { handle } = await import("../../api/share.ts");
+  const body = { available: true, event: { id: ID, title: "Night", description: null, startsAt: "2026-12-05T15:30:00.000Z", timezone: "Asia/Kolkata",
+    state: "upcoming", indexable: true, minAge: null, place: { venue: null, area: "Bengaluru" }, coverUrl: null, venueUpcoming: [] } };
+  const res = await handle(new Request(`https://www.blendn.app/api/share?kind=event&id=${ID}`), { SHARE_API_ORIGIN: "https://api.blendn.app" }, async () => Response.json(body));
+  const html = await res.text();
+  assert.equal(res.headers.get("x-robots-tag"), null);
+  assert.match(html, /<meta name="robots" content="index, follow">/);
+  assert.ok(!html.includes(BANNER));
 });
 
 test("/api/health names the share API's host, never its path, query or the proxy secret", async () => {

@@ -11,11 +11,11 @@ on:
 permissions:
   contents: read
 
-# Cancel superseded PR runs, but never a run on main: workflow-level cancellation
-# also kills the deploy job, and could abort a production upload halfway.
+# Cancel superseded PR runs, but never a run on main or staging: workflow-level cancellation
+# also kills the deploy job, and could abort an upload or an alias switch halfway.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/staging' }}
 
 jobs:
   verify:
@@ -136,7 +136,7 @@ jobs:
     # alias needs no DNS. Vercel builds server-side, as in the jobs above: no repo code runs here.
     name: Deploy staging (stable URL)
     needs: [verify]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/staging'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:

@@ -12,7 +12,7 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test src/lib/*.test.ts",
+    "test": "env -u SITE_URL -u SHARE_API_ORIGIN -u VERCEL_ENV node --test src/lib/*.test.ts",
     "sync:live-phone": "node scripts/sync-live-phone.mjs"
   },
   "dependencies": {
