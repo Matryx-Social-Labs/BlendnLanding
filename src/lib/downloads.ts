@@ -1,0 +1,52 @@
+// Where Blend'n can be downloaded. Release day (ops/13c step 3) is one line: set IOS_STORE_URL or ANDROID_STORE_URL,
+// merge, and every button, the FAQ, the share pages and the App Store banner follow. Nothing reads these four
+// values but downloadState (src/lib/downloads.test.ts checks).
+const IOS_STORE_URL: string | null = null;
+const ANDROID_STORE_URL: string | null = null;
+const IOS_BETA_URL: string | null = "https://testflight.apple.com/join/V4HRASgg";
+const ANDROID_BETA_URL: string | null = null;
+
+export type Platform = "ios" | "android";
+export type Download = { platform: Platform; state: "store" | "beta" | "soon"; url: string | null; label: string };
+
+const URLS = { ios: [IOS_STORE_URL, IOS_BETA_URL], android: [ANDROID_STORE_URL, ANDROID_BETA_URL] } as const;
+const STORE_NAME = { ios: "the App Store", android: "Google Play" } as const;
+const STORE_LABEL = { ios: "Download on the App Store", android: "Get it on Google Play" } as const;
+const NAME = { ios: "iOS", android: "Android" } as const;
+
+/** The store link once there is one, else the beta, else "coming soon" with no link. */
+export function downloadState(platform: Platform, store = URLS[platform][0], beta = URLS[platform][1]): Download {
+  if (store) return { platform, state: "store", url: store, label: STORE_LABEL[platform] };
+  if (beta) return { platform, state: "beta", url: beta, label: `Join the ${NAME[platform]} beta` };
+  return { platform, state: "soon", url: null, label: `Coming soon to ${STORE_NAME[platform]}` };
+}
+
+const ALL = (): Download[] => [downloadState("ios"), downloadState("android")];
+
+/** The links to show, a store before a beta. The first is the one a single button offers. */
+export const downloadLinks = (all = ALL()): Download[] =>
+  all.filter((d) => d.url).sort((a, b) => Number(b.state === "store") - Number(a.state === "store"));
+
+/** The stores without a listing yet. */
+const unlisted = (all: Download[]) => all.filter((d) => d.state !== "store").map((d) => STORE_NAME[d.platform]);
+
+/** "Coming soon to the App Store and Google Play" for the stores without a listing; null once both have one. */
+export function comingSoon(all = ALL()): string | null {
+  const stores = unlisted(all);
+  return stores.length ? `Coming soon to ${stores.join(" and ")}` : null;
+}
+
+const SENTENCE = {
+  ios: { store: "On iPhone, get Blend’n from the App Store.", beta: "On iPhone, the beta is open now on TestFlight, Apple’s app for testing new apps.", soon: "The iPhone app is coming soon." },
+  android: { store: "On Android, get it from Google Play.", beta: "On Android, the beta is open now.", soon: "The Android app is coming soon." },
+} as const;
+
+/** The FAQ's "iPhone or Android?" answer, from the same state as the buttons. */
+export function platformsAnswer(all = ALL()): string {
+  const stores = unlisted(all);
+  const notYet = stores.length ? [`Blend’n is not in ${stores.join(" or ")} yet.`] : [];
+  return [...all.map((d) => SENTENCE[d.platform][d.state]), ...notYet].join(" ");
+}
+
+/** Download links open in a new tab and send no Referer (the invite page's URL carries a token). */
+export const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" } as const;

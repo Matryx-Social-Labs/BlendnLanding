@@ -6,6 +6,8 @@
 //   - vercel.json routes each path to its file (pageMeta.test.ts holds them in step);
 //   - scripts/render-og.mjs renders public/og/<image> from design/og/cards.html for each page with a card.
 // No JSX and no "@/" imports, so Node and vite.config.ts can load this as it is.
+import { type Download, downloadState } from "./downloads.ts";
+
 
 export const SITE = "https://www.blendn.app";
 export const DEFAULT_IMAGE = "og-default.png";
@@ -184,7 +186,9 @@ export const PAGES: PageMeta[] = [
 /** Pages a search engine should list: indexable, at a fixed path. The sitemap and the prerender read this. */
 export const INDEXED = (): PageMeta[] => PAGES.filter((page) => !page.noindex && !page.path.includes(":"));
 
-/** The app, on the home page only. Free; no store link while there is no public listing. */
+const IOS = downloadState("ios");
+
+/** The app, on the home page only. Free; its download link is the App Store listing once there is one. */
 const MOBILE_APPLICATION = {
   "@context": "https://schema.org",
   "@type": "MobileApplication",
@@ -200,7 +204,14 @@ const MOBILE_APPLICATION = {
     { "@type": "Offer", price: "0", priceCurrency: "CAD" },
   ],
   publisher: { "@id": `${SITE}/#organization` },
+  ...(IOS.state === "store" && { downloadUrl: IOS.url }),
 };
+
+/** Safari's App Store banner, from the listing's id; none until the App Store link is set. */
+export function appStoreMeta(ios: Download = IOS): string | null {
+  const id = ios.state === "store" && ios.url?.match(/\/id(\d+)/)?.[1];
+  return id ? `<meta name="apple-itunes-app" content="app-id=${id}" />` : null;
+}
 
 /** Home > this page, for every other indexed page. */
 const breadcrumbs = (page: PageMeta) => ({
@@ -243,6 +254,7 @@ export function pageHead(page: PageMeta): string {
     `<meta name="twitter:description" content="${escape(page.ogDescription)}" />`,
     `<meta name="twitter:image" content="${image}" />`,
     `<meta name="twitter:image:alt" content="${escape(page.ogTitle)}" />`,
+    appStoreMeta(),
     pageSchema(page) &&
       `<script type="application/ld+json">${JSON.stringify(pageSchema(page)).replace(/</g, "\\u003c")}</script>`,
     ...page.preload.map((image) =>

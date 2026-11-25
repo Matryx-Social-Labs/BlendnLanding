@@ -1,12 +1,12 @@
 // The public event and venue pages (Flow 16 · 16.4–16.5), as one server-rendered HTML string.
 // Dark, mobile-first, read-only: no script (one onload attribute swaps the fonts in), no cookies, no pixels, no live data, no counts and
-// nobody's name. Store badges stay hidden until the listings are public (ROUND3 S2): the page
-// offers "Open in Blend'n" and the betas, as the rest of the site does.
+// nobody's name. The page offers "Open in Blend'n", then the same download links as the rest of the site
+// (src/lib/downloads.ts: a store once listed, else the beta, and which stores are still to come).
 //
 // Every value from the API goes through escapeHtml; ids are SEGMENT-checked before they are put
 // in a link. No JSX and no "@/" imports, so Node and Vercel run it as it is.
 
-import { ANDROID_BETA_URL, IOS_BETA_URL } from "./betaLinks.ts";
+import { comingSoon, downloadLinks } from "./downloads.ts";
 import {
   ageLabel,
   dateParts,
@@ -114,17 +114,17 @@ ${body}
 
 const appLink = (kind: Kind, id: string) => `blendn://${kind}/${id}`;
 
-/** The honest store state: the iOS beta, the Android beta or its note. */
-export function betaLinks(): string {
-  const ios = `<a class="secondary" href="${IOS_BETA_URL}" target="_blank" rel="noopener noreferrer">Don&#39;t have it yet? Get the iOS beta</a>`;
-  const android = ANDROID_BETA_URL
-    ? `<a class="secondary" href="${x(ANDROID_BETA_URL)}" target="_blank" rel="noopener noreferrer">Get the Android beta</a>`
-    : `<p class="foot small">Android beta coming soon</p>`;
-  return `${ios}${android}`;
+/** The honest store state: the download links, then the stores still to come. */
+export function storeLinks(): string {
+  const links = downloadLinks().map(
+    (d, i) => `<a class="secondary" href="${x(d.url ?? "")}" target="_blank" rel="noopener noreferrer">${i === 0 ? "Don&#39;t have it yet? " : ""}${x(d.label)}</a>`
+  );
+  const note = comingSoon();
+  return links.join("") + (note ? `<p class="foot small">${x(note)}</p>` : "");
 }
 
-/** "Open in Blend'n", then the betas. */
-export const openDock = (href: string) => `<div class="dock"><a class="primary" href="${href}">Open in Blend&#39;n</a>${betaLinks()}</div>`;
+/** "Open in Blend'n", then the download links. */
+export const openDock = (href: string) => `<div class="dock"><a class="primary" href="${href}">Open in Blend&#39;n</a>${storeLinks()}</div>`;
 const dock = (kind: Kind, id: string | null) => openDock(id ? appLink(kind, id) : "blendn://");
 
 function upcomingList(list: Upcoming[]): string {

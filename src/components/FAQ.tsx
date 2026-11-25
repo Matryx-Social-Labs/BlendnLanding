@@ -1,12 +1,10 @@
 import React from "react";
-import AndroidBeta from "@/components/AndroidBeta";
-import { ANDROID_BETA_URL, IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
+import GetTheApp from "@/components/GetTheApp";
+import { platformsAnswer } from "@/lib/downloads";
 import { ORGANIZERS_URL } from "@/lib/links";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 
-const PLATFORMS_ANSWER = ANDROID_BETA_URL
-  ? "Both, in beta. The iOS beta is on TestFlight and the Android beta is open too. Neither is in the App Store or Google Play yet."
-  : "iPhone first. The iOS beta is open now on TestFlight, Apple’s app for testing new apps. The Android beta is coming soon. Blend’n is not in the App Store or Google Play yet.";
+const PLATFORMS_ANSWER = platformsAnswer();
 
 /** Answer first, one fact per sentence: each is shown in the accordion and in the FAQPage structured data. */
 const FAQS: { id: string; question: string; answer: string }[] = [
@@ -65,10 +63,7 @@ const FAQ_SCHEMA = {
 
 const PlatformLinks = () => (
   <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-    <a href={IOS_BETA_URL} {...NEW_TAB} className="cta-primary px-4 py-2.5">
-      Get the iOS beta
-    </a>
-    <AndroidBeta linkClassName="button-secondary py-2.5 px-4 text-sm" noteClassName="text-sm text-gray-600" />
+    <GetTheApp primaryClassName="cta-primary px-4 py-2.5" secondaryClassName="button-secondary py-2.5 px-4 text-sm" noteClassName="text-sm text-gray-600" />
   </div>
 );
 
