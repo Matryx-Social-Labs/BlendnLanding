@@ -12,11 +12,9 @@ const queryClient = new QueryClient();
 // The policy pages and their Markdown renderer load only when one is opened, not with the home page.
 const MarkdownPage = lazy(() => import("./components/MarkdownPage"));
 const TermsPage = lazy(() => import("./components/TermsPage"));
-// So do the other pages (Unsubscribe brings Supabase) and the desktop cursor (it brings framer-motion):
+// So do the other pages and the desktop cursor (it brings framer-motion):
 // a phone opening the home page downloads neither.
 const NotFound = lazy(() => import("./pages/NotFound"));
-const UnsubscribeSuccess = lazy(() => import("./pages/UnsubscribeSuccess"));
-const Unsubscribe = lazy(() => import("./pages/Unsubscribe"));
 const FriendInvite = lazy(() => import("./pages/FriendInvite"));
 const SmoothCursor = lazy(() => import("@/components/ui/smooth-cursor").then((m) => ({ default: m.SmoothCursor })));
 
@@ -61,8 +59,6 @@ const App = ({ router = inBrowser }: AppProps) => {
           <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route path="/unsubscribe" element={<Unsubscribe />} />
-            <Route path="/unsubscribe-success" element={<UnsubscribeSuccess />} />
             <Route path="/f/:token" element={<FriendInvite />} />
             <Route path="/privacy" element={<MarkdownPage page="privacy" />} />
             <Route path="/community-guidelines" element={<MarkdownPage page="community-guidelines" />} />
