@@ -7,10 +7,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const css = readFileSync(new URL("../index.css", import.meta.url), "utf8");
+const css = readFileSync(new URL("../index.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
-test("the hero photo's settle starts visible: its `from` keyframe sets no opacity", () => {
-  const from = css.match(/@keyframes hero-settle\s*\{\s*from\s*\{([^}]*)\}/);
-  assert.ok(from, "the hero-settle keyframes exist");
+test("the hero photo's settle starts visible: its first keyframe sets no opacity", () => {
+  const from = css.match(/@keyframes hero-settle\s*\{\s*(?:from|0%)\s*\{([^}]*)\}/);
+  assert.ok(from, "the hero-settle keyframes start with from or 0%");
   assert.doesNotMatch(from[1], /opacity/);
+});
+
+test("the hero photo's wrapper sets no opacity of its own", () => {
+  const rules = [...css.matchAll(/\.hero-photo-settle[^{]*\{([^}]*)\}/g)].map((m) => m[1]);
+  assert.ok(rules.length, "the .hero-photo-settle rule exists");
+  for (const rule of rules) assert.doesNotMatch(rule, /opacity/);
 });
