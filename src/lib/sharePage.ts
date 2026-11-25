@@ -163,8 +163,9 @@ export function errorPage(kind: Kind, id: string, meta: Meta): string {
   return document(meta, `${card}${dock(kind, isSegment(id) ? id : null)}`);
 }
 
-/** A public event for search, from the same values the page shows: nothing else (no end time, no host). */
-function eventSchema(e: ShareEvent, meta: Meta, place: string | null, blurb: boolean): object {
+/** A public event for search, from the same values eventPage shows: nothing else (no end time, no host). */
+function eventSchema(e: ShareEvent, url: string | null): object {
+  const place = e.address ?? e.area;
   return {
     "@context": "https://schema.org",
     "@type": "Event",
@@ -173,9 +174,9 @@ function eventSchema(e: ShareEvent, meta: Meta, place: string | null, blurb: boo
     eventStatus: `https://schema.org/${e.state === "cancelled" ? "EventCancelled" : "EventScheduled"}`,
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     ...((e.venue || place) && { location: { "@type": "Place", name: e.venue?.name ?? place, ...(place && { address: place }) } }),
-    ...(blurb && { description: e.description }),
+    ...(e.state !== "ended" && e.description && { description: e.description }),
     ...(e.coverUrl && { image: e.coverUrl }),
-    ...(meta.url && { url: meta.url }),
+    ...(url && { url }),
   };
 }
 
@@ -201,7 +202,7 @@ export function eventPage(e: ShareEvent, meta: Meta): string {
         : "";
   const status = e.state === "cancelled" ? "Cancelled. " : "";
   // Unlisted pages are noindex: nothing for search.
-  const schema = e.indexable ? jsonLd(eventSchema(e, meta, rest, e.state !== "ended" && !!e.description)) : "";
+  const schema = e.indexable ? jsonLd(eventSchema(e, meta.url)) : "";
   const body = `${cover}
 <h1>${x(e.title)}</h1>
 <div class="when"><span class="date${e.state === "cancelled" ? " struck" : ""}"><span class="sr">${status}</span>${x(d.line)} ${x(d.zone)}</span><span class="chip" aria-label="Adults ${x(ageLabel(e.minAge))}">${x(ageLabel(e.minAge))}</span></div>
