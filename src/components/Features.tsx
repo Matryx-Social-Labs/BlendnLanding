@@ -158,13 +158,13 @@ const Features = () => {
           <FeatureCard
             icon={<MapPin className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
             title="Check‑in"
-            description="Tap in when you’re at the event to unlock its room and matches."
+            description="Tap in when you’re at the event to unlock its room."
             index={1}
             className="lg:col-span-2"
           />
           <FeatureCard
             icon={<EyeOff className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
-            title="Anonymous Match"
+            title="Anonymous by default"
             description={`Made-up names until you choose to reveal. Pick what you’re here for: dating, friends, or networking.`}
             index={2}
             className="lg:col-span-2"
@@ -179,7 +179,7 @@ const Features = () => {
           <FeatureCard
             icon={<Users className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
             title="Crew Linking"
-            description={`Roll with your people. Match your group with other squads on the same energy.`}
+            description={`Come with your friends. Meet theirs.`}
             index={4}
             className="sm:col-span-2 lg:col-span-2"
           />

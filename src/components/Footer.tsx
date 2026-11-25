@@ -32,6 +32,12 @@ const Footer = () => {
               Blend'n is a free app for nights out, for adults 18 and over in India
               and Canada. Made by Matrix Social Labs.
             </p>
+            <p className="text-gray-600 text-sm">
+              Questions?{" "}
+              <a href="mailto:support@blendn.app" className="text-gray-900 underline underline-offset-2 hover:text-pulse-500 transition-colors">
+                support@blendn.app
+              </a>
+            </p>
           </div>
 
           {/* Quick Links */}
@@ -46,11 +52,6 @@ const Footer = () => {
               <li>
                 <a href={sectionHref("how-it-works")} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
                   How it works
-                </a>
-              </li>
-              <li>
-                <a href={sectionHref("blendn-plus")} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
-                  Blend'n+
                 </a>
               </li>
               <li>

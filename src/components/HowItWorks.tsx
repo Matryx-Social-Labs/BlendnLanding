@@ -33,11 +33,11 @@ const STEPS: Step[] = [
     alt: "An event room in Blend’n: people under made-up names like Cosmic Panda and Quiet Otter talking about seats and the queue.",
   },
   {
-    key: "match",
+    key: "wave",
     screen: "match",
-    title: "Match when it’s mutual",
-    body: "If you both say yes, you can talk one to one, still under your made-up names. You decide if and when to show who you are.",
-    alt: "A match in Blend’n: You both said yes. Both people are still anonymous and chatting about the night.",
+    title: "Wave. Talk if they wave back.",
+    body: "Wave at someone. If they wave back, you can talk one to one, still under your made-up names. You decide if and when to show who you are.",
+    alt: "A wave back in Blend’n: it’s mutual. Both people are still anonymous and chatting about the night.",
   },
 ];
 

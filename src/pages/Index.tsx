@@ -7,7 +7,6 @@ import HowItWorks from "@/components/HowItWorks";
 import SpecsSection from "@/components/SpecsSection";
 import Features from "@/components/Features";
 import Safety from "@/components/Safety";
-import BlendnPlus from "@/components/BlendnPlus";
 import ForOrganizers from "@/components/ForOrganizers";
 import Newsletter from "@/components/Newsletter";
 import Footer from "@/components/Footer";
@@ -74,7 +73,6 @@ const Index = () => {
         <HowItWorks />
         <Features />
         <Safety />
-        <BlendnPlus />
         <ForOrganizers />
         <FAQ />
         <Newsletter />
