@@ -32,7 +32,7 @@ for (const page of PRERENDERED) {
     process.exit(1);
   }
 
-  const body = await render(page.path === "*" ? "/404" : page.path);
+  const body = await render(page.path);
   const text = body.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   const h1s = (body.match(/<h1[\s>]/g) || []).length;
   const min = page.noindex ? 1 : MIN_CHARS;

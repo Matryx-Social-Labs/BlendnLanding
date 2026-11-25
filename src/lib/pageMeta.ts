@@ -246,6 +246,7 @@ const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quo
 /** The tags of <head> that differ from page to page. */
 export function pageHead(page: PageMeta): string {
   const image = `${SITE}/og/${page.image}`;
+  const schema = pageSchema(page);
   const tags = [
     `<title>${escape(page.title)}</title>`,
     `<meta name="description" content="${escape(page.description)}" />`,
@@ -267,7 +268,7 @@ export function pageHead(page: PageMeta): string {
     `<meta name="twitter:image" content="${image}" />`,
     `<meta name="twitter:image:alt" content="${escape(page.ogTitle)}" />`,
     appStoreMeta(),
-    pageSchema(page) && jsonLd(pageSchema(page)!),
+    schema && jsonLd(schema),
     ...page.preload.map((image) =>
       typeof image === "string"
         ? `<link rel="preload" as="image" href="${image}" />`
