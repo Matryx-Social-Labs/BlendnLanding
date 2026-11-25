@@ -13,6 +13,8 @@ import {
   escapeHtml as x,
   headTags,
   isSegment,
+  IS_PRODUCTION_SITE,
+  STAGING_BANNER,
   type Kind,
   type Meta,
   type ShareEvent,
@@ -81,6 +83,7 @@ h1{margin:0;font:700 26px/30px var(--brand);letter-spacing:-.4px;text-wrap:balan
 .refusal .primary{align-self:stretch;margin-top:4px}
 a:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.env{position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#facc15;color:#000;text-align:center;font:600 12px/16px var(--brand);padding:6px 12px}
 `;
 
 const FONTSHARE = "https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap";
@@ -108,6 +111,7 @@ ${FONTS}
 <main>
 ${body}
 </main>
+${IS_PRODUCTION_SITE ? "" : `<div role="status" class="env">${x(STAGING_BANNER)}</div>`}
 </body>
 </html>`;
 }

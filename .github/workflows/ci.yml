@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
   pull_request:
     branches: [main]
   # Retry a deploy from the Actions tab without an empty commit.
@@ -127,3 +127,42 @@ jobs:
         run: |
           printf '**Preview:** %s\n\nOpen it signed in to Vercel: deployment protection blocks everyone else, curl included.\n' "$URL" \
             | gh pr comment "$PR" --edit-last --create-if-none --body-file -
+
+  staging:
+    # A stable URL for testing against the staging API, after organizers.blendn.app's staging job.
+    # Pushing to `staging` deploys a preview (no --prod: Vercel's Preview variables, which point
+    # SHARE_API_ORIGIN at staging-api.blendn.app and set SITE_URL to the alias, so every page is
+    # noindex and carries the yellow STAGING bar) and re-points the alias at it. A *.vercel.app
+    # alias needs no DNS. Vercel builds server-side, as in the jobs above: no repo code runs here.
+    name: Deploy staging (stable URL)
+    needs: [verify]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      STAGING_ALIAS: blendn-landing-staging.vercel.app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Previews need it too: Hobby has no collaborators. Amended in this runner only, never pushed.
+      - name: Re-author HEAD for Vercel's Hobby-plan owner check
+        run: |
+          git config user.email "contact@matrixsociallabs.com"
+          git config user.name "Blendn Deploy"
+          git commit --amend --reset-author --no-edit
+      - name: Stamp the commit
+        run: echo "$GITHUB_SHA" > public/version.txt
+      - run: npm install -g vercel@66.6.0
+      - name: Deploy and re-point the alias
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          url=$(vercel deploy --archive=tgz --yes)
+          vercel alias set "$url" "$STAGING_ALIAS"
+          echo "Staging $GITHUB_SHA: https://$STAGING_ALIAS ($url)" | tee -a "$GITHUB_STEP_SUMMARY"

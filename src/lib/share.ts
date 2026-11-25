@@ -8,7 +8,27 @@
 //
 // No JSX and no "@/" imports: Node runs it as it is (node --test), and so does Vercel.
 
-export const SITE = "https://www.blendn.app";
+const PRODUCTION_SITE = "https://www.blendn.app";
+/**
+ * SITE_URL is unset in production. A staging build sets it to its own origin (Vercel's Preview
+ * scope), and is then never indexed, names only itself and shows STAGING_BANNER.
+ */
+const siteOf = (raw: string | undefined) => raw?.trim().replace(/\/+$/, "") || PRODUCTION_SITE;
+export const SITE = siteOf(process.env.SITE_URL);
+export const IS_PRODUCTION_SITE = SITE === PRODUCTION_SITE;
+export const STAGING_BANNER = "STAGING BUILD — event, venue and crew pages show staging data, not production.";
+
+/**
+ * Fails a build that would mix the two: a build that claims www.blendn.app must not read the
+ * staging API, and a production deploy must not claim another site (it would noindex www).
+ */
+export function assertSite(env: Record<string, string | undefined>): void {
+  const site = siteOf(env.SITE_URL);
+  if (site === PRODUCTION_SITE && /staging/i.test(env.SHARE_API_ORIGIN ?? ""))
+    throw new Error("SHARE_API_ORIGIN is the staging API but SITE_URL is www.blendn.app: set SITE_URL to the staging origin");
+  if (env.VERCEL_ENV === "production" && site !== PRODUCTION_SITE)
+    throw new Error("SITE_URL is set on a production deploy: unset it in Vercel's Production scope");
+}
 
 /** An id as it may appear in a path: the app's SEGMENT (lib/shareLinks.ts in the client). */
 const SEGMENT = /^[A-Za-z0-9_-]{1,64}$/;
@@ -285,7 +305,7 @@ export function eventMeta(e: ShareEvent, origin: string): Meta {
     image: `${origin}/api/og/event/${e.id}`,
     imageAlt: `${e.title}, ${when}`,
     url: e.indexable ? `${SITE}/e/${e.id}` : null,
-    noindex: !e.indexable,
+    noindex: !e.indexable || !IS_PRODUCTION_SITE,
   };
 }
 
@@ -298,7 +318,7 @@ export function venueMeta(v: ShareVenue, origin: string): Meta {
     image: `${origin}/api/og/venue/${v.id}`,
     imageAlt: v.name,
     url: v.indexable ? `${SITE}/v/${v.id}` : null,
-    noindex: !v.indexable,
+    noindex: !v.indexable || !IS_PRODUCTION_SITE,
   };
 }
 

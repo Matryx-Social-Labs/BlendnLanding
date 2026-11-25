@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { INDEXED, PAGES, pageHead } from "./src/lib/pageMeta.ts";
+import { assertSite, IS_PRODUCTION_SITE, SITE, STAGING_BANNER } from "./src/lib/share.ts";
 
 const PLACEHOLDER = "<!--page-head-->";
 
@@ -32,19 +33,25 @@ function pageHeads(): Plugin {
       if (!html.includes(pageHead(home))) throw new Error(`the built ${home.file} lost the tags from pageHead()`);
       for (const page of others)
         this.emitFile({ type: "asset", fileName: page.file, source: html.replace(pageHead(home), pageHead(page)) });
-      // The sitemap lists exactly the pages that are indexable, from the same table.
-      const urls = INDEXED().map((page) => `  <url><loc>${page.url}</loc></url>`).join("\n");
+      // The sitemap lists exactly the pages that are indexable, from the same table: none on staging.
+      const urls = (IS_PRODUCTION_SITE ? INDEXED() : []).map((page) => `  <url><loc>${page.url}</loc></url>\n`).join("");
       this.emitFile({
         type: "asset",
         fileName: "sitemap.xml",
-        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}</urlset>\n`,
       });
+      // Allow on staging too: a crawler has to fetch a page to read its noindex.
+      this.emitFile({ type: "asset", fileName: "robots.txt", source: `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n` });
     },
   };
 }
 
+assertSite(process.env);
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  // The yellow bar (src/components/EnvBanner.tsx), baked in at build: empty in production.
+  define: { __ENV_BANNER__: JSON.stringify(IS_PRODUCTION_SITE ? "" : STAGING_BANNER) },
   server: {
     host: "::",
     port: 8080,

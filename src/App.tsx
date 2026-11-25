@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { Suspense, lazy, startTransition, useEffect, useState, type ReactNode } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
+import EnvBanner from "./components/EnvBanner";
 import { inject } from "@vercel/analytics"
 import { redactInviteToken } from "@/lib/analytics";
 const queryClient = new QueryClient();
@@ -53,6 +54,7 @@ const App = ({ router = inBrowser }: AppProps) => {
           </Suspense>
         )}
         <Toaster />
+        <EnvBanner />
 
         <Sonner />
         {router(
