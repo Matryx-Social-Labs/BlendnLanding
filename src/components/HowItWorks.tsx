@@ -37,7 +37,7 @@ const STEPS: Step[] = [
     screen: "match",
     title: "Wave. Talk if they wave back.",
     body: "Wave at someone. If they wave back, you can talk one to one, still under your made-up names. You decide if and when to show who you are.",
-    alt: "A wave back in Blend’n: it’s mutual. Both people are still anonymous and chatting about the night.",
+    alt: "A wave back in Blend’n: you both waved. Both people are still anonymous and chatting about the night.",
   },
 ];
 

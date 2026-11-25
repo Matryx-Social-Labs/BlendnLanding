@@ -8,7 +8,7 @@ const Newsletter = () => (
       <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-center gap-4 mb-6">
           <div className="pulse-chip">
-            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-pulse-500 text-[#0D0C0C] mr-2">07</span>
+            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-pulse-500 text-[#0D0C0C] mr-2">06</span>
             <span>Download</span>
           </div>
         </div>

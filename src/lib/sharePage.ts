@@ -1,6 +1,6 @@
 // The public event and venue pages (Flow 16 · 16.4–16.5), as one server-rendered HTML string.
-// Dark, mobile-first, read-only: no script (one onload attribute swaps the fonts in), no cookies, no pixels, no live data, no counts and
-// nobody's name. The page offers "Open in Blend'n", then the same download links as the rest of the site
+// Dark, mobile-first, read-only: no script that runs (one onload attribute swaps the fonts in; a public event carries its
+// JSON-LD), no cookies, no pixels, no live data, no counts and nobody's name. The page offers "Open in Blend'n", then the same download links as the rest of the site
 // (src/lib/downloads.ts: a store once listed, else the beta, and which stores are still to come).
 //
 // Every value from the API goes through escapeHtml; ids are SEGMENT-checked before they are put
@@ -14,6 +14,7 @@ import {
   headTags,
   isSegment,
   IS_PRODUCTION_SITE,
+  jsonLd,
   STAGING_BANNER,
   type Kind,
   type Meta,
@@ -122,7 +123,7 @@ const appLink = (kind: Kind, id: string) => `blendn://${kind}/${id}`;
 /** The honest store state: the download links, then the stores still to come. */
 export function storeLinks(): string {
   const links = downloadLinks().map(
-    (d, i) => `<a class="secondary" href="${x(d.url ?? "")}" target="_blank" rel="noopener noreferrer">${i === 0 ? "Don&#39;t have it yet? " : ""}${x(d.label)}</a>`
+    (d, i) => `<a class="secondary" href="${x(d.url ?? "")}" target="_blank" rel="noopener noreferrer">${i === 0 ? "Don&#39;t have Blend&#39;n yet? " : ""}${x(d.label)}</a>`
   );
   const note = comingSoon();
   return links.join("") + (note ? `<p class="foot small">${x(note)}</p>` : "");
@@ -162,6 +163,23 @@ export function errorPage(kind: Kind, id: string, meta: Meta): string {
   return document(meta, `${card}${dock(kind, isSegment(id) ? id : null)}`);
 }
 
+/** A public event for search, from the same values eventPage shows: nothing else (no end time, no host). */
+function eventSchema(e: ShareEvent, url: string | null): object {
+  const place = e.address ?? e.area;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: e.title,
+    startDate: e.startsAt,
+    eventStatus: `https://schema.org/${e.state === "cancelled" ? "EventCancelled" : "EventScheduled"}`,
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    ...((e.venue || place) && { location: { "@type": "Place", name: e.venue?.name ?? place, ...(place && { address: place }) } }),
+    ...(e.state !== "ended" && e.description && { description: e.description }),
+    ...(e.coverUrl && { image: e.coverUrl }),
+    ...(url && { url }),
+  };
+}
+
 export function eventPage(e: ShareEvent, meta: Meta): string {
   const d = dateParts(e.startsAt, e.timezone);
   const cover = e.coverUrl
@@ -183,13 +201,16 @@ export function eventPage(e: ShareEvent, meta: Meta): string {
         ? `<p class="blurb">${x(e.description)}</p>`
         : "";
   const status = e.state === "cancelled" ? "Cancelled. " : "";
+  // Unlisted pages are noindex: nothing for search.
+  const schema = e.indexable ? jsonLd(eventSchema(e, meta.url)) : "";
   const body = `${cover}
 <h1>${x(e.title)}</h1>
 <div class="when"><span class="date${e.state === "cancelled" ? " struck" : ""}"><span class="sr">${status}</span>${x(d.line)} ${x(d.zone)}</span><span class="chip" aria-label="Adults ${x(ageLabel(e.minAge))}">${x(ageLabel(e.minAge))}</span></div>
 ${place}
 ${after}
 ${dock("event", e.id)}
-<p class="foot">Meet who&#39;s there on the night.</p>`;
+<p class="foot">Meet who&#39;s there on the night.</p>
+${schema}`;
   return document(meta, body);
 }
 

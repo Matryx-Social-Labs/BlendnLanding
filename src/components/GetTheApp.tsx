@@ -8,7 +8,7 @@ type GetTheAppProps = {
   secondaryClassName: string;
   /** Classes for the "Coming soon to …" note, shown until both stores have a listing. */
   noteClassName: string;
-  /** Words before the first link's label, e.g. "Don't have it yet?". */
+  /** Words before the first link's label, e.g. "Don't have Blend'n yet?". */
   lead?: string;
   arrow?: boolean;
   onClick?: () => void;

@@ -1,7 +1,7 @@
 /*
  * <LivePhone>: the app's screens, rebuilt in a CSS phone, driven by the page.
  *
- * Five steps, one screen each. `screen` is a position along them (0 … 4): the
+ * Four steps, one screen each. `screen` is a position along them (0 … 3): the
  * screen at it shows, its neighbours cross-fade through. Each screen scrubs its
  * own timeline from its step's progress (0 → 1).
  */
@@ -13,16 +13,15 @@ import { FindScreen } from './FindScreen'
 import { MatchScreen } from './MatchScreen'
 import { useCdnFonts } from './fonts'
 import { PhoneFrame } from './parts'
-import { PlusScreen } from './PlusScreen'
 import { RoomScreen } from './RoomScreen'
 
-export const STEPS = ['find', 'checkin', 'room', 'match', 'plus'] as const
+export const STEPS = ['find', 'checkin', 'room', 'match'] as const
 export type StepId = (typeof STEPS)[number]
 
 export type LivePhoneProps = {
   /** 0 → 1 across each step. */
   progress: Record<StepId, MotionValue<number>>
-  /** Which screen shows: 0 … 4, fractional while two cross-fade. */
+  /** Which screen shows: 0 … 3, fractional while two cross-fade. */
   screen: MotionValue<number>
   reduced: boolean
   /** The phone is near the viewport: the map may load. */
@@ -62,7 +61,6 @@ export function LivePhone({ progress, screen, reduced, near, onRoomSend, steps =
             {id === 'checkin' ? <CheckInScreen {...p} /> : null}
             {id === 'room' ? <RoomScreen {...p} onSend={onRoomSend} /> : null}
             {id === 'match' ? <MatchScreen {...p} /> : null}
-            {id === 'plus' ? <PlusScreen {...p} /> : null}
           </Layer>
         )
       })}

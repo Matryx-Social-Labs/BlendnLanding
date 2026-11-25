@@ -3,14 +3,14 @@
 // each prerendered page's head (vite build) plus its body (the prerender entry), and llms.txt.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "vite";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const PAID = /Blend[’']n\+|Night Pass|matchmaking/i;
+const PAID = /Blend[’']n\+|Night Pass|matchmaking|Prices didn['’]t load/i;
 const MATCH = /\bmatch(es|ed)?\b/i;
 const NEVER_SAY = /\bmeet(ing)? strangers\b|\bsafe\b/i; // "Safety" is fine: it names the section, not a promise
 // Legal and policy text (legal Epic SCRUM-1122) and the safety page (seo/11) describe the app in their own words;
@@ -34,11 +34,20 @@ after(() => {
   rmSync(ssr, { recursive: true, force: true });
 });
 
-/** The words a reader sees: tags gone, entities a crawler would decode. */
+/** The words a reader sees: tags gone, their content, alt, aria-label, title, placeholder and value kept, entities a crawler would decode. */
 const text = (html: string) =>
-  html.replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  [html, ...[...html.matchAll(/\b(?:content|alt|aria-label|title|placeholder|value)="([^"]*)"/g)].map((m) => m[1])]
+    .join(" ")
+    .replace(/<[^>]+>/g, " ").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 
 const llms = readFileSync(join(ROOT, "public/llms.txt"), "utf8");
+
+test("the words a reader sees include the head's and each tag's text: meta content, alt, aria-label, title", () => {
+  const head = '<meta name="description" content="Find a match"><img alt="A safe night"><a aria-label="Night Pass" title="matchmaking"></a>';
+  assert.match(text(head), MATCH);
+  assert.match(text(head), NEVER_SAY);
+  assert.match(text(head), PAID);
+});
 
 test("no page and no llms.txt sells Blend'n+ or a Night Pass, or says matchmaking", () => {
   assert.ok(served.size >= 7, `prerendered ${[...served.keys()]}`);
@@ -65,6 +74,34 @@ test("the home page leads with the headline and carries the support address", ()
   assert.match(footer, /href="mailto:support@blendn\.app"/);
 });
 
+test("the home page's section chips count up from 01 with no gap", () => {
+  const chips = [...served.get("/")!.matchAll(/mr-2">(\d\d)<\/span>/g)].map((m) => Number(m[1]));
+  assert.ok(chips.length >= 6, `chips ${chips}`);
+  assert.deepEqual(chips, chips.map((_, i) => i + 1));
+});
+
+test("the live preview draws the app's wave, never a match, a like, a price or Blend'n+", () => {
+  const dir = join(ROOT, "src/components/live-phone");
+  const files = readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => /\.(tsx?|css)$/.test(f));
+  const read = (fs: string[]) => fs.map((f) => readFileSync(join(dir, f), "utf8")).join("\n");
+  const source = read(files);
+  assert.doesNotMatch(source, /liked each other|said yes|say yes|It[’']s mutual|Never for sale|Blend[’']n\+|PlusScreen|lp-plus|'plus'|PLUS_/);
+  // The step is still called "match" in code, so only what it draws is read: copy.ts's strings and every screen's JSX text.
+  const copy = readFileSync(join(dir, "app-source/copy.ts"), "utf8");
+  const jsx = read(files.filter((f) => f.endsWith(".tsx")));
+  const drawn = [...copy.matchAll(/[:=] "([^"]*)"|`([^`]*)`/g), ...jsx.matchAll(/>([^<>{}=;()]+)</g)].map((m) => m[1] ?? m[2]).join("\n");
+  assert.match(drawn, /You both waved/);
+  for (const banned of [MATCH, PAID, /\bmutual\b|\blike[sd]? (you|each other)\b|\bupgrade\b|\bPlus\b/i]) assert.doesNotMatch(drawn, banned);
+});
+
 test("the head has no keywords, language or revisit-after meta", () => {
   for (const [path, html] of served) assert.doesNotMatch(html, /name="(keywords|language|revisit-after)"/, path);
+});
+
+test("unknown paths get the not-found page prerendered: one <h1>, readable without script", () => {
+  const html = served.get("*");
+  assert.ok(html, "the 404 page is prerendered");
+  const body = html.slice(html.indexOf('<div id="root"'));
+  assert.equal(body.match(/<h1[\s>]/g)?.length, 1);
+  assert.match(text(body), /Page not found/);
 });

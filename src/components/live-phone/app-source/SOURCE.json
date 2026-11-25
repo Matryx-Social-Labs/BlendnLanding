@@ -21,5 +21,12 @@
     "copy.ts",
     "anonymousNames.ts",
     "tokens.css"
-  ]
+  ],
+  "overrides": {
+    "copy.ts": {
+      "ref": "origin/dev",
+      "sha": "8986013c",
+      "note": "three strings hand-applied from 8986013c, see copy.ts header; the full re-sync is a follow-up (SCRUM-1353)"
+    }
+  }
 }

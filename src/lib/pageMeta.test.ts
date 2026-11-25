@@ -13,7 +13,7 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const MAX_CARD_BYTES = 300 * 1024; // WhatsApp is reported to drop previews above ~300 KB
 const TOKEN = "AbCdEfGhIjKlMnOpQrStU_";
 const EVENT_ID = "3f1c2b9e-8a4d-4c1e-9b7a-0d2e5f6a7b8c";
-const routes: { src?: string; dest?: string; handle?: string; continue?: boolean; headers?: Record<string, string> }[] =
+const routes: { src?: string; dest?: string; status?: number; handle?: string; continue?: boolean; headers?: Record<string, string> }[] =
   JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8")).routes;
 
 let dist = "";
@@ -52,12 +52,12 @@ function head(html: string, key: string): string[] {
 
 test("every route in src/App.tsx has a page here", () => {
   const app = readFileSync(join(ROOT, "src/App.tsx"), "utf8");
-  const appPaths = [...app.matchAll(/<Route path="([^"]+)"/g)].map((match) => match[1]).filter((path) => path !== "*");
+  const appPaths = [...app.matchAll(/<Route path="([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(appPaths.sort(), PAGES.map((page) => page.path).sort());
 });
 
 for (const page of PAGES) {
-  const path = page.path.replace(":token", TOKEN).replace(":id", EVENT_ID);
+  const path = page.path.replace(":token", TOKEN).replace(":id", EVENT_ID).replace("*", "/no-such-page");
 
   test(`${page.path} is served ${page.file}, with or without a trailing slash`, () => {
     assert.equal(served(path), page.file);
@@ -118,10 +118,17 @@ test("the apple-app-site-association route stays first, and the file is still se
   assert.deepEqual(paths.sort(), ["/c/*", "/e/*", "/event/*", "/f/*", "/v/*"]);
 });
 
-test("every route's file is in the build, and anything else falls back to the home page", () => {
+test("every route's file is in the build, and anything else is a real 404: the not-found page, never the home page", () => {
   for (const route of routes.filter((route) => route.dest && !route.dest.startsWith("/api/"))) assert.ok(existsSync(join(dist, route.dest!)), route.dest);
   for (const route of routes.filter((route) => route.dest?.startsWith("/api/"))) assert.ok(existsSync(join(ROOT, `${route.dest!.split("?")[0]}.ts`)), route.dest);
-  for (const path of ["/nope", "/privacy-policy", "/f", "/c", "/c/x/y", "/event", "/e", "/v", "/events/x", "/e/x/y", "/assets"]) assert.equal(served(path), "index.html", path);
+  // A soft 404 (200 with the home page) tells a crawler every typo is a page.
+  const last = routes.at(-1)!;
+  assert.deepEqual(last, { src: "/.*", status: 404, dest: "/404.html" });
+  assert.equal(routes.filter((route) => route.status).length, 1, "only the last route answers 404");
+  for (const path of ["/nope", "/privacy-policy", "/llms-full.txt", "/f", "/c", "/c/x/y", "/event", "/e", "/v", "/events/x", "/e/x/y", "/assets"]) assert.equal(served(path), "404.html", path);
+  // Files and functions still come first.
+  for (const path of ["/llms.txt", "/robots.txt", "/sitemap.xml", "/.well-known/assetlinks.json", "/favicon.ico"]) assert.equal(served(path), path.slice(1), path);
+  assert.match(readFileSync(join(dist, "404.html"), "utf8"), /<meta name="robots" content="noindex, nofollow" \/>/);
 });
 
 test("each page's card is its own, unless the page deliberately shares the default", () => {
