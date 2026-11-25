@@ -13,8 +13,6 @@
     { "src": "^/terms/?$", "dest": "/terms.html" },
     { "src": "^/help/?$", "dest": "/help.html" },
     { "src": "^/safety/?$", "dest": "/safety.html" },
-    { "src": "^/unsubscribe/?$", "dest": "/unsubscribe.html" },
-    { "src": "^/unsubscribe-success/?$", "dest": "/unsubscribe-success.html" },
     { "src": "^/f/(.*)$", "dest": "/invite.html" },
     { "src": "^/c/([A-Za-z0-9_-]{22})/?$", "dest": "/api/crew?token=$1" },
     { "src": "^/c/[^/]+/?$", "dest": "/api/crew" },

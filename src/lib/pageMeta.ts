@@ -156,31 +156,6 @@ export const PAGES: PageMeta[] = [
   },
   // /event/<id>, /e/<id> and /v/<id> are not here: api/share.ts renders each one with its own
   // tags (src/lib/share.ts). public/og/og-event-link.png stays as their fallback card.
-  // Reached from an email, never shared; they just shouldn't advertise the home page.
-  {
-    path: "/unsubscribe",
-    file: "unsubscribe.html",
-    title: "Unsubscribe · Blend'n",
-    description: "Take your address off the Blend'n mailing list.",
-    ogTitle: "Unsubscribe · Blend'n",
-    ogDescription: "Take your address off the Blend'n mailing list.",
-    image: DEFAULT_IMAGE,
-    noindex: true,
-    url: `${SITE}/unsubscribe`,
-    preload: [],
-  },
-  {
-    path: "/unsubscribe-success",
-    file: "unsubscribe-success.html",
-    title: "Unsubscribed · Blend'n",
-    description: "Your address is off the Blend'n mailing list.",
-    ogTitle: "Unsubscribed · Blend'n",
-    ogDescription: "Your address is off the Blend'n mailing list.",
-    image: DEFAULT_IMAGE,
-    noindex: true,
-    url: `${SITE}/unsubscribe-success`,
-    preload: [],
-  },
   // Every path nothing else serves: vercel.json answers it 404 with this file.
   {
     path: "*",

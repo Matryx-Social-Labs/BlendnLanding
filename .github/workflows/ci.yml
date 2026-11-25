@@ -131,7 +131,7 @@ jobs:
           URL: ${{ steps.deploy.outputs.url }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          printf '**Preview:** %s\n\nOpen it signed in to Vercel: deployment protection blocks everyone else, curl included.\n' "$URL" \
+          printf '**Preview:** %s\n\nPublic: anyone with the link can open it, curl included. Every page is noindex, as on the staging site.\n' "$URL" \
             | gh pr comment "$PR" --edit-last --create-if-none --body-file -
 
   staging:
