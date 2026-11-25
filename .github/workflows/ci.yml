@@ -13,9 +13,9 @@ permissions:
 
 env:
   # The staging site's host: the staging job points it at each staging deploy, and every
-  # non-production build (PR previews too) takes SITE_URL from it. When staging.blendn.app is
-  # added to the project in Vercel, this is the one line to change.
-  STAGING_HOST: blendn-landing-staging.vercel.app
+  # non-production build (PR previews too) takes SITE_URL from it. The domain is on the
+  # project in Vercel, assigned to Preview; never Production, or each production deploy takes it.
+  STAGING_HOST: staging.blendn.app
 
 # Cancel superseded PR runs, but never a run on main or staging: workflow-level cancellation
 # also kills the deploy job, and could abort an upload or an alias switch halfway.
