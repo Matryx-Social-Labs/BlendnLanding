@@ -158,6 +158,62 @@ test("a title or description cannot break out of the page or its tags", () => {
   assert.ok(page.includes("&lt;/title&gt;&lt;script&gt;"));
 });
 
+// ── structured data ─────────────────────────────────────
+
+/** The page's JSON-LD blocks, parsed. */
+const ldJson = (page: string) =>
+  [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+
+test("an indexable event's page carries one schema.org Event, built from what the page shows", () => {
+  const e = parseEvent(apiEvent(), ID)!;
+  const blocks = ldJson(eventPage(e, eventMeta(e, ORIGIN)));
+  assert.equal(blocks.length, 1);
+  assert.deepEqual(blocks[0], {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: "Warehouse Techno: Kitty Ko After Dark",
+    startDate: "2026-10-31T16:30:00.000Z",
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: { "@type": "Place", name: "Kitty Ko", address: "Seshadripuram, Bengaluru" },
+    description: "Two headliners.\n\nGuest list only.",
+    image: "https://blendn-media.fly.storage.tigris.dev/events/abc.jpg",
+    url: `${ORIGIN}/e/${ID}`,
+  });
+});
+
+test("a cancelled event says so; with no venue the place is the area; an ended event shows no blurb, so has none", () => {
+  const cancelled = parseEvent(apiEvent({ state: "cancelled", coverUrl: null }, { venue: null, address: null }), ID)!;
+  const [c] = ldJson(eventPage(cancelled, eventMeta(cancelled, ORIGIN)));
+  assert.equal(c.eventStatus, "https://schema.org/EventCancelled");
+  assert.deepEqual(c.location, { "@type": "Place", name: "Bengaluru", address: "Bengaluru" });
+  assert.equal(c.image, undefined);
+
+  const ended = parseEvent(apiEvent({ state: "ended" }), ID)!;
+  const [x] = ldJson(eventPage(ended, eventMeta(ended, ORIGIN)));
+  assert.equal(x.eventStatus, "https://schema.org/EventScheduled");
+  assert.equal(x.description, undefined);
+});
+
+test("an unlisted event's page has no structured data (it is noindex)", () => {
+  const e = parseEvent(apiEvent({ indexable: false }), ID)!;
+  assert.deepEqual(ldJson(eventPage(e, eventMeta(e, ORIGIN))), []);
+  assert.doesNotMatch(eventPage(e, eventMeta(e, ORIGIN)), /<script/);
+});
+
+test("a title, venue or address with </script> or <!-- cannot leave the JSON-LD", () => {
+  const evil = `</script><script>alert(1)</script><!--`;
+  const e = parseEvent(apiEvent({ title: evil, description: evil }, { address: evil, venue: { id: VENUE_ID, name: evil } }), ID)!;
+  const page = eventPage(e, eventMeta(e, ORIGIN));
+  assert.equal(page.match(/<script/g)?.length, 1);
+  assert.equal(page.match(/<\/script>/g)?.length, 1);
+  assert.ok(!page.includes("<!--"));
+  const [ld] = ldJson(page);
+  assert.equal(ld.name, evil);
+  assert.equal(ld.location.name, evil);
+  assert.equal(ld.location.address, evil);
+});
+
 // ── dates ───────────────────────────────────────────────
 
 test("the date is the event's own zone, not the server's", () => {
@@ -237,7 +293,9 @@ test("a crawler that runs no script reads the event's own tags", async () => {
   assert.ok(html.includes('<meta property="og:description" content="Sat 31 Oct, 10 PM · Kitty Ko, Bengaluru">'));
   assert.ok(html.includes(`<meta property="og:image" content="https://www.blendn.app/api/og/event/${ID}">`));
   assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'));
-  assert.doesNotMatch(html, /<script/);
+  // No script runs: the one script tag is the event's JSON-LD.
+  assert.doesNotMatch(html, /<script(?! type="application\/ld\+json">)/);
+  assert.equal(ldJson(html)[0]["@type"], "Event");
 });
 
 test("unavailable is one page, a 200 with the generic card (crawlers draw nothing for a 404); our failure is the generic card too", async () => {
