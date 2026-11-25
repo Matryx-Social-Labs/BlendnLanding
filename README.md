@@ -60,13 +60,13 @@ This project is built with .
 - shadcn-ui
 - Tailwind CSS
 
-## How can I deploy this project?
+## Deploys
 
-Simply open [Lovable](https://lovable.dev/projects/35d72d2e-6e25-40e5-9b0c-c0d1a7c1b727) and click on Share -> Publish.
-
-## I want to use a custom domain - is that possible?
-
-We don't support custom domains (yet). If you want to deploy your project under your own domain then we recommend using Netlify. Visit our docs for more details: [Custom domains](https://docs.lovable.dev/tips-tricks/custom-domain/)
+`.github/workflows/ci.yml` deploys with the Vercel CLI: every pull request gets a preview
+(linked in a comment), and every push to `main` goes to www.blendn.app. The production job
+passes only once `https://www.blendn.app/version.txt` answers the merged commit. Vercel's own Git integration is off (`git.deploymentEnabled` in
+`vercel.json`): on Hobby it blocks commits not authored by the project owner, so each job
+re-authors HEAD inside the runner first. Keep that step in any new deploy job.
 
 ## Event and venue share pages (Flow 16)
 
