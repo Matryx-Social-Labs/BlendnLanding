@@ -2,7 +2,7 @@
 // Builds the site into a temporary directory, then reads what a crawler is served for each page.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -129,6 +129,22 @@ test("every route's file is in the build, and anything else is a real 404: the n
   // Files and functions still come first.
   for (const path of ["/llms.txt", "/robots.txt", "/sitemap.xml", "/.well-known/assetlinks.json", "/favicon.ico"]) assert.equal(served(path), path.slice(1), path);
   assert.match(readFileSync(join(dist, "404.html"), "utf8"), /<meta name="robots" content="noindex, nofollow" \/>/);
+});
+
+// The waitlist's Supabase project no longer exists; its emails use Resend's own unsubscribe link (emails/README.md).
+test("the waitlist unsubscribe pages are gone: no page entry, and each old path is a real 404", () => {
+  assert.deepEqual(PAGES.filter((page) => page.path.startsWith("/unsubscribe")), []);
+  for (const path of ["/unsubscribe", "/unsubscribe/", "/unsubscribe-success", "/unsubscribe/success"]) assert.equal(served(path), "404.html", path);
+});
+
+test("nothing in src or package.json talks to Supabase", () => {
+  const self = fileURLToPath(import.meta.url);
+  const mentions = readdirSync(join(ROOT, "src"), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && join(entry.parentPath, entry.name) !== self)
+    .filter((entry) => /supabase/i.test(readFileSync(join(entry.parentPath, entry.name), "utf8")))
+    .map((entry) => join(entry.parentPath, entry.name).slice(ROOT.length));
+  assert.deepEqual(mentions, []);
+  assert.doesNotMatch(readFileSync(join(ROOT, "package.json"), "utf8"), /supabase/i);
 });
 
 test("each page's card is its own, unless the page deliberately shares the default", () => {
