@@ -33,15 +33,15 @@ const Hero = () => (
             className="section-title text-3xl sm:text-4xl lg:text-5xl xl:text-6xl leading-tight opacity-0 animate-fade-in"
             style={{ animationDelay: "0.2s" }}
           >
-            Blend’n : Where <Highlighter trigger="visible" delayMs={200}>Events</Highlighter>
-            <br className="hidden sm:inline" />Meet <Highlighter action="underline">Serendipity</Highlighter>
+            Meet the <Highlighter trigger="visible" delayMs={200}>people</Highlighter> at the event you’re{" "}
+            <Highlighter action="underline">already at</Highlighter>.
           </h1>
 
           <p
             style={{ animationDelay: "0.3s" }}
             className="section-subtitle mt-3 sm:mt-6 mb-4 sm:mb-8 leading-relaxed opacity-0 animate-fade-in text-gray-950 font-normal text-base sm:text-lg text-left"
           >
-            Blend’n is a free app for nights out, for adults 18 and over in India and Canada. Find what’s on near you, check in when you get there, and meet the people in the room under a made-up name. You only match when you both say yes.
+            Check in when you arrive, see who else is in the room, and say hi when you’re both ready. Free, for adults 18 and over.
           </p>
 
           <div

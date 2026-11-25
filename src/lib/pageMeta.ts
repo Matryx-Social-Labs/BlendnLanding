@@ -117,10 +117,10 @@ export const PAGES: PageMeta[] = [
     file: "help.html",
     title: "Help center · Blend'n",
     description:
-      "Answers about checking in, rooms, matches, friends, crews, Blend'n+ and your account, and how to contact support. Blend'n is in India and Canada.",
+      "Answers about checking in, rooms, waves, friends, crews and your account, and how to contact support. Blend'n is in India and Canada.",
     ogTitle: "Blend'n help center",
-    ogDescription: "Checking in, rooms, matches, friends, crews, Blend'n+ and your account, and how to reach us.",
-    card: { headline: "Help center", subline: "Answers about check-ins, rooms, matches and your account." },
+    ogDescription: "Checking in, rooms, waves, friends, crews and your account, and how to reach us.",
+    card: { headline: "Help center", subline: "Answers about check-ins, rooms, waves and your account." },
     image: "og-help.png",
     noindex: false,
     url: `${SITE}/help`,

@@ -12,7 +12,7 @@ const FAQS: { id: string; question: string; answer: string }[] = [
     id: "what-is",
     question: "What is Blend’n?",
     answer:
-      "Blend’n is a free app for nights out. You find events and places near you, check in when you get there, and talk to the other people in the room under made-up names. You only match with someone when you both say yes.",
+      "Blend’n is a free app for nights out. You find events and places near you, check in when you get there, and talk to the other people in the room under made-up names. Wave at someone, and you can talk one to one if they wave back.",
   },
   {
     id: "dating",
@@ -27,22 +27,11 @@ const FAQS: { id: string; question: string; answer: string }[] = [
   },
   {
     id: "safety",
-    question: "How does Blend’n keep me safe?",
+    question: "What keeps a room in check?",
     answer:
       "You appear under a made-up name, and you choose if and when to show who you are. Only people checked in at the event get into its room. Messages, posts and photos are checked automatically for safety, including by OpenAI. You can report or block anyone, and our team reads every report.",
   },
-  {
-    id: "free",
-    question: "Is Blend’n free? What is Blend’n+?",
-    answer:
-      "Yes, everything you need for a night out is free. Blend’n+ is an optional subscription that adds two things: staying live where you are past the free window, up to 4 hours, and your full night history beyond the last 3 nights. It is bought only in the app, and the price is shown in the app and in the App Store or Google Play.",
-  },
-  {
-    id: "never-for-sale",
-    question: "What can’t you pay for?",
-    answer:
-      "Seeing who liked you, more asks or board requests than the caps allow, seeing a venue’s room without going live there, a way round the reveal, or boosting yourself in someone’s Grid. None of these are for sale, on any plan.",
-  },
+  { id: "free", question: "Is Blend’n free?", answer: "Yes. Blend’n is free to download and use." },
   { id: "platforms", question: "Is Blend’n on iOS and Android?", answer: PLATFORMS_ANSWER },
   {
     id: "organizers",

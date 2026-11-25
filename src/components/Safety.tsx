@@ -25,7 +25,7 @@ const Safety = () => (
             Anonymous, not lawless
           </h2>
           <p className="section-subtitle opacity-0 animate-on-scroll">
-            Rooms are made for meeting strangers, so the rules come with the room.
+            Rooms are full of people you haven’t met yet, so the rules come with the room.
           </p>
           <ul className="mt-8 space-y-5">
             {SAFETY_POINTS.map((point, index) => (

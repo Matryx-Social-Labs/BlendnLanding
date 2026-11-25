@@ -1,6 +1,6 @@
 # Help center
 
-Last updated: 26 October 2026
+Last updated: 25 November 2026
 
 Quick links: [Safety](/safety) · [Community guidelines](/community-guidelines) · [Privacy](/privacy) · [Terms](/terms) · [Delete your account](/delete-account). Contact: **support@blendn.app**
 
@@ -20,15 +20,15 @@ When you check in, the app takes one precise GPS reading and checks it against t
 
 ### Who can see my name and photos?
 
-In a room, nobody. You appear under a new made-up name in every room. Others can see your age, city, interests and field of work, but not your name, photos or bio. People see who you are only if you match, accept a message request, choose to reveal yourself, or let friends see you.
+In a room, nobody. You appear under a new made-up name in every room. Others can see your age, city, interests and field of work, but not your name, photos or bio. People see who you are only if you both wave, accept a message request, choose to reveal yourself, or let friends see you.
 
-### Is Blend'n safe?
+### What keeps a room in check?
 
 Blend'n is 18+ only, and you can only join a room you're physically at. Messages, posts and photos are checked automatically for safety, including by OpenAI. Organizers can mute and ban people in their rooms. You can report or block anyone, and people review every report. Read [Safety](/safety) before you meet anyone.
 
 ### Is Blend'n free?
 
-Yes. Everything you need for a night out is free. Blend'n+ is optional. You buy it only in the app, through the App Store or Google Play, at the price the store shows you.
+Yes. Blend'n is free to download and use.
 
 ### Is Blend'n on iPhone and Android?
 
@@ -74,7 +74,6 @@ If it says you're not at the venue, see [Troubleshooting](#troubleshooting).
 No event on? Every bar, café, brewery and venue on Blend'n has its own room, **every day**.
 
 - Open the place and tap **Go live**. Choose **20, 45 or 60 minutes**, free.
-- With **Blend'n+**, choose **Stay**: you stay live while you're there, up to 4 hours.
 - The place's room and everyone's made-up names **reset at 6 am** local time.
 - You can see who's live only by going live yourself.
 - If a public event starts at the place, the event's room takes over.
@@ -93,14 +92,14 @@ No event on? Every bar, café, brewery and venue on Blend'n has its own room, **
 ## Revealing yourself
 
 - **Revealing in a room** shows your name and first photo to everyone in that room, and your full profile if they open it. You can switch back to anonymous, but people may already have seen you.
-- **In a chat that started from a match,** you each stay under your made-up name until you choose to reveal. A reveal in a chat can't be undone.
+- **In a chat that started from a wave,** you each stay under your made-up name until you choose to reveal. A reveal in a chat can't be undone.
 - Revealing is always your choice. Nobody can make you, and asking someone to reveal or share their number is against the [community guidelines](/community-guidelines).
 
-## Matches and messages
+## Waves and messages
 
-- **Likes and matches.** In a room, you can **like** someone. If they like you back, it's a **match**, and a chat opens in **Banter**. Likes only work between people checked in to the same event. You never see who liked you unless it's mutual. That's not for sale, on any plan.
+- **Waves.** In a room, you can **wave** at someone. If they wave back, a chat opens in **Banter**. Waves only work between people checked in to the same event. You never see who waved at you unless it's mutual.
 - **Message requests.** You can send a message request to someone who was checked in to the same event as you. If they accept, you can chat, using real names. If they don't, leave it.
-- **Banter** holds your matches, requests, and crew and Blend chats.
+- **Banter** holds your chats from waves, requests, and crew and Blend chats.
 - **Ending a chat.** Use **⋮ → Unmatch**, **Unmatch and report**, or **Block and report**.
 
 ## Friends
@@ -115,29 +114,6 @@ No event on? Every bar, café, brewery and venue on Blend'n has its own room, **
 - A **crew** is a small group of friends who go out together.
 - When your crew and another crew both like each other, a **Blend** opens: one room for both groups, for the night.
 - **Keep me anonymous even when my crew reveals.** Any member can reveal the crew. You can stay anonymous yourself with this setting in the crew's screen.
-
-## Blend'n+
-
-Blend'n is free to use. Blend'n+ adds:
-
-- **Stay live while you're there:** past the free window, up to 4 hours;
-- **Your full night history:** beyond the last 3 nights.
-
-**What's never for sale, on any plan:** seeing who liked you; more asks or board requests than the caps allow; seeing a venue's room without going live there; a way round the reveal; boosting yourself in someone's Grid.
-
-**Buying.** Only in the app: **Me → Blend'n+**. It's never sold on the web. The store shows the price, in your currency, before you pay.
-
-**Night Pass** is 24 hours of Blend'n+ from when you buy. It doesn't renew.
-
-**Restore purchases** (new phone, reinstall): **Me → Blend'n+ → Restore purchases**.
-
-**Cancelling.**
-
-- **iPhone:** Settings → your name → Subscriptions → Blend'n+ → Cancel. Or in Blend'n: **Me → Blend'n+ → Manage subscription**.
-- **Android:** Google Play → profile → Payments & subscriptions → Subscriptions → Blend'n+ → Cancel.
-- Cancel at least 24 hours before your renewal date. You keep Blend'n+ until the end of the period you paid for. Deleting the app or your account doesn't cancel the subscription.
-
-**Refunds.** Apple and Google handle refunds for store purchases. Request one at reportaproblem.apple.com, or in Google Play's order history. This doesn't affect your rights under consumer law in India or Canada.
 
 ## Location and privacy
 
