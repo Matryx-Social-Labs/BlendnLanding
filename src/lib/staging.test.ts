@@ -101,6 +101,8 @@ test("CI names the staging host once: the alias and every preview's SITE_URL fol
   for (const deploy of previewDeploys)
     assert.match(deploy, /--build-env SITE_URL="https:\/\/\$STAGING_HOST" --env SITE_URL="https:\/\/\$STAGING_HOST"/);
   assert.match(ci, /\{\\"alias\\":\\"\$STAGING_HOST\\"\}/);
+  // Production never takes the staging host: its SITE_URL is unset (assertSite fails it otherwise).
+  assert.doesNotMatch(ci, /--prod[^\n]*SITE_URL/);
 });
 
 test("a build that claims www.blendn.app fails if it would read the staging API", () => {
