@@ -164,7 +164,11 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           url=$(vercel deploy --archive=tgz --yes)
-          # The alias command does not read VERCEL_ORG_ID: without --scope it looks in the token's
-          # personal account and fails "User not found".
-          vercel alias set "$url" "$STAGING_ALIAS" --scope "$VERCEL_ORG_ID"
+          # Not `vercel alias set`: it first loads the token's user account, which this deploy token
+          # has none of ("User not found"). The REST call needs only the team. Token via stdin, not argv.
+          auth() { printf 'Authorization: Bearer %s\n' "$VERCEL_TOKEN"; }
+          api="https://api.vercel.com"
+          id=$(curl -fsS -H @<(auth) "$api/v13/deployments/${url#https://}?teamId=$VERCEL_ORG_ID" | jq -r .id)
+          curl -fsS -X POST -H @<(auth) -H "Content-Type: application/json" -d "{\"alias\":\"$STAGING_ALIAS\"}" \
+            "$api/v2/deployments/$id/aliases?teamId=$VERCEL_ORG_ID" > /dev/null
           echo "Staging $GITHUB_SHA: https://$STAGING_ALIAS ($url)" | tee -a "$GITHUB_STEP_SUMMARY"
