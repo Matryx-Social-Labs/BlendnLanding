@@ -4,7 +4,7 @@
 // Runs after `vite build` and `vite build --ssr src/prerender.tsx`. See src/prerender.tsx for why.
 //
 // Fails the build rather than shipping an empty shell: every page must render real text
-// and exactly one <h1>.
+// (the noindex 404 page excepted) and exactly one <h1>.
 
 import { readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
@@ -32,16 +32,17 @@ for (const page of PRERENDERED) {
     process.exit(1);
   }
 
-  const body = await render(page.path);
+  const body = await render(page.path === "*" ? "/404" : page.path);
   const text = body.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   const h1s = (body.match(/<h1[\s>]/g) || []).length;
-  if (text.length < MIN_CHARS || h1s !== 1) {
-    console.error(`✗ prerender: ${page.path} rendered ${text.length} chars and ${h1s} <h1> (want ≥ ${MIN_CHARS} and 1)`);
+  const min = page.noindex ? 1 : MIN_CHARS;
+  if (text.length < min || h1s !== 1) {
+    console.error(`✗ prerender: ${page.path} rendered ${text.length} chars and ${h1s} <h1> (want ≥ ${min} and 1)`);
     process.exit(1);
   }
 
-  // data-path: main.tsx hydrates only on this path. An unknown URL falls back to index.html too,
-  // and hydrating the home page's markup there would not match.
+  // data-path: main.tsx hydrates only on this path. 404.html is served at every unknown URL
+  // ("*" matches none), so it renders afresh there.
   writeFileSync(file, template.replace(MARKER, `<div id="root" data-path="${page.path}">${body}</div>`));
   console.log(`  ${page.path.padEnd(24)} ${String(text.length).padStart(6)} chars  → ${page.file}`);
 }

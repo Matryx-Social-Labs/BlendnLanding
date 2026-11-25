@@ -14,10 +14,10 @@ import { Writable } from "node:stream";
 import { renderToPipeableStream } from "react-dom/server";
 import { StaticRouter } from "react-router-dom/server";
 import App from "./App";
-import { INDEXED } from "./lib/pageMeta";
+import { INDEXED, PAGES } from "./lib/pageMeta";
 
-/** Pages a crawler should read: indexable, and at a fixed path (not /f/:token). */
-export const PRERENDERED = INDEXED();
+/** Pages a crawler should read: indexable, and at a fixed path (not /f/:token); and the 404 page. */
+export const PRERENDERED = [...INDEXED(), PAGES.find((page) => page.path === "*")!];
 
 export function render(path: string): Promise<string> {
   return new Promise((resolve, reject) => {

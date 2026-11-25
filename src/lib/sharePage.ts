@@ -1,6 +1,6 @@
 // The public event and venue pages (Flow 16 · 16.4–16.5), as one server-rendered HTML string.
-// Dark, mobile-first, read-only: no script (one onload attribute swaps the fonts in), no cookies, no pixels, no live data, no counts and
-// nobody's name. The page offers "Open in Blend'n", then the same download links as the rest of the site
+// Dark, mobile-first, read-only: no script that runs (one onload attribute swaps the fonts in; a public event carries its
+// JSON-LD), no cookies, no pixels, no live data, no counts and nobody's name. The page offers "Open in Blend'n", then the same download links as the rest of the site
 // (src/lib/downloads.ts: a store once listed, else the beta, and which stores are still to come).
 //
 // Every value from the API goes through escapeHtml; ids are SEGMENT-checked before they are put
@@ -14,6 +14,7 @@ import {
   headTags,
   isSegment,
   IS_PRODUCTION_SITE,
+  jsonLd,
   STAGING_BANNER,
   type Kind,
   type Meta,
@@ -162,6 +163,22 @@ export function errorPage(kind: Kind, id: string, meta: Meta): string {
   return document(meta, `${card}${dock(kind, isSegment(id) ? id : null)}`);
 }
 
+/** A public event for search, from the same values the page shows: nothing else (no end time, no host). */
+function eventSchema(e: ShareEvent, meta: Meta, place: string | null, blurb: boolean): object {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: e.title,
+    startDate: e.startsAt,
+    eventStatus: `https://schema.org/${e.state === "cancelled" ? "EventCancelled" : "EventScheduled"}`,
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    ...((e.venue || place) && { location: { "@type": "Place", name: e.venue?.name ?? place, ...(place && { address: place }) } }),
+    ...(blurb && { description: e.description }),
+    ...(e.coverUrl && { image: e.coverUrl }),
+    ...(meta.url && { url: meta.url }),
+  };
+}
+
 export function eventPage(e: ShareEvent, meta: Meta): string {
   const d = dateParts(e.startsAt, e.timezone);
   const cover = e.coverUrl
@@ -183,13 +200,16 @@ export function eventPage(e: ShareEvent, meta: Meta): string {
         ? `<p class="blurb">${x(e.description)}</p>`
         : "";
   const status = e.state === "cancelled" ? "Cancelled. " : "";
+  // Unlisted pages are noindex: nothing for search.
+  const schema = e.indexable ? jsonLd(eventSchema(e, meta, rest, e.state !== "ended" && !!e.description)) : "";
   const body = `${cover}
 <h1>${x(e.title)}</h1>
 <div class="when"><span class="date${e.state === "cancelled" ? " struck" : ""}"><span class="sr">${status}</span>${x(d.line)} ${x(d.zone)}</span><span class="chip" aria-label="Adults ${x(ageLabel(e.minAge))}">${x(ageLabel(e.minAge))}</span></div>
 ${place}
 ${after}
 ${dock("event", e.id)}
-<p class="foot">Meet who&#39;s there on the night.</p>`;
+<p class="foot">Meet who&#39;s there on the night.</p>
+${schema}`;
   return document(meta, body);
 }
 

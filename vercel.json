@@ -24,6 +24,6 @@
     { "src": "^/v/[^/]+/?$", "dest": "/api/share?kind=venue" },
     { "src": "^/api/og/(event|venue)/([A-Za-z0-9_-]{1,64})/?$", "dest": "/api/og?kind=$1&id=$2" },
     { "handle": "filesystem" },
-    { "src": "/.*", "dest": "/index.html" }
+    { "src": "/.*", "status": 404, "dest": "/404.html" }
   ]
 }
