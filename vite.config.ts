@@ -1,7 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
 import { INDEXED, PAGES, pageHead } from "./src/lib/pageMeta.ts";
 import { assertSite, IS_PRODUCTION_SITE, SITE, STAGING_BANNER } from "./src/lib/share.ts";
 
@@ -49,22 +48,17 @@ function pageHeads(): Plugin {
 assertSite(process.env);
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   // The yellow bar (src/components/EnvBanner.tsx), baked in at build: empty in production.
   define: { __ENV_BANNER__: JSON.stringify(IS_PRODUCTION_SITE ? "" : STAGING_BANNER) },
   server: {
     host: "::",
     port: 8080,
   },
-  plugins: [
-    react(),
-    pageHeads(),
-    mode === 'development' &&
-    componentTagger(),
-  ].filter(Boolean),
+  plugins: [react(), pageHeads()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
   },
-}));
+});

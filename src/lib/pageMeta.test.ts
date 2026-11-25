@@ -2,7 +2,7 @@
 // Builds the site into a temporary directory, then reads what a crawler is served for each page.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -129,6 +129,21 @@ test("every route's file is in the build, and anything else is a real 404: the n
   // Files and functions still come first.
   for (const path of ["/llms.txt", "/robots.txt", "/sitemap.xml", "/.well-known/assetlinks.json", "/favicon.ico"]) assert.equal(served(path), path.slice(1), path);
   assert.match(readFileSync(join(dist, "404.html"), "utf8"), /<meta name="robots" content="noindex, nofollow" \/>/);
+});
+
+// The waitlist's Supabase project no longer exists; its emails use Resend's own unsubscribe link (emails/README.md).
+test("the waitlist unsubscribe pages are gone: no page entry, and each old path is a real 404", () => {
+  assert.deepEqual(PAGES.filter((page) => page.path.startsWith("/unsubscribe")), []);
+  for (const path of ["/unsubscribe", "/unsubscribe/", "/unsubscribe.html", "/unsubscribe-success", "/unsubscribe-success.html", "/unsubscribe/success"]) assert.equal(served(path), "404.html", path);
+});
+
+test("nothing in src, package.json or the lockfile brings Supabase or the Lovable tagger", () => {
+  const self = fileURLToPath(import.meta.url);
+  const mentions = readdirSync(join(ROOT, "src"), { recursive: true, encoding: "utf8" })
+    .map((file) => join("src", file))
+    .filter((file) => join(ROOT, file) !== self && statSync(join(ROOT, file)).isFile() && /supabase/i.test(readFileSync(join(ROOT, file), "utf8")));
+  assert.deepEqual(mentions, []);
+  for (const file of ["package.json", "package-lock.json"]) assert.doesNotMatch(readFileSync(join(ROOT, file), "utf8"), /supabase|lovable-tagger/i, file);
 });
 
 test("each page's card is its own, unless the page deliberately shares the default", () => {
