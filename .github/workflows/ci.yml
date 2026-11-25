@@ -11,6 +11,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # The staging site's host: the staging job points it at each staging deploy, and every
+  # non-production build (PR previews too) takes SITE_URL from it. When staging.blendn.app is
+  # added to the project in Vercel, this is the one line to change.
+  STAGING_HOST: blendn-landing-staging.vercel.app
+
 # Cancel superseded PR runs, but never a run on main or staging: workflow-level cancellation
 # also kills the deploy job, and could abort an upload or an alias switch halfway.
 concurrency:
@@ -115,7 +121,7 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          url=$(vercel deploy --archive=tgz --yes)
+          url=$(vercel deploy --archive=tgz --yes --build-env SITE_URL="https://$STAGING_HOST" --env SITE_URL="https://$STAGING_HOST")
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Preview: $url"
       - name: Comment the preview URL
@@ -129,11 +135,10 @@ jobs:
             | gh pr comment "$PR" --edit-last --create-if-none --body-file -
 
   staging:
-    # A stable URL for testing against the staging API, after organizers.blendn.app's staging job.
-    # Pushing to `staging` deploys a preview (no --prod: Vercel's Preview variables, which point
-    # SHARE_API_ORIGIN at staging-api.blendn.app and set SITE_URL to the alias, so every page is
-    # noindex and carries the yellow STAGING bar) and re-points the alias at it. A *.vercel.app
-    # alias needs no DNS. Vercel builds server-side, as in the jobs above: no repo code runs here.
+    # The staging site at STAGING_HOST, after organizers.blendn.app's staging job. Pushing to
+    # `staging` deploys a preview (no --prod: Vercel's Preview variables point SHARE_API_ORIGIN at
+    # staging-api.blendn.app; SITE_URL is the host, so every page is noindex with the yellow
+    # STAGING bar) and points the host at it. Vercel builds server-side: no repo code runs here.
     name: Deploy staging (stable URL)
     needs: [verify]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/staging'
@@ -145,7 +150,6 @@ jobs:
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      STAGING_ALIAS: blendn-landing-staging.vercel.app
     steps:
       - uses: actions/checkout@v7
         with:
@@ -163,12 +167,13 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          url=$(vercel deploy --archive=tgz --yes)
+          url=$(vercel deploy --archive=tgz --yes --build-env SITE_URL="https://$STAGING_HOST" --env SITE_URL="https://$STAGING_HOST")
           # Not `vercel alias set`: it first loads the token's user account, which this deploy token
           # has none of ("User not found"). The REST call needs only the team. Token via stdin, not argv.
           auth() { printf 'Authorization: Bearer %s\n' "$VERCEL_TOKEN"; }
           api="https://api.vercel.com"
           id=$(curl -fsS -H @<(auth) "$api/v13/deployments/${url#https://}?teamId=$VERCEL_ORG_ID" | jq -r .id)
-          curl -fsS -X POST -H @<(auth) -H "Content-Type: application/json" -d "{\"alias\":\"$STAGING_ALIAS\"}" \
+          [[ "$id" == dpl_* ]] || { echo "::error::no deployment id for $url"; exit 1; }
+          curl -fsS -X POST -H @<(auth) -H "Content-Type: application/json" -d "{\"alias\":\"$STAGING_HOST\"}" \
             "$api/v2/deployments/$id/aliases?teamId=$VERCEL_ORG_ID" > /dev/null
-          echo "Staging $GITHUB_SHA: https://$STAGING_ALIAS ($url)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Staging $GITHUB_SHA: https://$STAGING_HOST ($url)" | tee -a "$GITHUB_STEP_SUMMARY"

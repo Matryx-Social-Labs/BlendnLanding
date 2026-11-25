@@ -94,7 +94,8 @@ test("CI names the staging host once: the alias and every preview's SITE_URL fol
   const ci = readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8");
   // One line to change when staging.blendn.app is in: the workflow-level STAGING_HOST.
   assert.equal(ci.match(/^ {2}STAGING_HOST: [a-z0-9.-]+$/gm)?.length, 1);
-  assert.equal(ci.match(/blendn-landing-staging\.vercel\.app|staging\.blendn\.app/g)?.length, 1);
+  const code = ci.split("\n").filter((line) => !line.trim().startsWith("#")).join("\n");
+  assert.equal(code.match(/blendn-landing-staging\.vercel\.app|staging\.blendn\.app/g)?.length, 1);
   const previewDeploys = ci.match(/vercel deploy --archive=tgz --yes[^\n]*/g) ?? [];
   assert.equal(previewDeploys.length, 2); // the PR preview and the staging job
   for (const deploy of previewDeploys)
