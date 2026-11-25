@@ -86,6 +86,10 @@ for (const page of PAGES) {
   });
 }
 
+test("every page's description fits in a search result (Google cuts it at about 155-160 characters)", () => {
+  for (const page of PAGES) assert.ok(page.description.length <= 160, `${page.path}: ${page.description.length} characters`);
+});
+
 test("an invite's page names no URL: the token must not reach a crawler", () => {
   const html = readFileSync(join(dist, served(`/f/${TOKEN}`)), "utf8");
   assert.equal(served(`/f/${TOKEN}`), "invite.html");
