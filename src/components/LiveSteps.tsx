@@ -40,7 +40,6 @@ const LiveSteps = (props: Props) => {
     checkin: useMotionValue(0),
     room: useMotionValue(0),
     match: useMotionValue(0),
-    plus: useMotionValue(0),
   };
   const screen = useMotionValue(0);
   const active = props.mode === "sticky" ? props.active : 0;

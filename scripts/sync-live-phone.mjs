@@ -137,7 +137,7 @@ files['pseudonymAvatar.ts'] = header(c('lib/pseudonymAvatar.ts')) + client('lib/
     `${bubble}\n/** The removed message's words (ChatBubble.tsx). */\nexport const REMOVED_WORDS = ${removed} as const\n\n/** Composer.tsx's default placeholder. */\nexport const COMPOSER_PLACEHOLDER = ${JSON.stringify(placeholder)}\n\n/** The toast a withheld send shows its sender (app/chat/[id].tsx). */\nexport const WITHHELD_TOAST = ${JSON.stringify(withheld)}\n\n/** The room guidelines banner (RoomGuidelinesBanner.tsx, lib/communityGuidelines.ts). */\nexport const GUIDELINES_LINE = ${JSON.stringify(anonymous)}\nexport const AI_MODERATION_NOTICE = ${JSON.stringify(notice)}\n\n/** The tab bar's tabs, with their Lucide icon names (TabBar.tsx). */\ntype Tab = string\ntype IconName = string\nexport ${tabs}`
 }
 
-// 11. The words of steps 2, 4 and 5: the pass, the match, the reveal, Blend'n+.
+// 11. The words of steps 2 and 4: the pass, the mutual wave, the reveal.
 {
   const pass = client('components/ds/VenuePass.tsx')
   const holdLabel = literal(pass, /holdLabel = '([^']+)'/, 'VenuePass holdLabel')
@@ -150,27 +150,18 @@ files['pseudonymAvatar.ts'] = header(c('lib/pseudonymAvatar.ts')) + client('lib/
   const openerTitle = literal(opener, /title: '([^']+)'/, 'matchOpener title')
   const openerBody = literal(opener, /\? `(You and \$\{name\}[^`]+)`/, 'matchOpener body')
   const match = client('components/ds/MomentMatch.tsx')
-  const mutual = literal(match, />\s*(It’s mutual)\s*</, 'MomentMatch title')
+  const mutual = literal(match, />\s*(You both waved)\s*</, 'MomentMatch title')
   const reveal = client('components/ds/RevealBar.tsx')
   const show = literal(reveal, /label="(Show them who you are)"/, 'RevealBar show')
   const ask = literal(reveal, /label="(Ask them)"/, 'RevealBar ask')
   const lines = client('lib/conversationReveal.ts')
   const seen = literal(lines, /text: '(You see each other)'/, 'reveal seen line')
   const anon = literal(lines, /text: '(Both anonymous)'/, 'reveal anonymous line')
-  const never = client('components/ds/NeverForSalePanel.tsx')
-  const neverList = between(never, 'export const NEVER_FOR_SALE = [', '] as const', 'NEVER_FOR_SALE') + '] as const'
-  const neverTitle = literal(never, />\s*(Never for sale, on any plan)\s*</, 'Never for sale title')
-  const plus = client('lib/plus.ts')
-  const features = between(plus, 'export const PLUS_FEATURES', ']\n', 'PLUS_FEATURES').replace(/: readonly PlusFeature\[\]/, '') + '] as const\n'
-  const sections = client('components/plus/PlusSections.tsx')
-  const tagline = literal(sections, />(More of the night[^<]+)</, 'Plus tagline')
   files['copy.ts'] =
-    header(`${c('components/ds/VenuePass.tsx')}, TonightView.tsx, lib/matchOpener.ts, MomentMatch.tsx, RevealBar.tsx, lib/conversationReveal.ts, NeverForSalePanel.tsx, lib/plus.ts, PlusSections.tsx`) +
+    header(`${c('components/ds/VenuePass.tsx')}, TonightView.tsx, lib/matchOpener.ts, MomentMatch.tsx, RevealBar.tsx, lib/conversationReveal.ts`) +
     `export const PASS = ${JSON.stringify({ holdLabel, note, here, youreIn, tonightLine }, null, 2)} as const\n\n` +
-    `/** lib/matchOpener.ts: the DM's first card after a match. */\nexport const OPENER_TITLE = ${JSON.stringify(openerTitle)}\nexport const openerBody = (name: string) => \`${openerBody}\`\n\n` +
-    `export const MATCH = ${JSON.stringify({ mutual, show, ask, seen, anon }, null, 2)} as const\n\n` +
-    `export const NEVER_TITLE = ${JSON.stringify(neverTitle)}\n${neverList}\n\n` +
-    `export const PLUS_TAGLINE = ${JSON.stringify(tagline)}\n${features}`
+    `/** lib/matchOpener.ts: the DM's first card after a mutual wave. */\nexport const OPENER_TITLE = ${JSON.stringify(openerTitle)}\nexport const openerBody = (name: string) => \`${openerBody}\`\n\n` +
+    `export const MATCH = ${JSON.stringify({ mutual, show, ask, seen, anon }, null, 2)} as const\n`
 }
 
 // 12. The pseudonym words, from the server that mints them.

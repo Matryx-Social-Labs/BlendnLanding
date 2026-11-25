@@ -143,8 +143,6 @@ No event on? Every bar, café, brewery and venue on Blend'n has its own room, **
 
 **A link says "Nothing here".** The link is old or incomplete. Ask whoever shared it to send it again.
 
-**Prices didn't load.** Check your connection, then try again. On Android, make sure you're signed in to Google Play.
-
 **I didn't get my verification or reset email.** Check spam, and search for mail from blendn.app. Then try again from the sign-in screen.
 
 **Something else is broken.** Email support (below) with your phone model and what happened. Never send your password.
