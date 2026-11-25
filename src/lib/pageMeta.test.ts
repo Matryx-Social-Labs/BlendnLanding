@@ -101,6 +101,11 @@ test("event and venue links go to the share function, never to a static file", (
   assert.equal(served("/v/<script>"), "api/share?kind=venue");
 });
 
+test("crew links go to the crew function; a path the app never mints gets the dead-link page, with nothing passed on", () => {
+  for (const path of [`/c/${TOKEN}`, `/c/${TOKEN}/`]) assert.equal(served(path), `api/crew?token=${TOKEN}`, path);
+  for (const path of ["/c/short", `/c/${TOKEN}x`, "/c/<script>"]) assert.equal(served(path), "api/crew", path);
+});
+
 test("the apple-app-site-association route stays first, and the file is still served", () => {
   const [first] = routes;
   assert.equal(first.src, "/.well-known/apple-app-site-association");
@@ -110,13 +115,13 @@ test("the apple-app-site-association route stays first, and the file is still se
   // Each path the app opens from www.blendn.app; a page here without its line opens Safari instead.
   const aasa = JSON.parse(readFileSync(join(ROOT, "public/.well-known/apple-app-site-association"), "utf8"));
   const paths = aasa.applinks.details.flatMap((detail: { components: { "/": string }[] }) => detail.components.map((c) => c["/"]));
-  assert.deepEqual(paths.sort(), ["/e/*", "/event/*", "/f/*", "/v/*"]);
+  assert.deepEqual(paths.sort(), ["/c/*", "/e/*", "/event/*", "/f/*", "/v/*"]);
 });
 
 test("every route's file is in the build, and anything else falls back to the home page", () => {
   for (const route of routes.filter((route) => route.dest && !route.dest.startsWith("/api/"))) assert.ok(existsSync(join(dist, route.dest!)), route.dest);
   for (const route of routes.filter((route) => route.dest?.startsWith("/api/"))) assert.ok(existsSync(join(ROOT, `${route.dest!.split("?")[0]}.ts`)), route.dest);
-  for (const path of ["/nope", "/privacy-policy", "/f", "/event", "/e", "/v", "/events/x", "/e/x/y", "/assets"]) assert.equal(served(path), "index.html", path);
+  for (const path of ["/nope", "/privacy-policy", "/f", "/c", "/c/x/y", "/event", "/e", "/v", "/events/x", "/e/x/y", "/assets"]) assert.equal(served(path), "index.html", path);
 });
 
 test("each page's card is its own, unless the page deliberately shares the default", () => {

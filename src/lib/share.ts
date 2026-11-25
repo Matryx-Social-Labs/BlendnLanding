@@ -129,12 +129,23 @@ export function clientIp(headers: Headers): string | null {
   return str(headers.get("x-real-ip")) ?? str(headers.get("x-forwarded-for")?.split(",")[0]);
 }
 
-const API_TIMEOUT_MS = 4000;
+export const API_TIMEOUT_MS = 4000;
 
 /**
- * GET the share API for one id. The proxy headers go only with the secret: without it the API
- * limits Vercel's egress address, and a forwarded client would be ignored anyway.
+ * The proxy headers go only with the secret: without it the API limits Vercel's egress address,
+ * and a forwarded client would be ignored anyway.
  */
+export function proxyHeaders(env: Record<string, string | undefined>, visitor: string | null): Record<string, string> {
+  const headers: Record<string, string> = { accept: "application/json" };
+  const secret = env.SHARE_PROXY_SECRET?.trim();
+  if (secret) {
+    headers["x-share-proxy"] = secret;
+    if (visitor) headers["x-share-client"] = visitor;
+  }
+  return headers;
+}
+
+/** GET the share API for one id. */
 export async function lookup<T>(
   kind: Kind,
   id: string,
@@ -145,15 +156,9 @@ export async function lookup<T>(
   if (!isSegment(id)) return { status: "unavailable" };
   const origin = apiOrigin(env.SHARE_API_ORIGIN);
   if (!origin) return { status: "error" };
-  const headers: Record<string, string> = { accept: "application/json" };
-  const secret = env.SHARE_PROXY_SECRET?.trim();
-  if (secret) {
-    headers["x-share-proxy"] = secret;
-    if (visitor) headers["x-share-client"] = visitor;
-  }
   try {
     const res = await fetcher(`${origin}/api/public/share/${kind}s/${encodeURIComponent(id)}`, {
-      headers,
+      headers: proxyHeaders(env, visitor),
       redirect: "error",
       signal: AbortSignal.timeout(API_TIMEOUT_MS),
     });

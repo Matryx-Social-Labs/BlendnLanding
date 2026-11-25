@@ -16,9 +16,9 @@ test("one applinks entry, for the Blend'n app id", () => {
   assert.deepEqual(aasa.applinks.details[0].appIDs, [APP_ID]);
 });
 
-test("the app opens friend invites, the organiser's event QR, and event and venue share links", () => {
+test("the app opens friend and crew invites, the organiser's event QR, and event and venue share links", () => {
   const paths = aasa.applinks.details[0].components.map((c: { "/": string }) => c["/"]);
-  assert.deepEqual(paths.toSorted(), ["/e/*", "/event/*", "/f/*", "/v/*"]);
+  assert.deepEqual(paths.toSorted(), ["/c/*", "/e/*", "/event/*", "/f/*", "/v/*"]);
 });
 
 test("every component is a path pattern with nothing else that Apple would act on", () => {
