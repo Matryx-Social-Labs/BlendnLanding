@@ -1,7 +1,5 @@
 import React from "react";
-import { ArrowRight } from "lucide-react";
-import AndroidBeta from "@/components/AndroidBeta";
-import { IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
+import GetTheApp from "@/components/GetTheApp";
 import { Highlighter } from "@/components/magicui/highlighter";
 
 // The people photo the site has always opened with, its overlay baked in (public/hero/).
@@ -50,12 +48,10 @@ const Hero = () => (
             className="flex flex-col sm:flex-row sm:items-center gap-4 opacity-0 animate-fade-in"
             style={{ animationDelay: "0.4s" }}
           >
-            <a href={IOS_BETA_URL} {...NEW_TAB} className="cta-primary w-full sm:w-auto">
-              Get the iOS beta
-              <ArrowRight className="cta-arrow ml-2 w-4 h-4" aria-hidden="true" />
-            </a>
-            <AndroidBeta
-              linkClassName="button-secondary w-full sm:w-auto text-center bg-white/70"
+            <GetTheApp
+              arrow
+              primaryClassName="cta-primary w-full sm:w-auto"
+              secondaryClassName="button-secondary w-full sm:w-auto text-center bg-white/70"
               noteClassName="text-sm text-gray-700 text-center sm:text-left"
             />
           </div>

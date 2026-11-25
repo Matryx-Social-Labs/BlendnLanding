@@ -62,7 +62,7 @@ test("the crew keeps what the page shows and nothing else: never the photo", () 
 test("a live link: who asked, the crew, its size, what joining does, and one way in", async () => {
   const { res, html } = await page(ok({}));
   assert.equal(res.status, 200);
-  for (const text of ["Arjun asked you in", ">Nebula</h1>", "Crew of 4", "You&#39;ll see who&#39;s in it once you join. Joining also makes you and Arjun friends.", "Crew links work once and expire after 7 days.", "Get the iOS beta"]) assert.ok(html.includes(text), text);
+  for (const text of ["Arjun asked you in", ">Nebula</h1>", "Crew of 4", "You&#39;ll see who&#39;s in it once you join. Joining also makes you and Arjun friends.", "Crew links work once and expire after 7 days.", "Join the iOS beta"]) assert.ok(html.includes(text), text);
   assert.ok(html.includes(`class="primary" href="blendn://c/${TOKEN}"`));
   assert.equal(html.match(/class="primary"/g)?.length, 1);
   assert.match(html, /<svg [^>]*width="120"/);
@@ -77,7 +77,7 @@ test("a dead link, and a path the app never mints: the one sentence, and no way 
     assert.ok(html.includes("This invite link doesn&#39;t work any more"));
     assert.ok(html.includes("Ask the person who sent it for a new one."));
     assert.ok(!html.includes("blendn://"));
-    assert.ok(html.includes("Get the iOS beta"));
+    assert.ok(html.includes("Join the iOS beta"));
   }
 });
 

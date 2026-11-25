@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { IOS_BETA_URL, NEW_TAB } from '@/lib/betaLinks';
+import { downloadLinks, NEW_TAB } from '@/lib/downloads';
+
+const [best] = downloadLinks();
 
 const UnsubscribeSuccess: React.FC = () => {
   return (
@@ -58,13 +60,15 @@ const UnsubscribeSuccess: React.FC = () => {
         </div>
 
         {/* Additional Info */}
-        <p className="text-sm text-gray-500 mt-6">
-          Changed your mind? You can still{' '}
-          <a href={IOS_BETA_URL} {...NEW_TAB} className="text-purple-600 hover:underline">
-            get the iOS beta
-          </a>
-          .
-        </p>
+        {best && (
+          <p className="text-sm text-gray-500 mt-6">
+            Changed your mind?{' '}
+            <a href={best.url ?? undefined} {...NEW_TAB} className="text-purple-600 hover:underline">
+              {best.label}
+            </a>
+            .
+          </p>
+        )}
       </div>
     </div>
   );

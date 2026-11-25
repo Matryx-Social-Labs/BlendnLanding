@@ -10,5 +10,5 @@
     "types": ["node"],
     "lib": ["ES2023", "DOM"]
   },
-  "include": ["./*.ts", "../src/lib/share.ts", "../src/lib/sharePage.ts", "../src/lib/crew*.ts", "../src/lib/shareCard.ts", "../src/lib/betaLinks.ts"]
+  "include": ["./*.ts", "../src/lib/share.ts", "../src/lib/sharePage.ts", "../src/lib/crew*.ts", "../src/lib/shareCard.ts", "../src/lib/downloads.ts"]
 }

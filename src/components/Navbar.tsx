@@ -4,8 +4,11 @@ import { cn } from "@/lib/utils";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import AndroidBeta from "@/components/AndroidBeta";
-import { IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
+import GetTheApp from "@/components/GetTheApp";
+import { downloadLinks, NEW_TAB } from "@/lib/downloads";
+
+/** The one download pill on wide screens: a store once there is one, else the beta. */
+const [best] = downloadLinks();
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -209,15 +212,13 @@ const Navbar = () => {
 
         {/* Right: CTA (desktop) + Mobile menu button */}
         <div className="flex items-center gap-2">
-          <AndroidBeta
-            linkClassName="hidden xl:inline-flex items-center rounded-full h-9 px-4 text-sm bg-white/70 text-gray-800 hover:bg-white backdrop-blur shadow-sm"
-            noteClassName="hidden xl:inline text-xs text-gray-600 mr-1"
-          />
-          <Button asChild size="sm" className="hidden md:inline-flex rounded-full h-9 px-4 fadeIn stagger-3">
-            <a href={IOS_BETA_URL} {...NEW_TAB}>
-              Get the iOS beta
-            </a>
-          </Button>
+          {best && (
+            <Button asChild size="sm" className="hidden md:inline-flex rounded-full h-9 px-4 fadeIn stagger-3">
+              <a href={best.url ?? undefined} {...NEW_TAB}>
+                {best.label}
+              </a>
+            </Button>
+          )}
           {/* Mobile menu button - top right on mobile */}
           <button
             className="md:hidden text-gray-700 p-3 focus:outline-none rounded-full hover:bg-gray-100 active:bg-gray-200 transition"
@@ -311,20 +312,14 @@ const Navbar = () => {
           >
             Contact
           </a>
-          <a
-            href={IOS_BETA_URL}
-            {...NEW_TAB}
-            className="mt-4 button-primary inline-flex justify-center items-center rounded-full"
+          <GetTheApp
+            primaryClassName="mt-4 button-primary inline-flex justify-center items-center rounded-full"
+            secondaryClassName="button-secondary inline-flex justify-center items-center rounded-full"
+            noteClassName="text-sm text-gray-600"
             onClick={() => {
               setIsMenuOpen(false);
               document.body.style.overflow = '';
             }}
-          >
-            Get the iOS beta
-          </a>
-          <AndroidBeta
-            linkClassName="button-secondary inline-flex justify-center items-center rounded-full"
-            noteClassName="text-sm text-gray-600"
           />
         </nav>
       </div>

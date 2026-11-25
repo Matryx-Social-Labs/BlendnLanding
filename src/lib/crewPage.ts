@@ -5,7 +5,7 @@
 
 import { crewEmblem } from "./crewEmblem.ts";
 import type { CrewInvite } from "./crewLink.ts";
-import { betaLinks, document, openDock, refusal } from "./sharePage.ts";
+import { document, openDock, refusal, storeLinks } from "./sharePage.ts";
 import { escapeHtml as x, type Meta } from "./share.ts";
 
 const CSS = `
@@ -51,7 +51,7 @@ ${openDock(appLink(token))}
 
 /** Every dead link, for every reason. No "Open in Blend'n": it would only end here again. */
 export const deadCrewPage = (meta: Meta) =>
-  page(meta, `${refusal("linkOff", "This invite link doesn&#39;t work any more", "Ask the person who sent it for a new one.")}<div class="dock">${betaLinks()}</div>`);
+  page(meta, `${refusal("linkOff", "This invite link doesn&#39;t work any more", "Ask the person who sent it for a new one.")}<div class="dock">${storeLinks()}</div>`);
 
 /** Our side failed, so nothing is known about the link: it reads as the invite it probably is. */
 export const unknownCrewPage = (token: string, meta: Meta) =>

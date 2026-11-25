@@ -2,8 +2,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Instagram } from "lucide-react";
-import AndroidBeta from "@/components/AndroidBeta";
-import { IOS_BETA_URL, NEW_TAB } from "@/lib/betaLinks";
+import { downloadLinks, NEW_TAB } from "@/lib/downloads";
 import { ORGANIZERS_URL } from "@/lib/links";
 
 const POLICIES = [
@@ -59,17 +58,13 @@ const Footer = () => {
                   FAQ
                 </a>
               </li>
-              <li>
-                <a href={IOS_BETA_URL} {...NEW_TAB} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
-                  Get the iOS beta
-                </a>
-              </li>
-              <li>
-                <AndroidBeta
-                  linkClassName="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors"
-                  noteClassName="block py-1.5 md:py-2 text-gray-500"
-                />
-              </li>
+              {downloadLinks().map((d) => (
+                <li key={d.platform}>
+                  <a href={d.url ?? undefined} {...NEW_TAB} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
+                    {d.label}
+                  </a>
+                </li>
+              ))}
               <li>
                 <a href={ORGANIZERS_URL} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
                   For organizers
