@@ -7,9 +7,9 @@
 //   - scripts/render-og.mjs renders public/og/<image> from design/og/cards.html for each page with a card.
 // No JSX and no "@/" imports, so Node and vite.config.ts can load this as it is.
 import { type Download, downloadState } from "./downloads.ts";
+import { IS_PRODUCTION_SITE, SITE } from "./share.ts";
 
-
-export const SITE = "https://www.blendn.app";
+export { SITE };
 export const DEFAULT_IMAGE = "og-default.png";
 
 export type PageMeta = {
@@ -237,7 +237,7 @@ export function pageHead(page: PageMeta): string {
   const tags = [
     `<title>${escape(page.title)}</title>`,
     `<meta name="description" content="${escape(page.description)}" />`,
-    `<meta name="robots" content="${page.noindex ? "noindex, nofollow" : "index, follow"}" />`,
+    `<meta name="robots" content="${page.noindex || !IS_PRODUCTION_SITE ? "noindex, nofollow" : "index, follow"}" />`,
     page.url && `<link rel="canonical" href="${page.url}" />`,
     `<meta property="og:type" content="website" />`,
     page.url && `<meta property="og:url" content="${page.url}" />`,
