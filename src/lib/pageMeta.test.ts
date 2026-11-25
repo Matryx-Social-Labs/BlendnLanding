@@ -134,17 +134,16 @@ test("every route's file is in the build, and anything else is a real 404: the n
 // The waitlist's Supabase project no longer exists; its emails use Resend's own unsubscribe link (emails/README.md).
 test("the waitlist unsubscribe pages are gone: no page entry, and each old path is a real 404", () => {
   assert.deepEqual(PAGES.filter((page) => page.path.startsWith("/unsubscribe")), []);
-  for (const path of ["/unsubscribe", "/unsubscribe/", "/unsubscribe-success", "/unsubscribe/success"]) assert.equal(served(path), "404.html", path);
+  for (const path of ["/unsubscribe", "/unsubscribe/", "/unsubscribe.html", "/unsubscribe-success", "/unsubscribe-success.html", "/unsubscribe/success"]) assert.equal(served(path), "404.html", path);
 });
 
-test("nothing in src or package.json talks to Supabase", () => {
+test("nothing in src, package.json or the lockfile brings Supabase or the Lovable tagger", () => {
   const self = fileURLToPath(import.meta.url);
-  const mentions = readdirSync(join(ROOT, "src"), { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && join(entry.parentPath, entry.name) !== self)
-    .filter((entry) => /supabase/i.test(readFileSync(join(entry.parentPath, entry.name), "utf8")))
-    .map((entry) => join(entry.parentPath, entry.name).slice(ROOT.length));
+  const mentions = readdirSync(join(ROOT, "src"), { recursive: true, encoding: "utf8" })
+    .map((file) => join("src", file))
+    .filter((file) => join(ROOT, file) !== self && statSync(join(ROOT, file)).isFile() && /supabase/i.test(readFileSync(join(ROOT, file), "utf8")));
   assert.deepEqual(mentions, []);
-  assert.doesNotMatch(readFileSync(join(ROOT, "package.json"), "utf8"), /supabase/i);
+  for (const file of ["package.json", "package-lock.json"]) assert.doesNotMatch(readFileSync(join(ROOT, file), "utf8"), /supabase|lovable-tagger/i, file);
 });
 
 test("each page's card is its own, unless the page deliberately shares the default", () => {

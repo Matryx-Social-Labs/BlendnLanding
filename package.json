@@ -9,7 +9,6 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && vite build --ssr src/prerender.tsx --outDir dist-ssr && node scripts/prerender.mjs",
-    "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "env -u SITE_URL -u SHARE_API_ORIGIN -u VERCEL_ENV node --test src/lib/*.test.ts",
