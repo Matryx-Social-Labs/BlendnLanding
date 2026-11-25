@@ -86,7 +86,7 @@ test("the live preview draws the app's wave, never a match, a like, a price or B
     .filter((f) => /\.(tsx?|css)$/.test(f))
     .map((f) => readFileSync(join(dir, f), "utf8"))
     .join("\n");
-  assert.doesNotMatch(source, /liked each other|said yes|It’s mutual|Never for sale|Blend[’']n\+|PlusScreen|lp-plus|'plus'|PLUS_/);
+  assert.doesNotMatch(source, /liked each other|said yes|say yes|It[’']s mutual|Never for sale|Blend[’']n\+|PlusScreen|lp-plus|'plus'|PLUS_/);
   // The step is still called "match" in code; the words it draws come from copy.ts.
   const words = readFileSync(join(dir, "app-source/copy.ts"), "utf8");
   assert.match(words, /You both waved/);

@@ -1,6 +1,6 @@
 /*
- * Step 4, "Both say yes": the Room's "Everyone here" grid (a like lands on one
- * face), then "It's mutual" (ds/MomentMatch, motion #11: the faces slide in from
+ * Step 4, "Wave. Talk if they wave back.": the Room's "Everyone here" grid (a heart
+ * lands on one face), then "You both waved" (ds/MomentMatch, motion #11: the faces slide in from
  * ±120 pt on `pop` and meet, three hearts arc across, their face bumps to 1.08
  * and settles on `snap`), then the DM with the reveal bar (ds/RevealBar) and the
  * opener (lib/matchOpener), then both shown: the bar goes, the faces become
@@ -108,7 +108,7 @@ export function MatchScreen({ progress, reduced }: { progress: MotionValue<numbe
         </div>
       </div>
 
-      {/* It's mutual. */}
+      {/* You both waved. */}
       <motion.div className="lp-moment" style={{ opacity: scrim }}>
         <div className="lp-moment-faces">
           <motion.span style={{ x: youX }}>
