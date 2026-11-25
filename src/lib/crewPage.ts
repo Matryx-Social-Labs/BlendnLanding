@@ -17,9 +17,12 @@ body{min-height:100vh;background:radial-gradient(420px 420px at 50% 190px,rgba(1
 .face{flex:none;width:24px;height:24px;border-radius:12px;background:#6E62BD;font-weight:700;font-size:12px;line-height:24px;text-align:center}
 .hero h1{font-size:32px;line-height:36px;letter-spacing:-.6px}
 .hero p{margin:0}
+.asked span+span{min-width:0;text-align:left}
+.note{overflow-wrap:anywhere}
 .hero .of{margin-top:-6px;font-size:15px;line-height:20px;color:var(--t2)}
 .hero svg{display:block}
 .lock+.refusal{margin-top:6px}
+.refusal p{text-wrap:balance}
 `;
 
 const page = (meta: Meta, body: string) =>

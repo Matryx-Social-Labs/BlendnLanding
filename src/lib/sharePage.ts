@@ -70,8 +70,8 @@ h1{margin:0;font:700 26px/30px var(--brand);letter-spacing:-.4px;text-wrap:balan
 .row small{display:block;font:400 12px/16px var(--mono);color:var(--t2)}
 .row .i{color:var(--t3);flex:none}
 .dock{display:flex;flex-direction:column;gap:10px;margin-top:4px}
-.primary{height:56px;border-radius:28px;background:var(--fill);display:flex;align-items:center;justify-content:center;font:700 16px/20px var(--brand);color:#fff;text-decoration:none}
-.secondary{height:44px;border-radius:22px;background:var(--surf);display:flex;align-items:center;justify-content:center;font:500 15px/20px var(--brand);color:#fff;text-decoration:none}
+.primary{min-height:56px;padding:8px 16px;text-align:center;border-radius:28px;background:var(--fill);display:flex;align-items:center;justify-content:center;font:700 16px/20px var(--brand);color:#fff;text-decoration:none}
+.secondary{min-height:44px;padding:8px 16px;text-align:center;border-radius:22px;background:var(--surf);display:flex;align-items:center;justify-content:center;font:500 15px/20px var(--brand);color:#fff;text-decoration:none}
 .foot{font:400 14px/20px var(--brand);color:var(--t2);text-align:center;margin:0}
 .small{font-size:12px;line-height:16px;color:var(--t2)}
 .refusal{margin-top:24px;border-radius:24px;background:var(--surf);padding:24px 20px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
