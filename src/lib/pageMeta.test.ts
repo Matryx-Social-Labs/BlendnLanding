@@ -164,3 +164,23 @@ test("every card is a 1200x630 PNG under 300 KB", () => {
     assert.ok(png.length <= MAX_CARD_BYTES, `${image} is ${png.length} bytes`);
   }
 });
+
+test("the home page's JSON-LD uses only the agreed @ids, names no legal entity, and says iOS (seo/16a)", () => {
+  const COMPANY = "https://www.matrixsociallabs.com/#organization"; // the only node with legalName, on matrixsociallabs.com
+  const html = readFileSync(join(dist, "index.html"), "utf8");
+  const nodes: Record<string, unknown>[] = [];
+  const walk = (value: unknown): void => {
+    if (Array.isArray(value)) value.forEach(walk);
+    else if (value && typeof value === "object") {
+      nodes.push(value as Record<string, unknown>);
+      Object.values(value).forEach(walk);
+    }
+  };
+  for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) walk(JSON.parse(json));
+  const ids = new Set(nodes.map((node) => node["@id"]).filter(Boolean));
+  assert.deepEqual([...ids].sort(), [`${SITE}/#app`, `${SITE}/#organization`, COMPANY]);
+  assert.equal(nodes.find((node) => node["@type"] === "MobileApplication")?.["@id"], `${SITE}/#app`);
+  assert.deepEqual(nodes.find((node) => node["@type"] === "Organization")?.parentOrganization, { "@id": COMPANY });
+  assert.deepEqual(nodes.filter((node) => "legalName" in node), []);
+  assert.deepEqual(nodes.filter((node) => "operatingSystem" in node).map((node) => node.operatingSystem), ["iOS"]);
+});
