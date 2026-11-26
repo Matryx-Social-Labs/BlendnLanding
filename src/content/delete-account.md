@@ -72,7 +72,7 @@ We can't take back what other people already have, such as your name if you reve
 | A friend | Me → **Friends** → their name → **⋯** → **Remove friend**. They aren't told. |
 | Your invite link | Me → **Add friends** → **Reset link**. The old link stops working. |
 | A saved event | On the event's page, tap **Saved** at the top. It changes back to **Save**. |
-| An RSVP to an upcoming event | On the event's page, tap **⋯** → **Can't go** (**Can't make it** once its room is open), then confirm. |
+| An RSVP to an upcoming event | On the event's page, tap **⋯** → **Can't go** (**Can't make it** once its room is open, or **Leave waitlist**), then confirm. |
 | Push notifications | Me → **Settings** → **Notification settings** → turn off **Push notifications**. |
 | Anything else | Email privacy@blendn.app. |
 
