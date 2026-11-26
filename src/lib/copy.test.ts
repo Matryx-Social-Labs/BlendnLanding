@@ -95,7 +95,7 @@ test("/privacy, and no other page or llms.txt, says once that we don't look at y
   }
   assert.ok(!llms.includes(NO_APPS_NO_BATTERY), "llms.txt");
   assert.doesNotMatch(llms, /never read your battery/i, "llms.txt");
-  assert.match(text(served.get("/privacy")!), /Last updated: 27 November 2026/);
+  assert.match(text(served.get("/privacy")!), /Last updated:\s+27 November 2026/);
 });
 
 test("the home page leads with the headline and carries the support address", () => {
