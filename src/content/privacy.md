@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 28 September 2026
+Last updated: 27 November 2026
 
 Blend'n is an app for meeting people at real events. At an event you join its room under a pseudonym, and you choose whether and when people learn who you are. This policy explains what we collect, who can see it, how long we keep it and what you can do about it.
 
@@ -269,6 +269,8 @@ These services decide for themselves how they use data, under their own policies
 | Apple TestFlight | It runs the iPhone beta, if you join it |
 
 The app has no advertising or analytics SDKs. We don't collect your advertising ID or track you across other apps.
+
+We don't look at the other apps on your phone, and we don't use your battery level or device details to set prices or rank you.
 
 ## International transfers
 
