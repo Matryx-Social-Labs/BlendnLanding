@@ -250,14 +250,15 @@
  * were laid out against the page instead of the screen: once you scrolled, the
  * header and its menu button were gone. `backwards` shows the first frame from
  * the start (no flash) and lets go when the animation ends, so #top is left with
- * no transform at all. */
+ * no transform at all.
+ *
+ * No opacity: #top holds the hero background, the home page's LCP element, and Chrome does not
+ * count an element at opacity 0 as painted (SCRUM-1427). The page settles by 6px from the first frame. */
 @keyframes app-fade-in {
   from {
-    opacity: 0;
     transform: translateY(6px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
