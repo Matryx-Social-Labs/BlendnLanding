@@ -8,7 +8,7 @@ import type { StepId } from "@/components/live-phone/LivePhone";
 /** The app rebuilt in a phone (src/components/live-phone): its own tokens, words and motion, with invented data. */
 const LIVE_CAPTION = "Interactive preview of the app";
 
-type Step = { key: string; screen: StepId; title: string; body: string; alt: string };
+type Step = { key: string; screen: StepId; title: string; body: string };
 
 const STEPS: Step[] = [
   {
@@ -16,28 +16,24 @@ const STEPS: Step[] = [
     screen: "find",
     title: "Find what’s on",
     body: "The Pulse is a live map of your city tonight, with the places that have something on lit up. Say you’re going, and bring a friend if you like.",
-    alt: "The Pulse in Blend’n: a 3D map of central Bengaluru at night, two buildings lit up where something is on, and “2 live now · 4 on tonight” below.",
   },
   {
     key: "check-in",
     screen: "checkin",
     title: "Check in when you get there",
-    body: "Check in at the event and its room opens to you. Say why you’re out tonight: networking, making friends, dating, or just here for the event.",
-    alt: "The question Blend’n asks after you check in: why do you go out? Networking, making friends, dating, or just here for the event.",
+    body: "Check in at the event and its room opens to you. Say why you’re out tonight: networking, making friends, or just here for the event.",
   },
   {
     key: "room",
     screen: "room",
     title: "Talk to the room",
     body: "Everyone in the room appears under a made-up name. Ask how long the queue is, save someone a seat, find the afters.",
-    alt: "An event room in Blend’n: people under made-up names like Cosmic Panda and Quiet Otter talking about seats and the queue.",
   },
   {
     key: "wave",
     screen: "match",
     title: "Wave. Talk if they wave back.",
     body: "Wave at someone. If they wave back, you can talk one to one, still under your made-up names. You decide if and when to show who you are.",
-    alt: "A wave back in Blend’n: you both waved. Both people are still anonymous and chatting about the night.",
   },
 ];
 

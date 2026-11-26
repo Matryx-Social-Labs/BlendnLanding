@@ -11,7 +11,7 @@ Price: free.
 
 ## How it works
 - Find what's on: the Pulse shows events and places near you tonight.
-- Check in when you get there: the event's room opens to you. You say why you're out: networking, making friends, dating, or just the event.
+- Check in when you get there: the event's room opens to you. You say why you're out: networking, making friends, or just the event.
 - Talk to the room: everyone appears under a made-up name.
 - Wave, and talk if they wave back: you can talk one to one, still anonymous until you choose to show who you are.
 
