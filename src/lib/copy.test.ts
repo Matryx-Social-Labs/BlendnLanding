@@ -69,14 +69,15 @@ test("the home page, /help and llms.txt say wave, never match, and promise no sa
 // D-002: dating is not a reason to be there at 1.0 (the app dropped it in client #637). The question people ask stays,
 // answered "No.". /privacy keeps its dating rows: beta builds still collect them and the server still stores them
 // (SCRUM-1470), and a policy must not under-describe that; seo/12a removes them once a build without them is out.
-const DATING = /\bdating\b|\ba date\b/i;
+const DATING = /\bdating\b|\b(?:a|first) date\b|\bdate night\b/i;
 const DATING_QUESTION = /Is Blend[’']n a dating app\?/g;
-const DATING_HANDED_OFF = ["/privacy"];
 
 test("no page but /privacy and no llms.txt offers dating, apart from asking if Blend'n is a dating app", () => {
   assert.match(text("<h3>Is Blend’n a dating app?</h3>").replace(DATING_QUESTION, ""), /^\s*$/);
+  for (const offer of ["open to dating", "some for a date", "a first date", "date night"]) assert.match(offer, DATING);
+  assert.doesNotMatch("We ask for your date of birth", DATING);
   for (const [path, html] of served) {
-    if (DATING_HANDED_OFF.includes(path)) continue;
+    if (path === "/privacy") continue;
     assert.doesNotMatch(text(html).replace(DATING_QUESTION, ""), DATING, path);
   }
   assert.doesNotMatch(llms, DATING, "llms.txt");
