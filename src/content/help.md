@@ -12,7 +12,7 @@ Blend'n is a free app for nights out in India and Canada. It shows you what's on
 
 ### Is Blend'n a dating app?
 
-No. People use Blend'n for the night itself: to find something to do, and maybe meet someone there. Some are looking for friends, some for a date. You choose what you're there for, and you only ever talk one-to-one with someone when you both want to.
+No. Blend'n is for meeting the people at the event you're already at. People use it for the night itself: to find something to do, and maybe meet someone there. You choose why you're there: networking, making friends, or just the event. You only ever talk one-to-one with someone when you both want to.
 
 ### How does Blend'n know I'm at the event?
 

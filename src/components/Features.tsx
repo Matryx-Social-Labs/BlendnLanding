@@ -165,7 +165,7 @@ const Features = () => {
           <FeatureCard
             icon={<EyeOff className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
             title="Anonymous by default"
-            description={`Made-up names until you choose to reveal. Pick what you’re here for: dating, friends, or networking.`}
+            description={`Made-up names until you choose to reveal. Pick what you’re here for: networking, making friends, or just the event.`}
             index={2}
             className="lg:col-span-2"
           />
