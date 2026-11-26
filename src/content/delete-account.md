@@ -1,16 +1,16 @@
 # Delete your Blend'n account
 
-- **App:** Blend'n
-- **Developer:** Matrix Social Labs (legally Matryx Social Labs Private Limited)
+- **App:** Blend’n: Meet People at Events
+- **Developer:** Matryx Social Labs Private Limited
 
 You can delete your Blend'n account at any time, either in the app or by email.
 
 ## Delete it in the app
 
 1. Open Blend'n and tap the **Me** tab.
-2. Scroll to the bottom and tap **Settings**.
-3. Scroll to **Danger zone** at the bottom and tap **Delete account**.
-4. Tap **Delete**, then tap **Delete My Account**.
+2. Tap **Settings** (the gear at the top right).
+3. Scroll to the bottom and tap **Delete account**.
+4. Tap **Delete account** again, then **Delete my account**. If you sign in with a password, enter it first. If you use Google or Apple, sign in once more when asked.
 
 Your account is deleted straight away, and you're signed out on every device. You can't undo this.
 
@@ -66,14 +66,14 @@ We can't take back what other people already have, such as your name if you reve
 
 | Data | How |
 |---|---|
-| A photo | Me → **Edit profile** → tap the remove button on the photo → **Remove**. This deletes the file too. |
+| A photo | Me → **Edit profile** → tap the remove button on the photo → **Remove photo**. This deletes the file too. |
 | Profile details (bio, job title, school, city, phone, interests, field of work, gender, orientation) | Me → **Edit profile**. Clear the field and save. You can change your name, age and date of birth, but you can't remove them. |
 | A conversation | Open it → **⋮** → **Unmatch** or **End conversation**. It closes for both of you. We keep the messages for safety reviews. You can't delete single messages. |
-| A friend | Me → **Friends** → their name → **Remove friend**. They aren't told. |
+| A friend | Me → **Friends** → their name → **⋯** → **Remove friend**. They aren't told. |
 | Your invite link | Me → **Add friends** → **Reset link**. The old link stops working. |
-| A saved event | Go to the event's page and tap the heart (**Remove from interested events**). |
-| An RSVP to an upcoming event | On the event's page, tap your RSVP again to cancel it. |
-| Push notifications | Me → Settings → turn off **Push notifications**. |
+| A saved event | On the event's page, tap **Saved** at the top. It changes back to **Save**. |
+| An RSVP to an upcoming event | On the event's page, tap **⋯** → **Can't go** (**Can't make it** once its room is open), then confirm. |
+| Push notifications | Me → **Settings** → **Notification settings** → turn off **Push notifications**. |
 | Anything else | Email privacy@blendn.app. |
 
 To complain about how we handled your request, email our grievance officer at grievance@blendn.app.
