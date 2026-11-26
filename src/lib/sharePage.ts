@@ -1,12 +1,13 @@
 // The public event and venue pages (Flow 16 · 16.4–16.5), as one server-rendered HTML string.
 // Dark, mobile-first, read-only: no script that runs (one onload attribute swaps the fonts in; a public event carries its
 // JSON-LD), no cookies, no pixels, no live data, no counts and nobody's name. The page offers "Open in Blend'n", then the same download links as the rest of the site
-// (src/lib/downloads.ts: a store once listed, else the beta, and which stores are still to come).
+// (src/lib/downloads.ts: a store once listed, else the beta, and which stores are still to come). Off production the beta
+// path follows the visitor's platform (D-054), so every page function takes the links the handler built for the request.
 //
 // Every value from the API goes through escapeHtml; ids are SEGMENT-checked before they are put
 // in a link. No JSX and no "@/" imports, so Node and Vercel run it as it is.
 
-import { comingSoon, downloadLinks } from "./downloads.ts";
+import { androidBetaFrom, comingSoon, downloadLinks, downloadState } from "./downloads.ts";
 import {
   ageLabel,
   dateParts,
@@ -14,6 +15,7 @@ import {
   headTags,
   isSegment,
   IS_PRODUCTION_SITE,
+  isProductionSite,
   jsonLd,
   STAGING_BANNER,
   type Kind,
@@ -120,18 +122,31 @@ ${IS_PRODUCTION_SITE ? "" : `<div role="status" class="env">${x(STAGING_BANNER)}
 
 const appLink = (kind: Kind, id: string) => `blendn://${kind}/${id}`;
 
-/** The honest store state: the download links, then the stores still to come. */
-export function storeLinks(): string {
-  const links = downloadLinks().map(
+const ASK_HOST = "Android: ask the host for the testing link";
+
+/**
+ * The honest store state: the download links, then the stores still to come. Production: the same for everyone, as
+ * the rest of the site. Elsewhere (D-054) the beta path follows the visitor's user agent: an iPhone, iPad or iPod gets
+ * the iOS links only, an Android the Android ones only (androidBetaFrom, else ASK_HOST), anything else both.
+ */
+export function storeLinks(ua: string | null = null, env: Record<string, string | undefined> = process.env): string {
+  const production = isProductionSite(env);
+  const ios = !production && /iPhone|iPad|iPod/.test(ua ?? "");
+  const android = !production && !ios && /Android/.test(ua ?? "");
+  // undefined, not null: no variable leaves downloads.ts's own Android beta in place.
+  const androidLink = production ? downloadState("android") : downloadState("android", undefined, androidBetaFrom(env) ?? undefined);
+  const offer = [...(android ? [] : [downloadState("ios")]), ...(ios ? [] : [androidLink])];
+  const links = downloadLinks(offer).map(
     (d, i) => `<a class="secondary" href="${x(d.url ?? "")}" target="_blank" rel="noopener noreferrer">${i === 0 ? "Don&#39;t have Blend&#39;n yet? " : ""}${x(d.label)}</a>`
   );
+  const ask = !production && !ios && !androidLink.url ? `<p class="foot">${ASK_HOST}</p>` : "";
   const note = comingSoon();
-  return links.join("") + (note ? `<p class="foot small">${x(note)}</p>` : "");
+  return links.join("") + ask + (note ? `<p class="foot small">${x(note)}</p>` : "");
 }
 
 /** "Open in Blend'n", then the download links. */
-export const openDock = (href: string) => `<div class="dock"><a class="primary" href="${href}">Open in Blend&#39;n</a>${storeLinks()}</div>`;
-const dock = (kind: Kind, id: string | null) => openDock(id ? appLink(kind, id) : "blendn://");
+export const openDock = (href: string, links = storeLinks()) => `<div class="dock"><a class="primary" href="${href}">Open in Blend&#39;n</a>${links}</div>`;
+const dock = (kind: Kind, id: string | null, links: string) => openDock(id ? appLink(kind, id) : "blendn://", links);
 
 function upcomingList(list: Upcoming[]): string {
   const rows = list
@@ -148,19 +163,19 @@ export function refusal(iconName: string, title: string, body: string): string {
 }
 
 /** The one page for every reason an event or a venue cannot be shown (private, draft, deleted, suspended, unknown). */
-export function unavailablePage(kind: Kind, meta: Meta): string {
+export function unavailablePage(kind: Kind, meta: Meta, links = storeLinks()): string {
   const card =
     kind === "event"
       ? refusal("calendar", "This event isn&#39;t available", "It may be private, or no longer on Blend&#39;n. If someone sent you this, ask them in the app.")
       : refusal("pinOff", "This place isn&#39;t on Blend&#39;n", "The link may be old. Nothing else to see here.");
-  return document(meta, `${card}${dock(kind, null)}`);
+  return document(meta, `${card}${dock(kind, null, links)}`);
 }
 
 /** Our side failed (the API is down or not configured): no claim about the event either way. */
-export function errorPage(kind: Kind, id: string, meta: Meta): string {
+export function errorPage(kind: Kind, id: string, meta: Meta, links = storeLinks()): string {
   const what = kind === "event" ? "an event" : "a place";
   const card = refusal(kind === "event" ? "calendar" : "pinOff", `Someone shared ${what} with you`, "We couldn&#39;t load it just now. Open it in the Blend&#39;n app, or try again in a moment.");
-  return document(meta, `${card}${dock(kind, isSegment(id) ? id : null)}`);
+  return document(meta, `${card}${dock(kind, isSegment(id) ? id : null, links)}`);
 }
 
 /** A public event for search, from the same values eventPage shows: nothing else (no end time, no host). */
@@ -180,7 +195,7 @@ function eventSchema(e: ShareEvent, url: string | null): object {
   };
 }
 
-export function eventPage(e: ShareEvent, meta: Meta): string {
+export function eventPage(e: ShareEvent, meta: Meta, links = storeLinks()): string {
   const d = dateParts(e.startsAt, e.timezone);
   const cover = e.coverUrl
     ? `<div class="cover"><img class="bg" src="${x(e.coverUrl)}" alt="" width="440" height="240" decoding="async"><img class="fg" src="${x(e.coverUrl)}" alt="" width="440" height="240" fetchpriority="high">${e.state === "ended" ? '<div class="dim"></div>' : ""}${e.state === "cancelled" ? '<div class="band">CANCELLED</div>' : ""}</div>`
@@ -208,13 +223,13 @@ export function eventPage(e: ShareEvent, meta: Meta): string {
 <div class="when"><span class="date${e.state === "cancelled" ? " struck" : ""}"><span class="sr">${status}</span>${x(d.line)} ${x(d.zone)}</span><span class="chip" aria-label="Adults ${x(ageLabel(e.minAge))}">${x(ageLabel(e.minAge))}</span></div>
 ${place}
 ${after}
-${dock("event", e.id)}
+${dock("event", e.id, links)}
 <p class="foot">Meet who&#39;s there on the night.</p>
 ${schema}`;
   return document(meta, body);
 }
 
-export function venuePage(v: ShareVenue, meta: Meta): string {
+export function venuePage(v: ShareVenue, meta: Meta, links = storeLinks()): string {
   const sub = [v.typeLabel, [v.area, v.city].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
   const body = `<p class="kicker">VENUE</p>
 <h1 class="venue-name">${x(v.name)}</h1>
@@ -222,7 +237,7 @@ ${sub ? `<p class="quiet" style="margin:0;font-size:15px;line-height:20px">${x(s
 ${v.address ? `<p class="place quiet" style="margin:0;font-size:14px">${icon("pin", 16)}<span>${x(v.address)}</span></p>` : ""}
 <p class="label">Coming up</p>
 ${v.upcoming.length ? upcomingList(v.upcoming) : '<p class="note">Nothing public on the calendar right now.</p>'}
-${dock("venue", v.id)}
+${dock("venue", v.id, links)}
 <p class="foot small">No live data on this page: not who&#39;s here, not how busy.</p>`;
   return document(meta, body);
 }

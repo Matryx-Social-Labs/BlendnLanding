@@ -15,7 +15,9 @@ const PRODUCTION_SITE = "https://www.blendn.app";
  */
 const siteOf = (raw: string | undefined) => raw?.trim().replace(/\/+$/, "") || PRODUCTION_SITE;
 export const SITE = siteOf(process.env.SITE_URL);
-export const IS_PRODUCTION_SITE = SITE === PRODUCTION_SITE;
+/** False on staging (SITE_URL set). Takes the environment so a test can ask for either site. */
+export const isProductionSite = (env: Record<string, string | undefined>) => siteOf(env.SITE_URL) === PRODUCTION_SITE;
+export const IS_PRODUCTION_SITE = isProductionSite(process.env);
 export const STAGING_BANNER = "STAGING BUILD — event, venue and crew pages show staging data, not production.";
 
 /**

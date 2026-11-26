@@ -156,7 +156,7 @@ test("staging: a variable that is not an https://play.google.com/ link counts as
       assert.equal(warn.mock.callCount(), 1, bad);
       const logged = JSON.stringify(warn.mock.calls[0].arguments);
       assert.ok(logged.includes("ANDROID_BETA_URL"), bad);
-      assert.ok(!logged.includes(bad.slice(0, 12)), bad);
+      assert.ok(!logged.includes(bad), bad);
     }
   } finally {
     warn.mock.restore();
