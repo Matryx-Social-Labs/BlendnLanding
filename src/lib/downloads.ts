@@ -48,5 +48,19 @@ export function platformsAnswer(all = ALL()): string {
   return [...all.map((d) => SENTENCE[d.platform][d.state]), ...notYet].join(" ");
 }
 
+/**
+ * Off production only (D-054): the Play testing link for Android visitors, from the ANDROID_BETA_URL environment variable
+ * (Vercel, Preview scope). It is read here because this file is the one place store links come from. Only an
+ * https://play.google.com/ link counts; anything else is unset, and is logged by name, never by value.
+ */
+export function androidBetaFrom(env: Record<string, string | undefined>): string | null {
+  const raw = env.ANDROID_BETA_URL?.trim();
+  if (!raw) return null;
+  const url = URL.parse(raw);
+  if (url?.protocol === "https:" && url.hostname === "play.google.com" && !url.username && !url.password && !url.port) return url.href;
+  console.warn("ANDROID_BETA_URL is not an https://play.google.com/ link: ignored");
+  return null;
+}
+
 /** Download links open in a new tab and send no Referer (the invite page's URL carries a token). */
 export const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" } as const;
