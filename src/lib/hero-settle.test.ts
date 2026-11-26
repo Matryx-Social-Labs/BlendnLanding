@@ -20,3 +20,18 @@ test("the hero photo's wrapper sets no opacity of its own", () => {
   assert.ok(rules.length, "the .hero-photo-settle rule exists");
   for (const rule of rules) assert.doesNotMatch(rule, /opacity/);
 });
+
+// After the photo stopped fading, the LCP element became #hero's CSS background (4.07 s on mobile,
+// 2026-11-26): its preload ran at Low priority and the file was 251 KB of soft gradient.
+import { statSync } from "node:fs";
+import { PAGES, pageHead } from "./pageMeta.ts";
+
+test("the home page preloads the hero background at high priority", () => {
+  const home = PAGES.find((page) => page.path === "/")!;
+  assert.match(pageHead(home), /<link rel="preload" as="image" href="\/Header-background\.webp" fetchpriority="high" \/>/);
+});
+
+test("the hero background stays under 80 KB", () => {
+  const bytes = statSync(new URL("../../public/Header-background.webp", import.meta.url)).size;
+  assert.ok(bytes <= 80 * 1024, `public/Header-background.webp is ${bytes} bytes`);
+});
