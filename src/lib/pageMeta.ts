@@ -246,7 +246,7 @@ export function pageHead(page: PageMeta): string {
     schema && jsonLd(schema),
     ...page.preload.map((image) =>
       typeof image === "string"
-        ? `<link rel="preload" as="image" href="${image}" />`
+        ? `<link rel="preload" as="image" href="${image}" fetchpriority="high" />`
         : `<link rel="preload" as="image" type="${image.type}" imagesrcset="${image.srcset}" imagesizes="${image.sizes}" fetchpriority="high" />`
     ),
   ];
