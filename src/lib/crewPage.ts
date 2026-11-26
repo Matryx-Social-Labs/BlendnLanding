@@ -5,7 +5,7 @@
 
 import { crewEmblem } from "./crewEmblem.ts";
 import type { CrewInvite } from "./crewLink.ts";
-import { document, openDock, refusal, storeLinks } from "./sharePage.ts";
+import { document, openDock, refusal } from "./sharePage.ts";
 import { escapeHtml as x, type Meta } from "./share.ts";
 
 const CSS = `
@@ -33,7 +33,7 @@ const initial = (name: string) => [...new Intl.Segmenter().segment(name)][0].seg
 
 const appLink = (token: string) => `blendn://c/${token}`;
 
-export function crewPage(crew: CrewInvite, token: string, meta: Meta, links = storeLinks()): string {
+export function crewPage(crew: CrewInvite, token: string, meta: Meta, links: string): string {
   const by = x(crew.invitedBy);
   return page(
     meta,
@@ -50,9 +50,9 @@ ${openDock(appLink(token), links)}
 }
 
 /** Every dead link, for every reason. No "Open in Blend'n": it would only end here again. */
-export const deadCrewPage = (meta: Meta, links = storeLinks()) =>
+export const deadCrewPage = (meta: Meta, links: string) =>
   page(meta, `${refusal("linkOff", "This invite link doesn&#39;t work any more", "Ask the person who sent it for a new one.")}<div class="dock">${links}</div>`);
 
 /** Our side failed, so nothing is known about the link: it reads as the invite it probably is. */
-export const unknownCrewPage = (token: string, meta: Meta, links = storeLinks()) =>
+export const unknownCrewPage = (token: string, meta: Meta, links: string) =>
   page(meta, `${refusal("users", "You&#39;ve been asked into a crew", "Open it in Blend&#39;n to see the crew and who asked you.")}${openDock(appLink(token), links)}`);

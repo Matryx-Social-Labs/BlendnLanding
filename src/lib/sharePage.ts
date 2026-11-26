@@ -145,7 +145,7 @@ export function storeLinks(ua: string | null = null, env: Record<string, string 
 }
 
 /** "Open in Blend'n", then the download links. */
-export const openDock = (href: string, links = storeLinks()) => `<div class="dock"><a class="primary" href="${href}">Open in Blend&#39;n</a>${links}</div>`;
+export const openDock = (href: string, links: string) => `<div class="dock"><a class="primary" href="${href}">Open in Blend&#39;n</a>${links}</div>`;
 const dock = (kind: Kind, id: string | null, links: string) => openDock(id ? appLink(kind, id) : "blendn://", links);
 
 function upcomingList(list: Upcoming[]): string {
@@ -163,7 +163,7 @@ export function refusal(iconName: string, title: string, body: string): string {
 }
 
 /** The one page for every reason an event or a venue cannot be shown (private, draft, deleted, suspended, unknown). */
-export function unavailablePage(kind: Kind, meta: Meta, links = storeLinks()): string {
+export function unavailablePage(kind: Kind, meta: Meta, links: string): string {
   const card =
     kind === "event"
       ? refusal("calendar", "This event isn&#39;t available", "It may be private, or no longer on Blend&#39;n. If someone sent you this, ask them in the app.")
@@ -172,7 +172,7 @@ export function unavailablePage(kind: Kind, meta: Meta, links = storeLinks()): s
 }
 
 /** Our side failed (the API is down or not configured): no claim about the event either way. */
-export function errorPage(kind: Kind, id: string, meta: Meta, links = storeLinks()): string {
+export function errorPage(kind: Kind, id: string, meta: Meta, links: string): string {
   const what = kind === "event" ? "an event" : "a place";
   const card = refusal(kind === "event" ? "calendar" : "pinOff", `Someone shared ${what} with you`, "We couldn&#39;t load it just now. Open it in the Blend&#39;n app, or try again in a moment.");
   return document(meta, `${card}${dock(kind, isSegment(id) ? id : null, links)}`);
@@ -229,7 +229,7 @@ ${schema}`;
   return document(meta, body);
 }
 
-export function venuePage(v: ShareVenue, meta: Meta, links = storeLinks()): string {
+export function venuePage(v: ShareVenue, meta: Meta, links: string): string {
   const sub = [v.typeLabel, [v.area, v.city].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
   const body = `<p class="kicker">VENUE</p>
 <h1 class="venue-name">${x(v.name)}</h1>
