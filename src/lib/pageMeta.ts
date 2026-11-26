@@ -179,6 +179,7 @@ const IOS = downloadState("ios");
 const MOBILE_APPLICATION = {
   "@context": "https://schema.org",
   "@type": "MobileApplication",
+  "@id": `${SITE}/#app`,
   name: "Blend'n",
   url: `${SITE}/`,
   description:
