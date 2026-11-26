@@ -24,12 +24,16 @@ test("the hero photo's wrapper sets no opacity of its own", () => {
 
 // After the photo stopped fading, the LCP element became #hero's CSS background (4.07 s on mobile,
 // 2026-11-26): its preload ran at Low priority and the file was 251 KB of soft gradient.
-test("the home page preloads the hero background at high priority", () => {
-  const home = PAGES.find((page) => page.path === "/")!;
-  assert.match(pageHead(home), /<link rel="preload" as="image" href="\/Header-background\.webp" fetchpriority="high" \/>/);
+const background = readFileSync(new URL("../components/Hero.tsx", import.meta.url), "utf8").match(/backgroundImage: 'url\("([^"]+)"\)'/)?.[1];
+
+test("the home page preloads the hero's CSS background, at high priority", () => {
+  assert.ok(background, "Hero.tsx sets a backgroundImage url");
+  const home = PAGES.find((page) => page.path === "/");
+  assert.ok(home, "PAGES has the home page");
+  assert.ok(pageHead(home).includes(`<link rel="preload" as="image" href="${background}" fetchpriority="high" />`));
 });
 
 test("the hero background stays under 80 KB", () => {
-  const bytes = statSync(new URL("../../public/Header-background.webp", import.meta.url)).size;
-  assert.ok(bytes <= 80 * 1024, `public/Header-background.webp is ${bytes} bytes`);
+  const bytes = statSync(new URL(`../../public${background}`, import.meta.url)).size;
+  assert.ok(bytes <= 80 * 1024, `public${background} is ${bytes} bytes`);
 });
