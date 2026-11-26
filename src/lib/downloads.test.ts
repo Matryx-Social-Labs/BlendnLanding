@@ -129,8 +129,8 @@ test("staging, iPhone or iPad: TestFlight only, whatever the variable", async ()
   for (const ua of [UA.iphone, UA.ipad])
     for (const env of [STAGING_ENV, { ...STAGING_ENV, ANDROID_BETA_URL: PLAY_BETA }]) {
       const { html } = await page(env, ua);
-      assert.ok(html.includes("Don&#39;t have Blend&#39;n yet? Join the iOS beta"), ua);
-      assert.ok(!html.includes("play.google.com"), ua);
+      assert.match(html, /href="https:\/\/testflight\.apple\.com\/join\/[^"]+" target="_blank" rel="noopener noreferrer">Don&#39;t have Blend&#39;n yet\? Join the iOS beta/, ua);
+      assert.ok(!html.includes("play.google.com") && !html.includes("Android beta"), ua);
       assert.ok(!html.includes(ASK), ua);
     }
 });
@@ -164,11 +164,28 @@ test("staging: a variable that is not an https://play.google.com/ link counts as
 });
 
 test("staging: share pages are never kept in a shared cache (they differ by user agent); crew pages follow the platform too", async () => {
-  for (const status of [200, 404, 503]) {
-    const env = STAGING_ENV as NodeJS.ProcessEnv;
-    const fetcher = (async () => new Response(status === 200 ? JSON.stringify(event) : "{}", { status })) as unknown as typeof fetch;
-    const res = await sharePage(new Request(`https://staging.blendn.app/api/share?kind=event&id=${EVENT_ID}`, { headers: { "user-agent": UA.android } }), env, fetcher);
-    assert.equal(res.headers.get("cache-control"), "private, no-store", String(status));
+  const venue = { available: true, venue: { id: EVENT_ID, name: "Farmhouse", indexable: true, upcoming: [] } };
+  const warn = mock.method(console, "warn", () => {});
+  try {
+    for (const kind of ["event", "venue"])
+      for (const [status, production] of [[200, "public, max-age=0, s-maxage=60, stale-while-revalidate=600"], [404, "public, max-age=0, s-maxage=60, stale-while-revalidate=600"], [503, "public, max-age=0, s-maxage=10"]] as const) {
+        const body = status === 200 ? JSON.stringify(kind === "event" ? event : venue) : "{}";
+        const fetcher = (async () => new Response(body, { status })) as unknown as typeof fetch;
+        const get = async (env: Record<string, string>) => {
+          const res = await sharePage(new Request(`https://staging.blendn.app/api/share?kind=${kind}&id=${EVENT_ID}`, { headers: { "user-agent": UA.android } }), env as NodeJS.ProcessEnv, fetcher);
+          return { cache: res.headers.get("cache-control"), html: await res.text() };
+        };
+        const staging = await get(STAGING_ENV);
+        assert.equal(staging.cache, "private, no-store", `${kind} ${status}`);
+        assert.ok(staging.html.includes(ASK) && !staging.html.includes("testflight.apple.com"), `${kind} ${status}`);
+        // Production: its own cache on every path, today's links, and a bad variable is never even read.
+        const prod = await get({ ...PRODUCTION_ENV, ANDROID_BETA_URL: "javascript:alert(1)" });
+        assert.equal(prod.cache, production, `${kind} ${status}`);
+        assert.ok(prod.html.includes(TODAY), `${kind} ${status}`);
+      }
+    assert.equal(warn.mock.callCount(), 0);
+  } finally {
+    warn.mock.restore();
   }
   const crew = await page(STAGING_ENV, UA.android, "/api/crew?token=dead");
   assert.equal(crew.res.headers.get("cache-control"), "private, no-store");
