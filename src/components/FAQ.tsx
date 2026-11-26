@@ -18,7 +18,7 @@ const FAQS: { id: string; question: string; answer: string }[] = [
     id: "dating",
     question: "Is Blend’n a dating app?",
     answer:
-      "Not only. Every room starts from a real event, not a feed of profiles, and you choose why you’re out: networking, making friends, dating, or just the event.",
+      "No. Blend’n is for meeting the people at the event you’re already at. Every room starts from a real event, not a feed of profiles, and you choose why you’re out: networking, making friends, or just the event.",
   },
   {
     id: "where",
