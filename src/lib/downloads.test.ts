@@ -1,6 +1,6 @@
 // node --test src/lib/downloads.test.ts
 // Gate 11: every store and beta link on the site reads one config file, with a coming-soon state and a beta path.
-import { test } from "node:test";
+import { mock, test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,6 +8,8 @@ import { fileURLToPath } from "node:url";
 import { comingSoon, downloadLinks, downloadState, platformsAnswer } from "./downloads.ts";
 import { appStoreMeta, pageSchema, PAGES } from "./pageMeta.ts";
 import { storeLinks } from "./sharePage.ts";
+import { handle as sharePage } from "../../api/share.ts";
+import { handle as crewPage } from "../../api/crew.ts";
 
 const STORE = "https://apps.apple.com/app/blendn/id1234567890";
 const PLAY = "https://play.google.com/store/apps/details?id=com.matryxsociallabs.blendn";
@@ -64,4 +66,130 @@ test("no call site reads the raw URLs: every link goes through downloadState", (
   const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !/downloads(\.test)?\.ts$/.test(f));
   const raw = /\b(IOS|ANDROID)_(BETA|STORE)_URL\b|betaLinks\.ts|@\/lib\/betaLinks|testflight\.apple\.com|apps\.apple\.com|play\.google\.com/;
   assert.deepEqual(files.filter((f) => raw.test(readFileSync(join(src, f), "utf8"))), []);
+});
+
+// ── D-054: off production, the beta path follows the visitor's platform (SCRUM-1459) ──
+
+const UA = {
+  android: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+  iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+  ipad: "Mozilla/5.0 (iPad; CPU OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1",
+  desktop: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  whatsapp: "WhatsApp/2.24.22.79 A",
+  none: null,
+} as const;
+const EVENT_ID = "aaf46500-7352-4bdd-85ea-4f037434bfbd";
+const STAGING_ENV = { SITE_URL: "https://staging.blendn.app", SHARE_API_ORIGIN: "https://staging-api.blendn.app" };
+const PRODUCTION_ENV = { SHARE_API_ORIGIN: "https://api.blendn.app" };
+const PLAY_BETA = "https://play.google.com/apps/internaltest/4701234567890?hl=en&x=1";
+const ASK = "Android: ask the host for the testing link";
+/** Today's share-page download links, captured before D-054: production must keep them byte for byte. */
+const TODAY =
+  '<a class="secondary" href="https://testflight.apple.com/join/V4HRASgg" target="_blank" rel="noopener noreferrer">Don&#39;t have Blend&#39;n yet? Join the iOS beta</a><p class="foot small">Coming soon to the App Store and Google Play</p>';
+
+const event = { available: true, event: { id: EVENT_ID, title: "Pilot night", description: "A night.", startsAt: "2026-11-28T08:30:00.000Z", timezone: "Asia/Kolkata", state: "upcoming", indexable: true, minAge: 18, place: { area: "Bengaluru" } } };
+const api = (async () => new Response(JSON.stringify(event), { status: 200, headers: { "content-type": "application/json" } })) as unknown as typeof fetch;
+
+async function page(env: Record<string, string>, ua: string | null, path = `/api/share?kind=event&id=${EVENT_ID}`) {
+  const request = new Request(`https://staging.blendn.app${path}`, { headers: ua ? { "user-agent": ua } : {} });
+  const handle = path.startsWith("/api/crew") ? crewPage : sharePage;
+  const res = await handle(request, env as NodeJS.ProcessEnv, api);
+  return { res, html: await res.text() };
+}
+
+test("production: every user agent, with or without the variable, gets today's links, cache and no Vary", async () => {
+  assert.equal(storeLinks(), TODAY);
+  for (const ua of Object.values(UA)) {
+    assert.equal(storeLinks(ua, { ...PRODUCTION_ENV, ANDROID_BETA_URL: PLAY_BETA }), TODAY, String(ua));
+    const { res, html } = await page({ ...PRODUCTION_ENV, ANDROID_BETA_URL: PLAY_BETA }, ua);
+    const { html: plain } = await page(PRODUCTION_ENV, UA.desktop);
+    assert.equal(html, plain, String(ua));
+    assert.ok(html.includes(TODAY), String(ua));
+    assert.equal(res.headers.get("cache-control"), "public, max-age=0, s-maxage=60, stale-while-revalidate=600");
+    assert.equal(res.headers.get("vary"), null);
+  }
+});
+
+test("staging, Android, no variable: the plain line, and no TestFlight or Play link", async () => {
+  const { html } = await page(STAGING_ENV, UA.android);
+  assert.ok(html.includes(`<p class="foot">${ASK}</p>`));
+  assert.ok(!html.includes("testflight.apple.com"));
+  assert.ok(!html.includes("play.google.com"));
+  assert.ok(html.includes("Coming soon to the App Store and Google Play"));
+});
+
+test("staging, Android, variable set: the Play link (escaped), no TestFlight, no plain line", async () => {
+  const { html } = await page({ ...STAGING_ENV, ANDROID_BETA_URL: PLAY_BETA }, UA.android);
+  assert.ok(html.includes(`href="${PLAY_BETA.replace("&", "&amp;")}" target="_blank" rel="noopener noreferrer">Don&#39;t have Blend&#39;n yet? Join the Android beta</a>`));
+  assert.ok(!html.includes("testflight.apple.com"));
+  assert.ok(!html.includes(ASK));
+});
+
+test("staging, iPhone or iPad: TestFlight only, whatever the variable", async () => {
+  for (const ua of [UA.iphone, UA.ipad])
+    for (const env of [STAGING_ENV, { ...STAGING_ENV, ANDROID_BETA_URL: PLAY_BETA }]) {
+      const { html } = await page(env, ua);
+      assert.match(html, /href="https:\/\/testflight\.apple\.com\/join\/[^"]+" target="_blank" rel="noopener noreferrer">Don&#39;t have Blend&#39;n yet\? Join the iOS beta/, ua);
+      assert.ok(!html.includes("play.google.com") && !html.includes("Android beta"), ua);
+      assert.ok(!html.includes(ASK), ua);
+    }
+});
+
+test("staging, desktop, link-preview bots and no user agent: both, and the card's tags", async () => {
+  for (const ua of [UA.desktop, UA.whatsapp, UA.none]) {
+    const unset = (await page(STAGING_ENV, ua)).html;
+    assert.ok(unset.includes("Join the iOS beta") && unset.includes(ASK), String(ua));
+    const set = (await page({ ...STAGING_ENV, ANDROID_BETA_URL: PLAY_BETA }, ua)).html;
+    assert.ok(set.includes("Join the iOS beta") && set.includes("Join the Android beta") && !set.includes(ASK), String(ua));
+    for (const tag of ["og:title", "og:description", "og:image"]) assert.ok(set.includes(`<meta property="${tag}" content=`), `${ua} ${tag}`);
+  }
+});
+
+test("staging: a variable that is not an https://play.google.com/ link counts as unset and is logged by name only", async () => {
+  const warn = mock.method(console, "warn", () => {});
+  try {
+    for (const bad of ["http://play.google.com/apps/internaltest/1", "javascript:alert(1)", "https://evil.example/play.google.com", "https://play.google.com.evil.example/x", "https://u:p@play.google.com/x", "https://play.google.com:8443/x", "not a url"]) {
+      warn.mock.resetCalls();
+      const { html } = await page({ ...STAGING_ENV, ANDROID_BETA_URL: bad }, UA.android);
+      assert.ok(html.includes(ASK), bad);
+      assert.ok(!html.includes("Join the Android beta"), bad);
+      assert.equal(warn.mock.callCount(), 1, bad);
+      const logged = JSON.stringify(warn.mock.calls[0].arguments);
+      assert.ok(logged.includes("ANDROID_BETA_URL"), bad);
+      assert.ok(!logged.includes(bad), bad);
+    }
+  } finally {
+    warn.mock.restore();
+  }
+});
+
+test("staging: share pages are never kept in a shared cache (they differ by user agent); crew pages follow the platform too", async () => {
+  const venue = { available: true, venue: { id: EVENT_ID, name: "Farmhouse", indexable: true, upcoming: [] } };
+  const warn = mock.method(console, "warn", () => {});
+  try {
+    for (const kind of ["event", "venue"])
+      for (const [status, production] of [[200, "public, max-age=0, s-maxage=60, stale-while-revalidate=600"], [404, "public, max-age=0, s-maxage=60, stale-while-revalidate=600"], [503, "public, max-age=0, s-maxage=10"]] as const) {
+        const body = status === 200 ? JSON.stringify(kind === "event" ? event : venue) : "{}";
+        const fetcher = (async () => new Response(body, { status })) as unknown as typeof fetch;
+        const get = async (env: Record<string, string>) => {
+          const res = await sharePage(new Request(`https://staging.blendn.app/api/share?kind=${kind}&id=${EVENT_ID}`, { headers: { "user-agent": UA.android } }), env as NodeJS.ProcessEnv, fetcher);
+          return { cache: res.headers.get("cache-control"), html: await res.text() };
+        };
+        const staging = await get(STAGING_ENV);
+        assert.equal(staging.cache, "private, no-store", `${kind} ${status}`);
+        assert.ok(staging.html.includes(ASK) && !staging.html.includes("testflight.apple.com"), `${kind} ${status}`);
+        // Production: its own cache on every path, today's links, and a bad variable is never even read.
+        const prod = await get({ ...PRODUCTION_ENV, ANDROID_BETA_URL: "javascript:alert(1)" });
+        assert.equal(prod.cache, production, `${kind} ${status}`);
+        assert.ok(prod.html.includes(TODAY), `${kind} ${status}`);
+      }
+    assert.equal(warn.mock.callCount(), 0);
+  } finally {
+    warn.mock.restore();
+  }
+  const crew = await page(STAGING_ENV, UA.android, "/api/crew?token=dead");
+  assert.equal(crew.res.headers.get("cache-control"), "private, no-store");
+  assert.ok(crew.html.includes(ASK) && !crew.html.includes("testflight.apple.com"));
+  const crewIphone = await page(STAGING_ENV, UA.iphone, "/api/crew?token=dead");
+  assert.ok(crewIphone.html.includes("Join the iOS beta") && !crewIphone.html.includes(ASK));
 });
