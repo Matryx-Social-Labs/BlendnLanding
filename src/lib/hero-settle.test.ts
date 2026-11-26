@@ -5,7 +5,8 @@
 // The photo settles in by scale alone and is visible from the first frame.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
+import { PAGES, pageHead } from "./pageMeta.ts";
 
 const css = readFileSync(new URL("../index.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
@@ -23,9 +24,6 @@ test("the hero photo's wrapper sets no opacity of its own", () => {
 
 // After the photo stopped fading, the LCP element became #hero's CSS background (4.07 s on mobile,
 // 2026-11-26): its preload ran at Low priority and the file was 251 KB of soft gradient.
-import { statSync } from "node:fs";
-import { PAGES, pageHead } from "./pageMeta.ts";
-
 test("the home page preloads the hero background at high priority", () => {
   const home = PAGES.find((page) => page.path === "/")!;
   assert.match(pageHead(home), /<link rel="preload" as="image" href="\/Header-background\.webp" fetchpriority="high" \/>/);
