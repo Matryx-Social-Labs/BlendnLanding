@@ -83,6 +83,21 @@ test("no page but /privacy and no llms.txt offers dating, apart from asking if B
   assert.doesNotMatch(llms, DATING, "llms.txt");
 });
 
+// D-031: the narrow promise, in the privacy policy only; the store listing waits for the lawyer (SCRUM-1157). Never
+// "we never read your battery": the crash reporter (Sentry) includes battery level in its reports.
+const NO_APPS_NO_BATTERY =
+  "We don't look at the other apps on your phone, and we don't use your battery level or device details to set prices or rank you.";
+
+test("/privacy, and no other page or llms.txt, says once that we don't look at your apps or price by battery", () => {
+  for (const [path, html] of served) {
+    assert.equal(text(html).split(NO_APPS_NO_BATTERY).length - 1, path === "/privacy" ? 1 : 0, path);
+    assert.doesNotMatch(text(html), /never read your battery/i, path);
+  }
+  assert.ok(!llms.includes(NO_APPS_NO_BATTERY), "llms.txt");
+  assert.doesNotMatch(llms, /never read your battery/i, "llms.txt");
+  assert.match(text(served.get("/privacy")!), /Last updated: 27 November 2026/);
+});
+
 test("the home page leads with the headline and carries the support address", () => {
   const home = served.get("/")!;
   const h1 = home.match(/<h1[\s>][\s\S]*?<\/h1>/)?.[0] ?? "";
