@@ -37,3 +37,11 @@ test("the hero background stays under 80 KB", () => {
   const bytes = statSync(new URL(`../../public${background}`, import.meta.url)).size;
   assert.ok(bytes <= 80 * 1024, `public${background} is ${bytes} bytes`);
 });
+
+// #top (src/pages/Index.tsx) wraps the whole home page, background included: a fade from 0 there holds
+// LCP the same way (render delay 0.9-1.9 s on the PR #33 preview).
+test("the page wrapper's fade-in starts visible: its first keyframe sets no opacity", () => {
+  const from = css.match(/@keyframes app-fade-in\s*\{\s*(?:from|0%)\s*\{([^}]*)\}/);
+  assert.ok(from, "the app-fade-in keyframes start with from or 0%");
+  assert.doesNotMatch(from[1], /opacity/);
+});
