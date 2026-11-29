@@ -2,6 +2,7 @@ import React from "react";
 import { Link, useParams } from "react-router-dom";
 import { Link2, ShieldCheck, UserPlus } from "lucide-react";
 import GetTheApp from "@/components/GetTheApp";
+import { offerFor } from "@/lib/downloads";
 
 /**
  * https://www.blendn.app/f/<token> — a friend invite, for anyone who opened it
@@ -32,6 +33,9 @@ const FriendInvite: React.FC = () => {
   // Only the shape the app issues goes into the deep link; anything else
   // still gets the page, just not a link built from it.
   const valid = /^[A-Za-z0-9_-]{22}$/.test(token);
+  // Off production the beta path follows the visitor, as on the share pages (D-054). This page is never prerendered
+  // (src/prerender.tsx), so the browser's user agent is there on the first render.
+  const offer = offerFor(typeof navigator === "undefined" ? null : navigator.userAgent, __BETA_PATH__);
 
   return (
     <main
@@ -75,6 +79,7 @@ const FriendInvite: React.FC = () => {
             primaryClassName="group flex w-full items-center justify-center rounded-full border border-white bg-[#F97316] hover:bg-[#EA6A10] px-6 py-4 text-sm font-bold text-[#0D0C0C] sm:w-auto"
             secondaryClassName="button-secondary w-full bg-white/70 text-center sm:w-auto"
             noteClassName="text-sm text-gray-600"
+            offer={offer}
           />
           {valid ? (
             <a href={`blendn://f/${token}`} className="button-secondary w-full bg-white/70 text-center sm:w-auto">

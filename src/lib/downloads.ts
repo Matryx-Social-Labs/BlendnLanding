@@ -62,6 +62,25 @@ export function androidBetaFrom(env: Record<string, string | undefined>): string
   return null;
 }
 
+/** What a build knows about the beta path: production is one page for everyone; elsewhere the Android link, if any. */
+export type BetaPath = { production: boolean; androidBeta: string | null };
+export const betaPathFrom = (env: Record<string, string | undefined>, production: boolean): BetaPath => ({
+  production,
+  androidBeta: production ? null : androidBetaFrom(env),
+});
+
+/**
+ * The downloads to offer one visitor. Production: every platform, the same for everyone. Elsewhere (D-054) an iPhone,
+ * iPad or iPod gets iOS only, an Android Android only (its beta from the build, else none), anything else both.
+ */
+export function offerFor(ua: string | null, { production, androidBeta }: BetaPath): Download[] {
+  const ios = !production && /iPhone|iPad|iPod/.test(ua ?? "");
+  const android = !production && !ios && /Android/.test(ua ?? "");
+  // undefined, not null: no link leaves the Android beta above in place.
+  const androidLink = downloadState("android", undefined, androidBeta ?? undefined);
+  return [...(android ? [] : [downloadState("ios")]), ...(ios ? [] : [androidLink])];
+}
+
 /**
  * A Google Play listing link carrying an install referrer (seo/21), which Play hands the app on its first launch. Only a
  * listing passes one on: the testing opt-in link, TestFlight and the App Store are returned as they are.

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { comingSoon, downloadLinks, downloadState, platformsAnswer } from "./downloads.ts";
+import { comingSoon, downloadLinks, downloadState, offerFor, platformsAnswer } from "./downloads.ts";
 import { appStoreMeta, pageSchema, PAGES } from "./pageMeta.ts";
 import { storeLinks } from "./sharePage.ts";
 import { handle as sharePage } from "../../api/share.ts";
@@ -193,4 +193,18 @@ test("staging: share pages are never kept in a shared cache (they differ by user
   assert.ok(crew.html.includes(ASK) && !crew.html.includes("testflight.apple.com"));
   const crewIphone = await page(STAGING_ENV, UA.iphone, "/api/crew?token=dead");
   assert.ok(crewIphone.html.includes("Join the iOS beta") && !crewIphone.html.includes(ASK));
+});
+
+// seo/10 (SCRUM-738): the one rule both the share pages and the static friend invite use to pick a visitor's beta path.
+test("offerFor: off production a platform gets its own beta only; production and unknown browsers get both", () => {
+  const beta = "https://play.google.com/apps/internaltest/4701234567890";
+  const staging = { production: false, androidBeta: beta };
+  const platforms = (ua: string | null, path = staging) => offerFor(ua, path).map((d) => `${d.platform}:${d.url}`);
+  const ios = `ios:${downloadState("ios").url}`;
+  assert.deepEqual(platforms(UA.iphone), [ios]);
+  assert.deepEqual(platforms(UA.ipad), [ios]);
+  assert.deepEqual(platforms("Mozilla/5.0 (iPhone; Android-ish webview)"), [ios], "an iPhone UA naming Android is still an iPhone");
+  assert.deepEqual(platforms(UA.android), [`android:${beta}`]);
+  assert.deepEqual(platforms(null), [ios, `android:${beta}`]);
+  assert.deepEqual(platforms(UA.android, { production: true, androidBeta: null }), [ios, `android:${downloadState("android").url}`]);
 });
