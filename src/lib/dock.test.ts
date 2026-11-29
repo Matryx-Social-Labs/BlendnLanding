@@ -41,17 +41,18 @@ const CONFIGS = [
 const json = (status: number, body: unknown) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
 const EVENT = { available: true, event: { id: ID, title: "A Carnatic Vocal Evening", startsAt: "2026-12-05T13:30:00.000Z", timezone: "Asia/Kolkata", state: "upcoming", indexable: true, minAge: 18, place: { area: "Bengaluru" } } };
 const VENUE = { available: true, venue: { id: ID, name: "Chowdiah Memorial Hall", indexable: true, upcoming: [] } };
+const DEAD = { success: false, errorCode: "NOT_FOUND", reasonCode: "INVITE_UNAVAILABLE" };
 const CREW = { success: true, data: { name: "Nebula", emblemSeed: "915144f67a81cebb", size: 4, invitedBy: { name: "Arjun" } } };
-/** Every server-rendered page a share link can land on: found, gone, and our side failing. */
+/** Every server-rendered page a share link can land on: found, gone, and our side failing. Only a dead crew link has no app link. */
 const PAGES = [
   ...(["event", "venue"] as const).flatMap((kind) => [
-    { name: `${kind} found`, path: `/api/share?kind=${kind}&id=${ID}`, api: json(200, kind === "event" ? EVENT : VENUE) },
-    { name: `${kind} unavailable`, path: `/api/share?kind=${kind}&id=${ID}`, api: json(404, {}) },
-    { name: `${kind} failed`, path: `/api/share?kind=${kind}&id=${ID}`, api: json(503, {}) },
+    { name: `${kind} found`, path: `/api/share?kind=${kind}&id=${ID}`, api: json(200, kind === "event" ? EVENT : VENUE), app: true },
+    { name: `${kind} unavailable`, path: `/api/share?kind=${kind}&id=${ID}`, api: json(404, {}), app: true },
+    { name: `${kind} failed`, path: `/api/share?kind=${kind}&id=${ID}`, api: json(503, {}), app: true },
   ]),
-  { name: "crew live", path: `/api/crew?token=${TOKEN}`, api: json(200, CREW) },
-  { name: "crew dead", path: `/api/crew?token=${TOKEN}`, api: json(404, {}) },
-  { name: "crew failed", path: `/api/crew?token=${TOKEN}`, api: json(500, {}) },
+  { name: "crew live", path: `/api/crew?token=${TOKEN}`, api: json(200, CREW), app: true },
+  { name: "crew dead", path: `/api/crew?token=${TOKEN}`, api: json(404, DEAD), app: false },
+  { name: "crew failed", path: `/api/crew?token=${TOKEN}`, api: json(500, {}), app: true },
 ];
 
 async function render(path: string, api: typeof fetch, env: object, ua: string): Promise<string> {
@@ -60,17 +61,19 @@ async function render(path: string, api: typeof fetch, env: object, ua: string):
   return res.text();
 }
 
-const amp = (s: string) => s.replaceAll("&", "&amp;");
+const amp = (s: string) => s.replace(/&/g, "&amp;");
 const hrefs = (html: string, cls: string) => [...html.matchAll(new RegExp(`<a class="${cls}" href="([^"]*)"`, "g"))].map((m) => m[1]);
 
 /** The rule, on one page: one filled button and it installs, or none at all; the app link second, as a secondary. */
-function assertDock(html: string, first: string | null, label: string) {
+function assertDock(html: string, first: string | null, app: boolean, label: string) {
   const primaries = hrefs(html, "primary");
+  assert.equal(html.match(/class="primary"/g)?.length ?? 0, primaries.length, `${label}: every filled button is an <a class="primary" href>`);
   if (first) assert.deepEqual(primaries, [amp(first)], `${label}: the one filled button is the download link`);
   else assert.deepEqual(primaries, [], `${label}: nothing to install, so no filled button`);
   assert.ok(!html.includes(`class="primary" href="blendn:`), `${label}: never a filled blendn:// button`);
   assert.ok(!html.includes("Don&#39;t have Blend&#39;n yet?"), `${label}: no "Don't have Blend'n yet?" before a link that already comes first`);
   const open = html.indexOf('href="blendn://');
+  assert.equal(open !== -1, app, `${label}: the app link is there unless the link is dead`);
   if (open !== -1) {
     assert.match(html.slice(html.lastIndexOf("<a ", open)), /^<a class="secondary" href="blendn:\/\/[^"]*">Already have Blend&#39;n\? Open it<\/a>/, `${label}: the app link is a secondary`);
     if (first) assert.ok(html.indexOf('class="primary"') < open, `${label}: the download link comes before the app link`);
@@ -82,7 +85,7 @@ for (const config of CONFIGS)
   for (const [platform, ua] of Object.entries(UA))
     test(`${config.name}, ${platform}: every share page leads with the download link, never blendn://`, async () => {
       const first = config.first[platform as keyof typeof UA];
-      for (const p of PAGES) assertDock(await render(p.path, p.api, config.env, ua), first, p.name);
+      for (const p of PAGES) assertDock(await render(p.path, p.api, config.env, ua), first, p.app, p.name);
     });
 
 test("staging Android with no Play link: the plain line stays, the app link is a secondary, no filled button", async () => {
@@ -93,9 +96,10 @@ test("staging Android with no Play link: the plain line stays, the app link is a
 });
 
 // The friend invite (/f/<token>) is the React site's page, the same for every visitor: render it as the browser builds it.
-let friend = "";
-const out = mkdtempSync(join(ROOT, "node_modules", ".dock-test-"));
+let friend: (token: string) => string;
+let out = "";
 before(async () => {
+  out = mkdtempSync(join(ROOT, "node_modules", ".dock-test-"));
   const file = join(out, "friend.mjs");
   await build({
     entryPoints: [join(ROOT, "src/pages/FriendInvite.tsx")],
@@ -109,14 +113,18 @@ before(async () => {
     plugins: [{ name: "at-alias", setup: (b) => b.onResolve({ filter: /^@\// }, (a) => b.resolve(`./${a.path.slice(2)}`, { resolveDir: join(ROOT, "src"), kind: a.kind })) }],
   });
   const { default: FriendInvite } = await import(pathToFileURL(file).href);
-  friend = renderToStaticMarkup(
-    createElement(MemoryRouter, { initialEntries: [`/f/${TOKEN}`] }, createElement(Routes, null, createElement(Route, { path: "/f/:token", element: createElement(FriendInvite) }))),
-  );
+  friend = (token) =>
+    renderToStaticMarkup(
+      createElement(MemoryRouter, { initialEntries: [`/f/${token}`] }, createElement(Routes, null, createElement(Route, { path: "/f/:token", element: createElement(FriendInvite) }))),
+    );
 });
-after(() => rmSync(out, { recursive: true, force: true }));
+after(() => out && rmSync(out, { recursive: true, force: true }));
+
+const actionsOf = (html: string) => [...html.matchAll(/<a href="([^"]*)"[^>]*class="([^"]*)"[^>]*>(.*?)<\/a>/g)].filter((m) => m[1] !== "/");
 
 test("friend invite: the download link is the filled button, then the app link, then what to do after installing", () => {
-  const actions = [...friend.matchAll(/<a href="([^"]*)"[^>]*class="([^"]*)"[^>]*>(.*?)<\/a>/g)].filter((m) => m[1] !== "/");
+  const html = friend(TOKEN);
+  const actions = actionsOf(html);
   assert.equal(actions[0]?.[1], TESTFLIGHT, "the first action installs");
   assert.match(actions[0][2], /bg-\[#F97316\]/, "and it is the filled one");
   const open = actions.findIndex((m) => m[1].startsWith("blendn://"));
@@ -124,6 +132,15 @@ test("friend invite: the download link is the filled button, then the app link, 
   assert.equal(actions[open][1], `blendn://f/${TOKEN}`);
   assert.match(actions[open][2], /button-secondary/);
   assert.match(actions[open][3], /^Already have Blend’n\? Open it/);
-  assert.ok(!friend.includes("Don’t have Blend’n yet?"));
-  assert.ok(friend.includes("Installed Blend’n? Open this link again and it opens in the app."));
+  assert.ok(!html.includes("Don’t have Blend’n yet?"));
+  assert.ok(html.includes("Installed Blend’n? Open this link again and it opens in the app."));
+});
+
+test("friend invite with a token the app never mints: still the filled download link, and no app link or reopen line", () => {
+  const html = friend("nope");
+  const [first] = actionsOf(html);
+  assert.equal(first?.[1], TESTFLIGHT);
+  assert.match(first[2], /bg-\[#F97316\]/, "and it is the filled one");
+  assert.ok(!html.includes("blendn://"));
+  assert.ok(!html.includes("Installed Blend’n?"));
 });

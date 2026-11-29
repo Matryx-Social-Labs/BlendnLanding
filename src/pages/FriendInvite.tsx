@@ -2,7 +2,6 @@ import React from "react";
 import { Link, useParams } from "react-router-dom";
 import { Link2, ShieldCheck, UserPlus } from "lucide-react";
 import GetTheApp from "@/components/GetTheApp";
-import { downloadLinks } from "@/lib/downloads";
 
 /**
  * https://www.blendn.app/f/<token> — a friend invite, for anyone who opened it
@@ -73,7 +72,6 @@ const FriendInvite: React.FC = () => {
         >
           {/* Only someone without the app sees this page, so the way to install leads (seo/10a). */}
           <GetTheApp
-            arrow
             primaryClassName="group flex w-full items-center justify-center rounded-full border border-white bg-[#F97316] hover:bg-[#EA6A10] px-6 py-4 text-sm font-bold text-[#0D0C0C] sm:w-auto"
             secondaryClassName="button-secondary w-full bg-white/70 text-center sm:w-auto"
             noteClassName="text-sm text-gray-600"
@@ -84,7 +82,7 @@ const FriendInvite: React.FC = () => {
             </a>
           ) : null}
         </div>
-        {valid && downloadLinks().length > 0 ? (
+        {valid ? (
           <p className="mt-3 text-sm text-gray-600">Installed Blend’n? Open this link again and it opens in the app.</p>
         ) : null}
 
