@@ -7,7 +7,7 @@
 // Every value from the API goes through escapeHtml; ids are SEGMENT-checked before they are put
 // in a link. No JSX and no "@/" imports, so Node and Vercel run it as it is.
 
-import { androidBetaFrom, comingSoon, downloadLinks, downloadState, withPlayReferrer } from "./downloads.ts";
+import { betaPathFrom, comingSoon, downloadLinks, offerFor, withPlayReferrer } from "./downloads.ts";
 import {
   ageLabel,
   dateParts,
@@ -151,16 +151,12 @@ export type StoreLinks = { html: string; installable: boolean; source: Source | 
  */
 export function storeLinks(ua: string | null = null, env: Record<string, string | undefined> = process.env, arrival: Arrival | null = null): StoreLinks {
   const production = isProductionSite(env);
-  const ios = !production && /iPhone|iPad|iPod/.test(ua ?? "");
-  const android = !production && !ios && /Android/.test(ua ?? "");
-  // undefined, not null: no variable leaves downloads.ts's own Android beta in place.
-  const androidLink = production ? downloadState("android") : downloadState("android", undefined, androidBetaFrom(env) ?? undefined);
-  const offer = [...(android ? [] : [downloadState("ios")]), ...(ios ? [] : [androidLink])];
+  const offer = offerFor(ua, betaPathFrom(env, production));
   const referrer = installReferrer(arrival);
   const links = downloadLinks(offer).map(
     (d, i) => `<a class="${i === 0 ? "primary" : "secondary"}" href="${x(withPlayReferrer(d.url ?? "", referrer))}" target="_blank" rel="noopener noreferrer">${x(d.label)}</a>`
   );
-  const ask = !production && !ios && !androidLink.url ? `<p class="foot">${ASK_HOST}</p>` : "";
+  const ask = !production && offer.some((d) => d.platform === "android" && !d.url) ? `<p class="foot">${ASK_HOST}</p>` : "";
   const note = comingSoon();
   return { html: links.join("") + ask + (note ? `<p class="foot small">${x(note)}</p>` : ""), installable: links.length > 0, source: arrival?.source ?? null };
 }
