@@ -62,5 +62,16 @@ export function androidBetaFrom(env: Record<string, string | undefined>): string
   return null;
 }
 
+/**
+ * A Google Play listing link carrying an install referrer (seo/21), which Play hands the app on its first launch. Only a
+ * listing passes one on: the testing opt-in link, TestFlight and the App Store are returned as they are.
+ */
+export function withPlayReferrer(url: string, referrer: string | null): string {
+  const play = URL.parse(url);
+  if (!referrer || play?.origin !== "https://play.google.com" || play.pathname !== "/store/apps/details") return url;
+  play.searchParams.set("referrer", referrer);
+  return play.href;
+}
+
 /** Download links open in a new tab and send no Referer (the invite page's URL carries a token). */
 export const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" } as const;
