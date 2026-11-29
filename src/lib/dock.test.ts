@@ -14,11 +14,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { handle as sharePage } from "../../api/share.ts";
 import { handle as crewPage } from "../../api/crew.ts";
+import { downloadState } from "./downloads.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const ID = "3d90533f-24c5-4d98-8a78-b44150a7b7b4";
 const TOKEN = "AbCdEfGhIjKlMnOpQrStU_";
-const TESTFLIGHT = "https://testflight.apple.com/join/V4HRASgg";
+/** The iOS link from the one config (TestFlight today, the App Store once listed). */
+const TESTFLIGHT = downloadState("ios").url!;
+/** A Play testing link, as the staging ANDROID_BETA_URL variable carries it (this file is exempt from the raw-URL check for it). */
 const PLAY = "https://play.google.com/apps/internaltest/4701234567890";
 const OPEN = "Already have Blend&#39;n? Open it";
 const INSTALLED = "Installed Blend&#39;n? Open this link again and it opens in the app.";
