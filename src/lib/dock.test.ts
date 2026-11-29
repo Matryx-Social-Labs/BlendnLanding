@@ -9,6 +9,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { loadConfigFromFile } from "vite";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -182,3 +183,11 @@ for (const c of CONFIGS)
       if (c.name === "staging, Play link set" && ua === "desktop") assert.ok(html.includes(PLAY), "a desktop visitor is offered both");
       assert.ok(html.indexOf(want) < html.indexOf(`blendn://f/${TOKEN}`), "the app link still comes after it");
     });
+
+// The static page reads __BETA_PATH__ at render and is never prerendered, so a build without the define would throw on
+// /f/<token>: pin that vite.config.ts defines it from the same rule the share pages use.
+test("vite.config.ts bakes the build's beta path in as __BETA_PATH__", async () => {
+  const loaded = await loadConfigFromFile({ command: "build", mode: "production" }, join(ROOT, "vite.config.ts"), ROOT, "silent");
+  const define = loaded?.config.define ?? {};
+  assert.deepEqual(JSON.parse(String(define.__BETA_PATH__)), betaPathFrom(process.env, isProductionSite(process.env)));
+});
