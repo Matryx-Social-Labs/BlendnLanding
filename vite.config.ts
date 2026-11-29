@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { INDEXED, PAGES, pageHead } from "./src/lib/pageMeta.ts";
 import { assertSite, IS_PRODUCTION_SITE, SITE, STAGING_BANNER } from "./src/lib/share.ts";
+import { betaPathFrom } from "./src/lib/downloads.ts";
 
 const PLACEHOLDER = "<!--page-head-->";
 
@@ -50,7 +51,11 @@ assertSite(process.env);
 // https://vitejs.dev/config/
 export default defineConfig({
   // The yellow bar (src/components/EnvBanner.tsx), baked in at build: empty in production.
-  define: { __ENV_BANNER__: JSON.stringify(IS_PRODUCTION_SITE ? "" : STAGING_BANNER) },
+  // The static friend invite's beta path (src/pages/FriendInvite.tsx): production one for all, staging its Play link.
+  define: {
+    __ENV_BANNER__: JSON.stringify(IS_PRODUCTION_SITE ? "" : STAGING_BANNER),
+    __BETA_PATH__: JSON.stringify(betaPathFrom(process.env, IS_PRODUCTION_SITE)),
+  },
   server: {
     host: "::",
     port: 8080,
