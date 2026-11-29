@@ -5,7 +5,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { handle as sharePage } from "../../api/share.ts";
-import { playReferrer, sourceOf } from "./sharePage.ts";
+import { withPlayReferrer } from "./downloads.ts";
+import { installReferrer, sourceOf } from "./sharePage.ts";
 
 const ID = "3d90533f-24c5-4d98-8a78-b44150a7b7b4";
 const STORE = "https://play.google.com/store/apps/details?id=com.matryxsociallabs.blendn";
@@ -46,16 +47,18 @@ test("no source, or one the server does not know: the app link is bare and the v
 test("the Play testing link is never given a referrer (only a Play Store install carries one)", async () => {
   const { html } = await page("&s=door");
   assert.ok(html.includes(`href="${TESTING}"`));
-  assert.ok(!html.includes("referrer"));
+  assert.ok(!html.includes("referrer="));
 });
 
 test("a Play Store link gets the referrer the app reads: link=e/<id>, then the source", () => {
-  assert.equal(playReferrer(STORE, { kind: "event", id: ID, source: "door" }), `${STORE}&referrer=link%3De%2F${ID}%26s%3Ddoor`);
-  assert.equal(playReferrer(STORE, { kind: "venue", id: ID, source: null }), `${STORE}&referrer=link%3Dv%2F${ID}`);
-  for (const other of [TESTING, "https://testflight.apple.com/join/abc", "https://apps.apple.com/app/blendn/id1"])
-    assert.equal(playReferrer(other, { kind: "event", id: ID, source: "door" }), other, other);
-  assert.equal(playReferrer(STORE, { kind: "event", id: "../x", source: "door" }), STORE);
-  assert.equal(playReferrer(STORE, null), STORE);
+  const door = installReferrer({ kind: "event", id: ID, source: "door" });
+  assert.equal(door, `link=e/${ID}&s=door`);
+  assert.equal(withPlayReferrer(STORE, door), `${STORE}&referrer=link%3De%2F${ID}%26s%3Ddoor`);
+  assert.equal(withPlayReferrer(STORE, installReferrer({ kind: "venue", id: ID, source: null })), `${STORE}&referrer=link%3Dv%2F${ID}`);
+  for (const other of [TESTING, "https://testflight.apple.com/join/abc", "https://apps.apple.com/app/blendn/id1"]) assert.equal(withPlayReferrer(other, door), other, other);
+  assert.equal(installReferrer({ kind: "event", id: "../x", source: "door" }), null);
+  assert.equal(installReferrer(null), null);
+  assert.equal(withPlayReferrer(STORE, null), STORE);
 });
 
 test("production keeps the per-URL public cache: a tagged page is its own URL, so it is never served for another", async () => {

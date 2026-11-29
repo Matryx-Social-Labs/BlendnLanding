@@ -7,7 +7,7 @@
 // Every value from the API goes through escapeHtml; ids are SEGMENT-checked before they are put
 // in a link. No JSX and no "@/" imports, so Node and Vercel run it as it is.
 
-import { androidBetaFrom, comingSoon, downloadLinks, downloadState } from "./downloads.ts";
+import { androidBetaFrom, comingSoon, downloadLinks, downloadState, withPlayReferrer } from "./downloads.ts";
 import {
   ageLabel,
   dateParts,
@@ -120,31 +120,49 @@ ${IS_PRODUCTION_SITE ? "" : `<div role="status" class="env">${x(STAGING_BANNER)}
 </html>`;
 }
 
-const appLink = (kind: Kind, id: string) => `blendn://${kind}/${id}`;
+/** The source tags insights/02's server accepts (admin lib/product-events.ts ACQUISITION_SOURCES): door QR, host link, invite, web, guest share. */
+const SOURCES = ["door", "link", "invite", "web", "share"] as const;
+export type Source = (typeof SOURCES)[number];
+
+/** The source a page passes on: its ?s= when the server knows it, exactly as written, else none. Anything else is dropped, never echoed. */
+export const sourceOf = (raw: string | null): Source | null => (SOURCES.find((s) => s === raw) ?? null);
+
+/** The page a visitor arrived on, and the source that brought them (seo/21). */
+export type Arrival = { kind: Kind; id: string; source: Source | null };
+
+const appLink = (kind: Kind, id: string, source: Source | null) => `blendn://${kind}/${id}${source ? `?s=${source}` : ""}`;
+
+/**
+ * The install referrer a Play Store install hands the app on its first launch (client lib/arrivalLink.ts reads link=e/<id>
+ * or v/<id>; client/25 reads the source after it), or null without a valid id. withPlayReferrer puts it on Play Store links only.
+ */
+export const installReferrer = (arrival: Arrival | null): string | null =>
+  arrival && isSegment(arrival.id) ? `link=${arrival.kind === "event" ? "e" : "v"}/${arrival.id}${arrival.source ? `&s=${arrival.source}` : ""}` : null;
 
 const ASK_HOST = "Android: ask the host for the testing link";
 
-/** The download half of a share page's dock, for one visitor, and whether it holds a link to install from. */
-export type StoreLinks = { html: string; installable: boolean };
+/** The download half of a share page's dock, for one visitor: whether it holds a link to install from, and the source to pass on. */
+export type StoreLinks = { html: string; installable: boolean; source: Source | null };
 
 /**
  * The honest store state: the download links (the first one filled), then the stores still to come. Production: the same
  * for everyone, as the rest of the site. Elsewhere (D-054) the beta path follows the visitor's user agent: an iPhone, iPad
  * or iPod gets the iOS links only, an Android the Android ones only (androidBetaFrom, else ASK_HOST), anything else both.
  */
-export function storeLinks(ua: string | null = null, env: Record<string, string | undefined> = process.env): StoreLinks {
+export function storeLinks(ua: string | null = null, env: Record<string, string | undefined> = process.env, arrival: Arrival | null = null): StoreLinks {
   const production = isProductionSite(env);
   const ios = !production && /iPhone|iPad|iPod/.test(ua ?? "");
   const android = !production && !ios && /Android/.test(ua ?? "");
   // undefined, not null: no variable leaves downloads.ts's own Android beta in place.
   const androidLink = production ? downloadState("android") : downloadState("android", undefined, androidBetaFrom(env) ?? undefined);
   const offer = [...(android ? [] : [downloadState("ios")]), ...(ios ? [] : [androidLink])];
+  const referrer = installReferrer(arrival);
   const links = downloadLinks(offer).map(
-    (d, i) => `<a class="${i === 0 ? "primary" : "secondary"}" href="${x(d.url ?? "")}" target="_blank" rel="noopener noreferrer">${x(d.label)}</a>`
+    (d, i) => `<a class="${i === 0 ? "primary" : "secondary"}" href="${x(withPlayReferrer(d.url ?? "", referrer))}" target="_blank" rel="noopener noreferrer">${x(d.label)}</a>`
   );
   const ask = !production && !ios && !androidLink.url ? `<p class="foot">${ASK_HOST}</p>` : "";
   const note = comingSoon();
-  return { html: links.join("") + ask + (note ? `<p class="foot small">${x(note)}</p>` : ""), installable: links.length > 0 };
+  return { html: links.join("") + ask + (note ? `<p class="foot small">${x(note)}</p>` : ""), installable: links.length > 0, source: arrival?.source ?? null };
 }
 
 /**
@@ -157,7 +175,7 @@ export const openDock = (href: string | null, links: StoreLinks) =>
       ? `<a class="secondary" href="${href}">Already have Blend&#39;n? Open it</a>${links.installable ? '<p class="foot small">Installed Blend&#39;n? Open this link again and it opens in the app.</p>' : ""}`
       : ""
   }</div>`;
-const dock = (kind: Kind, id: string | null, links: StoreLinks) => openDock(id ? appLink(kind, id) : "blendn://", links);
+const dock = (kind: Kind, id: string | null, links: StoreLinks) => openDock(id ? appLink(kind, id, links.source) : "blendn://", links);
 
 function upcomingList(list: Upcoming[]): string {
   const rows = list

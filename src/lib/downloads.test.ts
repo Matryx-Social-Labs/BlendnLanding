@@ -99,9 +99,9 @@ async function page(env: Record<string, string>, ua: string | null, path = `/api
 }
 
 test("production: every user agent, with or without the variable, gets today's links, cache and no Vary", async () => {
-  assert.deepEqual(storeLinks(), { html: TODAY, installable: true });
+  assert.deepEqual(storeLinks(), { html: TODAY, installable: true, source: null });
   for (const ua of Object.values(UA)) {
-    assert.deepEqual(storeLinks(ua, { ...PRODUCTION_ENV, ANDROID_BETA_URL: PLAY_BETA }), { html: TODAY, installable: true }, String(ua));
+    assert.deepEqual(storeLinks(ua, { ...PRODUCTION_ENV, ANDROID_BETA_URL: PLAY_BETA }), { html: TODAY, installable: true, source: null }, String(ua));
     const { res, html } = await page({ ...PRODUCTION_ENV, ANDROID_BETA_URL: PLAY_BETA }, ua);
     const { html: plain } = await page(PRODUCTION_ENV, UA.desktop);
     assert.equal(html, plain, String(ua));
