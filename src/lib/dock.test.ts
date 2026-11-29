@@ -14,7 +14,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { handle as sharePage } from "../../api/share.ts";
 import { handle as crewPage } from "../../api/crew.ts";
-import { downloadState } from "./downloads.ts";
+import { betaPathFrom, downloadState } from "./downloads.ts";
+import { isProductionSite } from "./share.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const ID = "3d90533f-24c5-4d98-8a78-b44150a7b7b4";
@@ -95,28 +96,48 @@ test("staging Android with no Play link: the plain line stays, the app link is a
   assert.ok(!html.includes('class="primary"'));
 });
 
-// The friend invite (/f/<token>) is the React site's page, the same for every visitor: render it as the browser builds it.
-let friend: (token: string) => string;
+// The friend invite (/f/<token>) is the React site's static page: render it as the browser builds it, once per
+// configuration (vite.config.ts bakes __BETA_PATH__ in at build, as the deploy does) and for a given browser.
+type Friend = (token: string, ua?: string) => string;
+const friends = new Map<string, Friend>();
+let friend: Friend;
 let out = "";
+const asBrowser = (ua: string | undefined, render: () => string) => {
+  if (ua === undefined) return render();
+  const saved = Object.getOwnPropertyDescriptor(globalThis, "navigator")!;
+  Object.defineProperty(globalThis, "navigator", { value: { userAgent: ua }, configurable: true });
+  try {
+    return render();
+  } finally {
+    Object.defineProperty(globalThis, "navigator", saved);
+  }
+};
 before(async () => {
   out = mkdtempSync(join(ROOT, "node_modules", ".dock-test-"));
-  const file = join(out, "friend.mjs");
-  await build({
-    entryPoints: [join(ROOT, "src/pages/FriendInvite.tsx")],
-    outfile: file,
-    bundle: true,
-    format: "esm",
-    platform: "node",
-    jsx: "automatic",
-    packages: "external",
-    logLevel: "error",
-    plugins: [{ name: "at-alias", setup: (b) => b.onResolve({ filter: /^@\// }, (a) => b.resolve(`./${a.path.slice(2)}`, { resolveDir: join(ROOT, "src"), kind: a.kind })) }],
-  });
-  const { default: FriendInvite } = await import(pathToFileURL(file).href);
-  friend = (token) =>
-    renderToStaticMarkup(
-      createElement(MemoryRouter, { initialEntries: [`/f/${token}`] }, createElement(Routes, null, createElement(Route, { path: "/f/:token", element: createElement(FriendInvite) }))),
+  for (const c of CONFIGS) {
+    const file = join(out, `friend-${friends.size}.mjs`);
+    await build({
+      entryPoints: [join(ROOT, "src/pages/FriendInvite.tsx")],
+      outfile: file,
+      bundle: true,
+      format: "esm",
+      platform: "node",
+      jsx: "automatic",
+      packages: "external",
+      logLevel: "error",
+      define: { __BETA_PATH__: JSON.stringify(betaPathFrom(c.env, isProductionSite(c.env))) },
+      plugins: [{ name: "at-alias", setup: (b) => b.onResolve({ filter: /^@\// }, (a) => b.resolve(`./${a.path.slice(2)}`, { resolveDir: join(ROOT, "src"), kind: a.kind })) }],
+    });
+    const { default: FriendInvite } = await import(pathToFileURL(file).href);
+    friends.set(c.name, (token, ua) =>
+      asBrowser(ua, () =>
+        renderToStaticMarkup(
+          createElement(MemoryRouter, { initialEntries: [`/f/${token}`] }, createElement(Routes, null, createElement(Route, { path: "/f/:token", element: createElement(FriendInvite) }))),
+        ),
+      ),
     );
+  }
+  friend = friends.get("production")!;
 });
 after(() => out && rmSync(out, { recursive: true, force: true }));
 
@@ -144,3 +165,20 @@ test("friend invite with a token the app never mints: still the filled download 
   assert.ok(!html.includes("blendn://"));
   assert.ok(!html.includes("Installed Blend’n?"));
 });
+
+// seo/10 drive (SCRUM-738): on staging an Android visitor to /f/<token> was offered a filled "Join the iOS beta". The
+// friend page now follows the visitor's platform exactly as the share pages do, and production stays one page for all.
+for (const c of CONFIGS)
+  for (const ua of ["iphone", "android", "desktop"] as const)
+    test(`friend invite, ${c.name}, ${ua}: the filled button is the same first link the share pages offer`, () => {
+      const html = friends.get(c.name)!(TOKEN, UA[ua]);
+      const filled = actionsOf(html).filter((m) => /bg-\[#F97316\]/.test(m[2]));
+      const want = c.first[ua];
+      if (want === null) return assert.equal(filled.length, 0, "nothing to install, so no filled button");
+      assert.equal(filled.length, 1);
+      assert.equal(filled[0][1], want);
+      if (!/^production/.test(c.name) && ua === "android") assert.ok(!html.includes(TESTFLIGHT), "no iOS link for Android");
+      if (!/^production/.test(c.name) && ua === "iphone") assert.ok(!html.includes("play.google.com"), "no Play link for iPhone");
+      if (c.name === "staging, Play link set" && ua === "desktop") assert.ok(html.includes(PLAY), "a desktop visitor is offered both");
+      assert.ok(html.indexOf(want) < html.indexOf(`blendn://f/${TOKEN}`), "the app link still comes after it");
+    });
