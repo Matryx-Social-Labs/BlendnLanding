@@ -64,7 +64,7 @@ test("share pages lead with the first download link, filled, offer every other o
 
 test("no call site reads the raw URLs: every link goes through downloadState", () => {
   const src = fileURLToPath(new URL("..", import.meta.url));
-  const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !/(downloads(\.test)?|dock\.test)\.ts$/.test(f));
+  const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !/(downloads(\.test)?|dock\.test|source\.test)\.ts$/.test(f));
   const raw = /\b(IOS|ANDROID)_(BETA|STORE)_URL\b|betaLinks\.ts|@\/lib\/betaLinks|testflight\.apple\.com|apps\.apple\.com|play\.google\.com/;
   assert.deepEqual(files.filter((f) => raw.test(readFileSync(join(src, f), "utf8"))), []);
 });
@@ -99,9 +99,9 @@ async function page(env: Record<string, string>, ua: string | null, path = `/api
 }
 
 test("production: every user agent, with or without the variable, gets today's links, cache and no Vary", async () => {
-  assert.deepEqual(storeLinks(), { html: TODAY, installable: true });
+  assert.deepEqual(storeLinks(), { html: TODAY, installable: true, source: null });
   for (const ua of Object.values(UA)) {
-    assert.deepEqual(storeLinks(ua, { ...PRODUCTION_ENV, ANDROID_BETA_URL: PLAY_BETA }), { html: TODAY, installable: true }, String(ua));
+    assert.deepEqual(storeLinks(ua, { ...PRODUCTION_ENV, ANDROID_BETA_URL: PLAY_BETA }), { html: TODAY, installable: true, source: null }, String(ua));
     const { res, html } = await page({ ...PRODUCTION_ENV, ANDROID_BETA_URL: PLAY_BETA }, ua);
     const { html: plain } = await page(PRODUCTION_ENV, UA.desktop);
     assert.equal(html, plain, String(ua));

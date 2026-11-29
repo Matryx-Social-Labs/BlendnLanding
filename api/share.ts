@@ -2,7 +2,7 @@
 // event and venue pages, with per-event link-preview tags, rendered on the server so a crawler
 // that runs no script still reads them. See src/lib/share.ts.
 import { clientIp, eventMeta, isProductionSite, lookup, unavailableMeta, venueMeta, type Kind, type ShareEvent, type ShareVenue } from "../src/lib/share.ts";
-import { errorPage, eventPage, storeLinks, unavailablePage, venuePage } from "../src/lib/sharePage.ts";
+import { errorPage, eventPage, sourceOf, storeLinks, unavailablePage, venuePage } from "../src/lib/sharePage.ts";
 
 /** An answer the API gave, cached as long as it caches it (s-maxage=60) and served stale while revalidating. */
 const FOUND = "public, max-age=0, s-maxage=60, stale-while-revalidate=600";
@@ -28,7 +28,8 @@ export async function handle(request: Request, env: NodeJS.ProcessEnv = process.
   const kind: Kind = url.searchParams.get("kind") === "venue" ? "venue" : "event";
   const id = url.searchParams.get("id") ?? "";
   const origin = url.origin;
-  const links = storeLinks(request.headers.get("user-agent"), env);
+  // ?s= (the door QR, a host's link) rides on to the app and a Play install. The page is cached per URL, query included.
+  const links = storeLinks(request.headers.get("user-agent"), env, { kind, id, source: sourceOf(url.searchParams.get("s")) });
   const page = (body: string, cache: string, noindex: boolean) => html(body, isProductionSite(env) ? cache : PER_VISITOR, noindex);
   try {
     const found = await lookup<ShareEvent | ShareVenue>(kind, id, env, clientIp(request.headers), fetcher);
