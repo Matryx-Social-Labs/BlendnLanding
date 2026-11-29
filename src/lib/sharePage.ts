@@ -1,7 +1,7 @@
 // The public event and venue pages (Flow 16 · 16.4–16.5), as one server-rendered HTML string.
 // Dark, mobile-first, read-only: no script that runs (one onload attribute swaps the fonts in; a public event carries its
-// JSON-LD), no cookies, no pixels, no live data, no counts and nobody's name. The page offers "Open in Blend'n", then the same download links as the rest of the site
-// (src/lib/downloads.ts: a store once listed, else the beta, and which stores are still to come). Off production the beta
+// JSON-LD), no cookies, no pixels, no live data, no counts and nobody's name. The page offers the same download links as the rest of the site
+// (src/lib/downloads.ts: a store once listed, else the beta, and which stores are still to come), then "Open it" for app holders. Off production the beta
 // path follows the visitor's platform (D-054), so every page function takes the links the handler built for the request.
 //
 // Every value from the API goes through escapeHtml; ids are SEGMENT-checked before they are put
@@ -124,12 +124,15 @@ const appLink = (kind: Kind, id: string) => `blendn://${kind}/${id}`;
 
 const ASK_HOST = "Android: ask the host for the testing link";
 
+/** The download half of a share page's dock, for one visitor, and whether it holds a link to install from. */
+export type StoreLinks = { html: string; installable: boolean };
+
 /**
- * The honest store state: the download links, then the stores still to come. Production: the same for everyone, as
- * the rest of the site. Elsewhere (D-054) the beta path follows the visitor's user agent: an iPhone, iPad or iPod gets
- * the iOS links only, an Android the Android ones only (androidBetaFrom, else ASK_HOST), anything else both.
+ * The honest store state: the download links (the first one filled), then the stores still to come. Production: the same
+ * for everyone, as the rest of the site. Elsewhere (D-054) the beta path follows the visitor's user agent: an iPhone, iPad
+ * or iPod gets the iOS links only, an Android the Android ones only (androidBetaFrom, else ASK_HOST), anything else both.
  */
-export function storeLinks(ua: string | null = null, env: Record<string, string | undefined> = process.env): string {
+export function storeLinks(ua: string | null = null, env: Record<string, string | undefined> = process.env): StoreLinks {
   const production = isProductionSite(env);
   const ios = !production && /iPhone|iPad|iPod/.test(ua ?? "");
   const android = !production && !ios && /Android/.test(ua ?? "");
@@ -137,16 +140,24 @@ export function storeLinks(ua: string | null = null, env: Record<string, string 
   const androidLink = production ? downloadState("android") : downloadState("android", undefined, androidBetaFrom(env) ?? undefined);
   const offer = [...(android ? [] : [downloadState("ios")]), ...(ios ? [] : [androidLink])];
   const links = downloadLinks(offer).map(
-    (d, i) => `<a class="secondary" href="${x(d.url ?? "")}" target="_blank" rel="noopener noreferrer">${i === 0 ? "Don&#39;t have Blend&#39;n yet? " : ""}${x(d.label)}</a>`
+    (d, i) => `<a class="${i === 0 ? "primary" : "secondary"}" href="${x(d.url ?? "")}" target="_blank" rel="noopener noreferrer">${x(d.label)}</a>`
   );
   const ask = !production && !ios && !androidLink.url ? `<p class="foot">${ASK_HOST}</p>` : "";
   const note = comingSoon();
-  return links.join("") + ask + (note ? `<p class="foot small">${x(note)}</p>` : "");
+  return { html: links.join("") + ask + (note ? `<p class="foot small">${x(note)}</p>` : ""), installable: links.length > 0 };
 }
 
-/** "Open in Blend'n", then the download links. */
-export const openDock = (href: string, links: string) => `<div class="dock"><a class="primary" href="${href}">Open in Blend&#39;n</a>${links}</div>`;
-const dock = (kind: Kind, id: string | null, links: string) => openDock(id ? appLink(kind, id) : "blendn://", links);
+/**
+ * The page is only seen without the app (universal links and App Links take app holders straight in), so the way to
+ * install leads and blendn:// comes second (seo/10a). No app link (null) on a page it would only bring back to.
+ */
+export const openDock = (href: string | null, links: StoreLinks) =>
+  `<div class="dock">${links.html}${
+    href
+      ? `<a class="secondary" href="${href}">Already have Blend&#39;n? Open it</a>${links.installable ? '<p class="foot small">Installed Blend&#39;n? Open this link again and it opens in the app.</p>' : ""}`
+      : ""
+  }</div>`;
+const dock = (kind: Kind, id: string | null, links: StoreLinks) => openDock(id ? appLink(kind, id) : "blendn://", links);
 
 function upcomingList(list: Upcoming[]): string {
   const rows = list
@@ -163,7 +174,7 @@ export function refusal(iconName: string, title: string, body: string): string {
 }
 
 /** The one page for every reason an event or a venue cannot be shown (private, draft, deleted, suspended, unknown). */
-export function unavailablePage(kind: Kind, meta: Meta, links: string): string {
+export function unavailablePage(kind: Kind, meta: Meta, links: StoreLinks): string {
   const card =
     kind === "event"
       ? refusal("calendar", "This event isn&#39;t available", "It may be private, or no longer on Blend&#39;n. If someone sent you this, ask them in the app.")
@@ -172,7 +183,7 @@ export function unavailablePage(kind: Kind, meta: Meta, links: string): string {
 }
 
 /** Our side failed (the API is down or not configured): no claim about the event either way. */
-export function errorPage(kind: Kind, id: string, meta: Meta, links: string): string {
+export function errorPage(kind: Kind, id: string, meta: Meta, links: StoreLinks): string {
   const what = kind === "event" ? "an event" : "a place";
   const card = refusal(kind === "event" ? "calendar" : "pinOff", `Someone shared ${what} with you`, "We couldn&#39;t load it just now. Open it in the Blend&#39;n app, or try again in a moment.");
   return document(meta, `${card}${dock(kind, isSegment(id) ? id : null, links)}`);
@@ -229,7 +240,7 @@ ${schema}`;
   return document(meta, body);
 }
 
-export function venuePage(v: ShareVenue, meta: Meta, links: string): string {
+export function venuePage(v: ShareVenue, meta: Meta, links: StoreLinks): string {
   const sub = [v.typeLabel, [v.area, v.city].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
   const body = `<p class="kicker">VENUE</p>
 <h1 class="venue-name">${x(v.name)}</h1>
