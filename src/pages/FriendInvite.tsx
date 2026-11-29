@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, Link2, ShieldCheck, UserPlus } from "lucide-react";
+import { Link2, ShieldCheck, UserPlus } from "lucide-react";
 import GetTheApp from "@/components/GetTheApp";
 
 /**
@@ -70,22 +70,21 @@ const FriendInvite: React.FC = () => {
           className="mt-8 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row opacity-0 animate-fade-in"
           style={{ animationDelay: "0.7s" }}
         >
-          {valid ? (
-            <a
-              href={`blendn://f/${token}`}
-              className="group flex w-full items-center justify-center rounded-full border border-white bg-[#F97316] hover:bg-[#EA6A10] px-6 py-4 text-sm font-bold text-[#0D0C0C] sm:w-auto"
-            >
-              Open in Blend&apos;n
-              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </a>
-          ) : null}
+          {/* Only someone without the app sees this page, so the way to install leads (seo/10a). */}
           <GetTheApp
-            lead="Don’t have Blend’n yet?"
-            primaryClassName="button-secondary w-full bg-white/70 text-center sm:w-auto"
+            primaryClassName="group flex w-full items-center justify-center rounded-full border border-white bg-[#F97316] hover:bg-[#EA6A10] px-6 py-4 text-sm font-bold text-[#0D0C0C] sm:w-auto"
             secondaryClassName="button-secondary w-full bg-white/70 text-center sm:w-auto"
             noteClassName="text-sm text-gray-600"
           />
+          {valid ? (
+            <a href={`blendn://f/${token}`} className="button-secondary w-full bg-white/70 text-center sm:w-auto">
+              Already have Blend’n? Open it
+            </a>
+          ) : null}
         </div>
+        {valid ? (
+          <p className="mt-3 text-sm text-gray-600">Installed Blend’n? Open this link again and it opens in the app.</p>
+        ) : null}
 
         <ul className="mt-12 grid w-full gap-3 text-left sm:grid-cols-3">
           {STEPS.map(({ icon: Icon, title, body }) => (

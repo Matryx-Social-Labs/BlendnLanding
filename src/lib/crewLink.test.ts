@@ -64,8 +64,10 @@ test("a live link: who asked, the crew, its size, what joining does, and one way
   const { res, html } = await page(ok({}));
   assert.equal(res.status, 200);
   for (const text of ["Arjun asked you in", ">Nebula</h1>", "Crew of 4", "You&#39;ll see who&#39;s in it once you join. Joining also makes you and Arjun friends.", "Crew links work once and expire after 7 days.", downloadLinks()[0].label]) assert.ok(html.includes(text), text);
-  assert.ok(html.includes(`class="primary" href="blendn://c/${TOKEN}"`));
+  // The download link is the one filled button; the app link is second (seo/10a).
+  assert.ok(html.includes(`<a class="primary" href="${downloadLinks()[0].url}"`));
   assert.equal(html.match(/class="primary"/g)?.length, 1);
+  assert.ok(html.includes(`<a class="secondary" href="blendn://c/${TOKEN}">Already have Blend&#39;n? Open it</a>`));
   assert.match(html, /<svg [^>]*width="120"/);
   assert.ok(!html.includes("users/x.jpg"));
   assert.ok(!/<script/.test(html));
@@ -78,7 +80,8 @@ test("a dead link, and a path the app never mints: the one sentence, and no way 
     assert.ok(html.includes("This invite link doesn&#39;t work any more"));
     assert.ok(html.includes("Ask the person who sent it for a new one."));
     assert.ok(!html.includes("blendn://"));
-    assert.ok(html.includes(`Don&#39;t have Blend&#39;n yet? ${downloadLinks()[0].label}`));
+    assert.ok(html.includes(`<a class="primary" href="${downloadLinks()[0].url}" target="_blank" rel="noopener noreferrer">${downloadLinks()[0].label}</a>`));
+    assert.ok(!html.includes("Installed Blend&#39;n?"), "no line about reopening a link that is dead");
   }
 });
 

@@ -51,11 +51,12 @@ test("the App Store banner and the app's download link exist only once the App S
   assert.equal("downloadUrl" in (pageSchema(PAGES.find((p) => p.path === "/")!) ?? {}), listed);
 });
 
-test("share pages lead with Blend'n's name, offer every download link and say which stores are still to come", () => {
-  const html = storeLinks();
+test("share pages lead with the first download link, filled, offer every other one and say which stores are still to come", () => {
+  const { html, installable } = storeLinks();
   const [first, ...rest] = downloadLinks();
-  assert.ok(html.includes(`href="${first.url}" target="_blank" rel="noopener noreferrer">Don&#39;t have Blend&#39;n yet? ${first.label}`));
-  for (const d of rest) assert.ok(html.includes(`>${d.label}</a>`), d.label);
+  assert.ok(html.startsWith(`<a class="primary" href="${first.url}" target="_blank" rel="noopener noreferrer">${first.label}</a>`));
+  assert.ok(installable);
+  for (const d of rest) assert.ok(html.includes(`<a class="secondary" href="${d.url}" target="_blank" rel="noopener noreferrer">${d.label}</a>`), d.label);
   const note = comingSoon();
   if (note) assert.ok(html.includes(note));
   else assert.ok(!html.includes("Coming soon"));
@@ -63,7 +64,7 @@ test("share pages lead with Blend'n's name, offer every download link and say wh
 
 test("no call site reads the raw URLs: every link goes through downloadState", () => {
   const src = fileURLToPath(new URL("..", import.meta.url));
-  const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !/downloads(\.test)?\.ts$/.test(f));
+  const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !/(downloads(\.test)?|dock\.test)\.ts$/.test(f));
   const raw = /\b(IOS|ANDROID)_(BETA|STORE)_URL\b|betaLinks\.ts|@\/lib\/betaLinks|testflight\.apple\.com|apps\.apple\.com|play\.google\.com/;
   assert.deepEqual(files.filter((f) => raw.test(readFileSync(join(src, f), "utf8"))), []);
 });
@@ -83,9 +84,9 @@ const STAGING_ENV = { SITE_URL: "https://staging.blendn.app", SHARE_API_ORIGIN: 
 const PRODUCTION_ENV = { SHARE_API_ORIGIN: "https://api.blendn.app" };
 const PLAY_BETA = "https://play.google.com/apps/internaltest/4701234567890?hl=en&x=1";
 const ASK = "Android: ask the host for the testing link";
-/** Today's share-page download links, captured before D-054: production must keep them byte for byte. */
+/** Production's share-page download links (D-054 kept them the same for every visitor; seo/10a made the first one the filled button). */
 const TODAY =
-  '<a class="secondary" href="https://testflight.apple.com/join/V4HRASgg" target="_blank" rel="noopener noreferrer">Don&#39;t have Blend&#39;n yet? Join the iOS beta</a><p class="foot small">Coming soon to the App Store and Google Play</p>';
+  '<a class="primary" href="https://testflight.apple.com/join/V4HRASgg" target="_blank" rel="noopener noreferrer">Join the iOS beta</a><p class="foot small">Coming soon to the App Store and Google Play</p>';
 
 const event = { available: true, event: { id: EVENT_ID, title: "Pilot night", description: "A night.", startsAt: "2026-11-28T08:30:00.000Z", timezone: "Asia/Kolkata", state: "upcoming", indexable: true, minAge: 18, place: { area: "Bengaluru" } } };
 const api = (async () => new Response(JSON.stringify(event), { status: 200, headers: { "content-type": "application/json" } })) as unknown as typeof fetch;
@@ -98,9 +99,9 @@ async function page(env: Record<string, string>, ua: string | null, path = `/api
 }
 
 test("production: every user agent, with or without the variable, gets today's links, cache and no Vary", async () => {
-  assert.equal(storeLinks(), TODAY);
+  assert.deepEqual(storeLinks(), { html: TODAY, installable: true });
   for (const ua of Object.values(UA)) {
-    assert.equal(storeLinks(ua, { ...PRODUCTION_ENV, ANDROID_BETA_URL: PLAY_BETA }), TODAY, String(ua));
+    assert.deepEqual(storeLinks(ua, { ...PRODUCTION_ENV, ANDROID_BETA_URL: PLAY_BETA }), { html: TODAY, installable: true }, String(ua));
     const { res, html } = await page({ ...PRODUCTION_ENV, ANDROID_BETA_URL: PLAY_BETA }, ua);
     const { html: plain } = await page(PRODUCTION_ENV, UA.desktop);
     assert.equal(html, plain, String(ua));
@@ -120,7 +121,7 @@ test("staging, Android, no variable: the plain line, and no TestFlight or Play l
 
 test("staging, Android, variable set: the Play link (escaped), no TestFlight, no plain line", async () => {
   const { html } = await page({ ...STAGING_ENV, ANDROID_BETA_URL: PLAY_BETA }, UA.android);
-  assert.ok(html.includes(`href="${PLAY_BETA.replace("&", "&amp;")}" target="_blank" rel="noopener noreferrer">Don&#39;t have Blend&#39;n yet? Join the Android beta</a>`));
+  assert.ok(html.includes(`<a class="primary" href="${PLAY_BETA.replace("&", "&amp;")}" target="_blank" rel="noopener noreferrer">Join the Android beta</a>`));
   assert.ok(!html.includes("testflight.apple.com"));
   assert.ok(!html.includes(ASK));
 });
@@ -129,7 +130,7 @@ test("staging, iPhone or iPad: TestFlight only, whatever the variable", async ()
   for (const ua of [UA.iphone, UA.ipad])
     for (const env of [STAGING_ENV, { ...STAGING_ENV, ANDROID_BETA_URL: PLAY_BETA }]) {
       const { html } = await page(env, ua);
-      assert.match(html, /href="https:\/\/testflight\.apple\.com\/join\/[^"]+" target="_blank" rel="noopener noreferrer">Don&#39;t have Blend&#39;n yet\? Join the iOS beta/, ua);
+      assert.match(html, /<a class="primary" href="https:\/\/testflight\.apple\.com\/join\/[^"]+" target="_blank" rel="noopener noreferrer">Join the iOS beta<\/a>/, ua);
       assert.ok(!html.includes("play.google.com") && !html.includes("Android beta"), ua);
       assert.ok(!html.includes(ASK), ua);
     }
