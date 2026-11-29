@@ -17,8 +17,8 @@ const PRODUCTION = { SHARE_API_ORIGIN: "https://api.blendn.app" };
 const EVENT = { available: true, event: { id: ID, title: "A Carnatic Vocal Evening", startsAt: "2026-12-05T13:30:00.000Z", timezone: "Asia/Kolkata", state: "upcoming", indexable: true, minAge: 18, place: { area: "Bengaluru" } } };
 const VENUE = { available: true, venue: { id: ID, name: "Chowdiah Memorial Hall", indexable: true, upcoming: [] } };
 
-async function page(query: string, env: object = STAGING, kind = "event") {
-  const api = (async () => new Response(JSON.stringify(kind === "event" ? EVENT : VENUE), { status: 200 })) as unknown as typeof fetch;
+async function page(query: string, env: object = STAGING, kind = "event", status = 200) {
+  const api = (async () => new Response(JSON.stringify(kind === "event" ? EVENT : VENUE), { status })) as unknown as typeof fetch;
   const res = await sharePage(new Request(`https://staging.blendn.app/api/share?kind=${kind}&id=${ID}${query}`, { headers: { "user-agent": ANDROID } }), env as NodeJS.ProcessEnv, api);
   return { res, html: await res.text() };
 }
@@ -34,14 +34,22 @@ test("?s=door: the app link carries it, on the event and the venue page", async 
   assert.ok((await page("&s=door", PRODUCTION)).html.includes(`href="blendn://event/${ID}?s=door"`));
 });
 
-test("no source, or one the server does not know: the app link is bare and the value appears nowhere", async () => {
-  assert.ok((await page("")).html.includes(`href="blendn://event/${ID}"`));
-  for (const bad of ["evil%3Cscript%3E", "DOOR", "door%20", "%22%3E%3Cimg%20src%3Dx%3E", "javascript:alert(1)"]) {
-    const { html } = await page(`&s=${bad}`);
-    assert.ok(html.includes(`href="blendn://event/${ID}"`), bad);
-    assert.ok(!/[?&;]s=/.test(html.replace(/https:\/\/[^"]*/g, "")), bad);
-    for (const trace of ["evil", "DOOR", "img src", "javascript:alert"]) assert.ok(!html.includes(trace), `${bad} ${trace}`);
-  }
+test("no source, or one the server does not know: the page is byte for byte the page with no ?s=", async () => {
+  const bare = (await page("")).html;
+  assert.ok(bare.includes(`href="blendn://event/${ID}"`));
+  for (const bad of ["evil%3Cscript%3E", "DOOR", "door%20", "%22%3E%3Cimg%20src%3Dx%3E", "javascript:alert(1)", "__proto__", ""])
+    assert.equal((await page(`&s=${bad}`)).html, bare, bad);
+});
+
+test("the unavailable page keeps its bare app link; the page for a failed lookup passes the source on", async () => {
+  assert.ok((await page("&s=door", STAGING, "event", 404)).html.includes('href="blendn://"'));
+  assert.ok((await page("&s=door", STAGING, "event", 503)).html.includes(`href="blendn://event/${ID}?s=door"`));
+});
+
+test("a Play listing link on the page carries the referrer, the source included only when it is a known one", async () => {
+  const listing = { ...STAGING, ANDROID_BETA_URL: STORE };
+  assert.ok((await page("&s=door", listing)).html.includes(`href="${STORE}&amp;referrer=link%3De%2F${ID}%26s%3Ddoor"`));
+  assert.ok((await page("&s=evil", listing)).html.includes(`href="${STORE}&amp;referrer=link%3De%2F${ID}"`));
 });
 
 test("the Play testing link is never given a referrer (only a Play Store install carries one)", async () => {

@@ -172,7 +172,7 @@ export function storeLinks(ua: string | null = null, env: Record<string, string 
 export const openDock = (href: string | null, links: StoreLinks) =>
   `<div class="dock">${links.html}${
     href
-      ? `<a class="secondary" href="${href}">Already have Blend&#39;n? Open it</a>${links.installable ? '<p class="foot small">Installed Blend&#39;n? Open this link again and it opens in the app.</p>' : ""}`
+      ? `<a class="secondary" href="${x(href)}">Already have Blend&#39;n? Open it</a>${links.installable ? '<p class="foot small">Installed Blend&#39;n? Open this link again and it opens in the app.</p>' : ""}`
       : ""
   }</div>`;
 const dock = (kind: Kind, id: string | null, links: StoreLinks) => openDock(id ? appLink(kind, id, links.source) : "blendn://", links);
