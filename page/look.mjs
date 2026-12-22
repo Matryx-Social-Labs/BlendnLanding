@@ -1,15 +1,18 @@
-// BASE=<a preview's address> node page/look.mjs: /child-safety at 390 and 1440, whole, and the home page's footer at 390.
+// node page/look.mjs: /child-safety at 390 and 1440, whole, and the home page's footer at 390, from the branch built as the
+// live site is (a preview draws a yellow staging bar over the words). Nothing on the page is hidden or changed.
 // Prints how each line breaks into rows, how wide the table is, each footer link's box, and what a screen reader is given.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
+import { serve } from "../join/serve.mjs";
 
-const { BASE } = process.env;
+const BASE = "http://127.0.0.1:8601";
 mkdirSync("out", { recursive: true });
+const server = await serve(`${process.cwd()}/site/dist`, 8601);
 const browser = await chromium.launch({ channel: "chromium", args: ["--font-render-hinting=none"] });
 
 async function open(path, width) {
   const phone = width < 600;
-  const context = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, deviceScaleFactor: phone ? 2 : 1, isMobile: phone, hasTouch: phone, serviceWorkers: "block" });
+  const context = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, deviceScaleFactor: phone ? 2 : 1, isMobile: phone, hasTouch: phone, reducedMotion: "reduce", serviceWorkers: "block" }); // no drawn cursor waiting in the corner
   await context.route("**/*", (route) => (route.request().method() === "GET" ? route.continue() : route.abort()));
   const page = await context.newPage();
   const errors = [];
@@ -17,7 +20,13 @@ async function open(path, width) {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   const answer = await page.goto(BASE + path, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
+  // Down the page once, so that every picture on it has loaded, and back to the top.
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) (scrollTo({ top: y, behavior: "instant" }), await new Promise((r) => setTimeout(r, 120)));
+    scrollTo({ top: 0, behavior: "instant" });
+  });
   await page.waitForTimeout(1500);
+  if (await page.getByText("STAGING BUILD").count()) throw new Error("this is not the build the live site gets");
   const [inner, scroll] = await page.evaluate(() => [innerWidth, document.scrollingElement.scrollWidth]);
   console.log(`\n${path} at ${width}: ${answer.status()}, page ${scroll} wide in a window of ${inner}, errors: ${errors.join(" | ") || "none"}`);
   return page;
@@ -54,12 +63,11 @@ for (const width of [390, 1440]) {
 }
 
 const home = await open("/", 390);
-await home.locator("footer").scrollIntoViewIfNeeded();
-await home.waitForTimeout(900);
-await home.locator("footer").screenshot({ path: "out/home-footer-390.png" });
-await home.locator("nav[aria-label=Policies]").screenshot({ path: "out/home-footer-links-390.png" });
+const footer = await home.evaluate(() => document.querySelector("footer").getBoundingClientRect().toJSON());
+await home.screenshot({ path: "out/home-footer-390.png", fullPage: true, clip: { x: 0, y: footer.y, width: footer.width, height: footer.height } });
 for (const link of await home.locator("nav[aria-label=Policies] a").all()) {
   const { x, y, width, height } = await link.boundingBox();
   console.log(`  ${(await link.textContent()).padEnd(22)} left ${Math.round(x)} top ${Math.round(y)}, ${Math.round(width)} by ${Math.round(height)}`);
 }
 await browser.close();
+server.close();

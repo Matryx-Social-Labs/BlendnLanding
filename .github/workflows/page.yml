@@ -1,7 +1,7 @@
 name: One page's pictures
 
-# Lives only on landing-lane/boards, which is never merged. On the runner it opens a pull request's public preview in a browser
-# and takes pictures of one page and of the footer. No secrets, no build, no deploy.
+# Lives only on landing-lane/boards, which is never merged. On the runner it builds one branch of the public site as
+# the live site is built, opens it in a browser and takes pictures of one page and of the footer. No secrets, no deploy.
 on:
   push:
     branches: [landing-lane/boards]
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 env:
-  BASE: https://blendn-landing-ofapu0mfm-matrixsociallabs-projects.vercel.app
+  PR_SHA: 914e14f12777d66a070833294bcbe52cd2e39be7
 
 jobs:
   look:
@@ -25,9 +25,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.PR_SHA }}
+          path: site
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
+      - run: test "$(git -C site rev-parse HEAD)" = "$PR_SHA" && cd site && npm ci --no-audit --no-fund && npm run build
       - run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.66.1
           node node_modules/playwright/cli.js install --with-deps chromium
