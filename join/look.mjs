@@ -1,0 +1,215 @@
+// node join/look.mjs: the branch in a real browser, beside main and beside column A of the hero board.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import jsqr from "jsqr";
+import { chromium } from "playwright";
+import { serve } from "./serve.mjs";
+
+const PHONE = { width: 390, height: 930, dpr: 2, phone: true };
+const TABLET = { width: 768, height: 1024, dpr: 1, phone: false };
+const DESKTOP = { width: 1440, height: 900, dpr: 1, phone: false };
+// column-a: the board's patch as it was. column-a-label: the same with the button's new label. long-note: the branch with the other note.
+const BUILDS = ["main", "pr", "column-a", "column-a-label", "long-note"];
+const PORT = 8401;
+const at = (build) => `http://127.0.0.1:${PORT + BUILDS.indexOf(build)}`;
+const NO_POINTER = 'svg:has([id="filter0_d_91_7928"]) { display: none !important; }';
+const SETTLE_MS = 3000;
+const jsQR = jsqr.default ?? jsqr;
+const failures = [];
+const report = [];
+const say = (line) => report.push(line);
+const check = (ok, line) => (say(`${ok ? "ok  " : "FAIL"} ${line}`), ok || failures.push(line));
+
+mkdirSync("out", { recursive: true });
+const servers = await Promise.all(BUILDS.map((build, i) => serve(`${process.cwd()}/built/${build}`, PORT + i)));
+const browser = await chromium.launch({ channel: "chromium", args: ["--font-render-hinting=none"] });
+
+async function open(build, { width, height, dpr, phone }, path = "/") {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, isMobile: phone, hasTouch: phone, serviceWorkers: "block" });
+  await context.route("**/*", (route) => (route.request().method() === "GET" ? route.continue() : route.abort()));
+  await context.addInitScript(() => void (Math.random = () => 0.4242));
+  const page = await context.newPage();
+  const requests = [];
+  page.on("request", (request) => requests.push(request.url()));
+  await page.goto(at(build) + path);
+  await page.addStyleTag({ content: NO_POINTER });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.querySelectorAll("#hero img")].map((img) => ((img.decoding = "sync"), img.decode())));
+  });
+  return { page, requests, close: () => context.close() };
+}
+/** The rows a text falls into on the page. */
+const rows = (page, selector) =>
+  page.evaluate((s) => {
+    const walker = document.createTreeWalker(document.querySelector(s), NodeFilter.SHOW_TEXT);
+    const found = new Map();
+    while (walker.nextNode())
+      for (const { 0: word, index } of walker.currentNode.data.matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(walker.currentNode, index);
+        range.setEnd(walker.currentNode, index + word.length);
+        const { bottom } = range.getBoundingClientRect();
+        const row = [...found.keys()].find((b) => Math.abs(b - bottom) < 6) ?? bottom;
+        found.set(row, [...(found.get(row) ?? []), word]);
+      }
+    return [...found.values()].map((words) => words.join(" ")).join(" / ");
+  }, selector);
+const NOTE = "#hero span.text-gray-700";
+
+async function hero(build, size) {
+  const { page, close } = await open(build, size);
+  await page.waitForTimeout(SETTLE_MS);
+  const file = `out/hero-${build}-${size.width}.png`;
+  await page.screenshot({ path: file });
+  const word = await page.evaluate(() => {
+    const span = [...document.querySelectorAll("#hero h1 span")].filter((s) => s.textContent === "people").at(-1);
+    const { x, y, width, height } = span.getBoundingClientRect();
+    const em = parseFloat(getComputedStyle(span).fontSize);
+    return { x: x - em, y: y - em / 2, width: width + 2 * em, height: height + em };
+  });
+  const bottom = await page.evaluate(() => Math.round(document.querySelector("#hero").getBoundingClientRect().bottom));
+  say(`     hero, ${build} at ${size.width}: ends at ${bottom} of ${size.height}; ${await rows(page, "#hero h1")} | ${await rows(page, "#hero p")} | ${await rows(page, NOTE)}`);
+  await close();
+  return { file, word, dpr: size.dpr };
+}
+/** Pixels that differ between two shots, and how many of them are outside a box. */
+async function pixels(one, two, box) {
+  const page = await browser.newPage();
+  const seen = await page.evaluate(
+    async ([pictures, box]) => {
+      const [a, b] = await Promise.all(
+        pictures.map(async (png) => {
+          const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+          const canvas = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d");
+          canvas.drawImage(bitmap, 0, 0);
+          return canvas.getImageData(0, 0, bitmap.width, bitmap.height);
+        }),
+      );
+      const seen = { all: 0, outside: 0 };
+      for (let i = 0; i < a.data.length; i += 4) {
+        if (a.data[i] === b.data[i] && a.data[i + 1] === b.data[i + 1] && a.data[i + 2] === b.data[i + 2]) continue;
+        const [x, y] = [(i / 4) % a.width, Math.floor(i / 4 / a.width)];
+        seen.all++;
+        seen.outside += !(x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height);
+      }
+      return seen;
+    },
+    [[one.file, two.file].map((f) => readFileSync(f).toString("base64")), Object.fromEntries(Object.entries(one.word).map(([k, v]) => [k, v * one.dpr]))],
+  );
+  await page.close();
+  return seen;
+}
+
+async function heroes(size) {
+  const shots = Object.fromEntries(await Promise.all(BUILDS.map(async (build) => [build, await hero(build, size)])));
+  const sha = createHash("sha256").update(readFileSync(shots["column-a"].file)).digest("hex");
+  say(`     column A drawn again at ${size.width}: sha256 ${sha}`);
+  const same = await pixels(shots.pr, shots["column-a-label"], shots.pr.word);
+  check(same.outside === 0 && same.all > 0, `hero at ${size.width}, the branch against column A with the new label: ${same.all} pixels differ, ${same.outside} of them away from the word "people"`);
+  const control = await pixels(shots.pr, shots.main, shots.pr.word);
+  check(control.outside > 0, `control at ${size.width}: against main, ${control.outside} pixels differ away from that word`);
+}
+
+/** One part of a page, the way it is after its fade-in. The window is tall enough to hold it, so nothing is laid out again. */
+async function part(build, size, name, find, path = "/", prepare = async () => {}) {
+  const { page, close } = await open(build, { ...size, height: 1700 }, path);
+  await prepare(page);
+  const scroll = () => page.evaluate((f) => window.scrollTo({ top: new Function(`return ${f}`)().getBoundingClientRect().top + scrollY - 110, behavior: "instant" }), find);
+  await scroll();
+  await page.waitForTimeout(1500);
+  await scroll();
+  await page.waitForTimeout(500);
+  const { x, y, width, height } = await page.evaluate((f) => new Function(`return ${f}`)().getBoundingClientRect().toJSON(), find);
+  if (y + height > 1700) throw new Error(`${name} ${build} ${size.width}: ${height} high, not all of it is in the window`);
+  const file = `out/${name}-${build}-${size.width}.png`;
+  await page.screenshot({ path: file, clip: { x, y, width, height } });
+  return { page, close, file };
+}
+const DOWNLOAD = 'document.querySelector("#download")';
+
+async function download(size) {
+  const [, { page, close }] = await Promise.all([part("main", size, "download", DOWNLOAD).then((p) => p.close()), part("pr", size, "download", DOWNLOAD)]);
+  say(`     download at ${size.width}: ${await page.evaluate(() => [...document.querySelectorAll("#download h2, #download p, #download a")].map((e) => e.textContent.trim()).join(" | "))}`);
+  const code = page.locator('img[src="/iphone-qr.svg"]');
+  check((await code.isVisible()) === size.width >= 768, `the code at ${size.width} is ${size.width >= 768 ? "shown" : "not shown"}`);
+  if (size.width >= 768) {
+    const png = (await code.screenshot()).toString("base64");
+    const { data, width, height } = await page.evaluate(async (source) => {
+      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${source}`)).blob());
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d");
+      canvas.drawImage(bitmap, 0, 0);
+      return { data: [...canvas.getImageData(0, 0, bitmap.width, bitmap.height).data], width: bitmap.width, height: bitmap.height };
+    }, png);
+    const read = jsQR(Uint8ClampedArray.from(data), width, height)?.data;
+    const button = await page.locator('#download a[href^="https"]').first().getAttribute("href");
+    check(read === button, `the code at ${size.width}, ${width} by ${height}, read from its pixels, is the button's link: ${read}`);
+  }
+  await close();
+}
+
+async function faq(size) {
+  for (const [build, question] of [["main", "Is Blend’n on iOS and Android?"], ["pr", "Is Blend’n on iPhone and Android?"]]) {
+    const { close } = await part(build, size, "faq", 'document.querySelector("#faq")', "/", (page) => page.getByRole("button", { name: question }).click());
+    await close();
+  }
+  const answer = '(() => { const h = [...document.querySelectorAll("h3")].find((h) => /iPhone and Android/.test(h.textContent)); const r = document.createRange(); r.setStartBefore(h); r.setEndAfter(h.nextElementSibling); return r; })()';
+  for (const build of ["main", "pr"]) await (await part(build, size, "help", answer, "/help")).close();
+}
+
+/** Everything the page asks for while a visitor scrolls to its end. */
+async function asked(build, size) {
+  const { page, requests, close } = await open(build, size);
+  const end = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < end; y += size.height / 2) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+    await page.waitForTimeout(150);
+  }
+  await page.waitForTimeout(1000);
+  await close();
+  const mine = at(build);
+  return new Set(requests.filter((u) => !u.startsWith("data:") && !u.startsWith("blob:")).map((u) => (u.startsWith(mine) ? u.slice(mine.length).replace(/-[A-Za-z0-9_-]{8}(\.(?:js|css))/, "$1") : new URL(u).host)));
+}
+async function requests(size) {
+  const [main, pr] = await Promise.all([asked("main", size), asked("pr", size)]);
+  const [more, fewer] = [[...pr].filter((u) => !main.has(u)), [...main].filter((u) => !pr.has(u))];
+  const wanted = size.width >= 768 ? "/iphone-qr.svg" : "";
+  check(more.join() === wanted && !fewer.length, `asked for at ${size.width}: ${main.size} files and hosts on main, ${pr.size} on the branch; only on the branch: ${more.join(", ") || "nothing"}; only on main: ${fewer.join(", ") || "nothing"}`);
+}
+
+async function fits() {
+  for (const width of [320, 360, 390, 768, 1024, 1440]) {
+    const { page, close } = await open("pr", { width, height: 900, dpr: 1, phone: width < 768 });
+    const wide = await page.evaluate(() => {
+      const limit = document.documentElement.clientWidth;
+      return { page: document.documentElement.scrollWidth - limit, parts: [...document.querySelectorAll("#hero h1, #hero p, #hero a, #download *")].filter((e) => e.getBoundingClientRect().right > limit + 0.5 && getComputedStyle(e).display !== "none").length };
+    });
+    check(wide.page <= 0 && !wide.parts, `at ${width} nothing is wider than the window`);
+    await close();
+  }
+}
+
+async function sheet(name, items, dpr = 1) {
+  const figures = items.map(([title, file, width]) => `<figure style="width:${width}px"><figcaption>${title}</figcaption><img width="${width}" src="data:image/png;base64,${readFileSync(file).toString("base64")}"></figure>`);
+  const page = await browser.newPage({ deviceScaleFactor: dpr, viewport: { width: 400, height: 400 } });
+  await page.setContent(`<style>body{margin:0;padding:30px;background:#d9d6d2;font:600 18px/26px system-ui,sans-serif;color:#111;display:flex;gap:30px;align-items:flex-start;width:max-content}figure{margin:0}figcaption{min-height:56px}img{display:block}</style>${figures.join("")}`);
+  await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode())));
+  await page.locator("body").screenshot({ path: `out/${name}.png` });
+  await page.close();
+}
+
+try {
+  await Promise.all([heroes(PHONE), heroes(DESKTOP)]);
+  await Promise.all([download(PHONE), download(TABLET), download(DESKTOP), faq(PHONE), faq(DESKTOP)]);
+  await Promise.all([requests(PHONE), requests(DESKTOP), fits()]);
+  await sheet("sheet-hero-390", [["Column A, as on the board", "out/hero-column-a-390.png", 390], ["The branch, short note", "out/hero-pr-390.png", 390], ["The branch, longer note", "out/hero-long-note-390.png", 390]], 2);
+  await sheet("sheet-hero-1440", [["Column A, as on the board", "out/hero-column-a-1440.png", 1440], ["The branch, short note", "out/hero-pr-1440.png", 1440], ["The branch, longer note", "out/hero-long-note-1440.png", 1440]]);
+  await sheet("sheet-download", [390, 768, 1440].flatMap((w) => ["main", "pr"].map((b) => [`${b === "pr" ? "The branch" : "Today"}, ${w}`, `out/download-${b}-${w}.png`, w])));
+  await sheet("sheet-faq-help", [390, 1440].flatMap((w) => ["faq", "help"].flatMap((p) => ["main", "pr"].map((b) => [`${b === "pr" ? "The branch" : "Today"}, ${p}, ${w}`, `out/${p}-${b}-${w}.png`, w]))));
+} finally {
+  writeFileSync("out/look.txt", report.join("\n") + "\n");
+  console.log(report.join("\n"));
+  await browser.close();
+  for (const server of servers) server.close();
+}
+if (failures.length) process.exitCode = 1;

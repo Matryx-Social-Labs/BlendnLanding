@@ -1,0 +1,160 @@
+name: The join block
+
+# Lives only on landing-lane/boards, which is never merged. On the runner it builds main and one branch of the public site and
+# looks at both in a browser. No secrets, no deploy: nothing built here gets a public address.
+on:
+  push:
+    branches: [landing-lane/boards]
+    paths: [.github/workflows/join.yml, join/**]
+
+permissions:
+  contents: read
+
+env:
+  MAIN_SHA: 3e85168e4629a98e79ce97232924a2a9c3dc7f20
+  PR_SHA: cffcb480a78ce883def4b0acd7f7250a6d26dbf0
+
+jobs:
+  build:
+    name: build, and every file against main
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash # with pipefail
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.MAIN_SHA }}
+          path: main
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.PR_SHA }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Install, and make the variants
+        run: |
+          mkdir -p out built
+          test "$(git -C main rev-parse HEAD)" = "$MAIN_SHA"
+          test "$(git -C pr rev-parse HEAD)" = "$PR_SHA"
+          (cd main && npm ci --no-audit --no-fund) & a=$!
+          (cd pr && npm ci --no-audit --no-fund) & b=$!
+          wait $a; wait $b
+          cp -al main column-a && cp -al main column-a-label && cp -al pr long-note
+          # A file that is linked is written anew, never in place, or main would change with it.
+          change() { sed "$2" "$1" > "$1.new"; ! cmp -s "$1" "$1.new"; mv "$1.new" "$1"; }
+          for a in column-a column-a-label; do
+            cp --remove-destination main/src/components/Hero.tsx $a/src/components/Hero.tsx
+            (cd $a && patch -p1 --no-backup-if-mismatch) < board/hero-a.patch
+          done
+          change column-a-label/src/lib/downloads.ts 's/{ ios: "iOS", android: "Android" }/{ ios: "iPhone", android: "Android" }/'
+          change long-note/src/lib/downloads.ts 's/"Bengaluru first\."/"An early build, Bengaluru first."/'
+          test -z "$(git -C main status --porcelain)" && test -z "$(git -C pr status --porcelain)"
+
+      - name: Build all five
+        run: |
+          one() { (cd "$1" && npm run build) > "out/build-$1.log" 2>&1 && mv "$1/dist" "built/$1"; }
+          pids=()
+          for build in main pr column-a column-a-label long-note; do one $build & pids+=("$!:$build"); done
+          for p in "${pids[@]}"; do wait "${p%%:*}" || { tail -40 "out/build-${p#*:}.log"; exit 1; }; done
+
+      - name: Render the pages the server makes (/e, /v, /c), which no build holds
+        run: |
+          node board/render-shared.mjs main built/shared-main
+          node board/render-shared.mjs pr built/shared-pr
+
+      - name: Every file against main
+        run: node join/list.mjs | tee out/comparison.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: comparison
+          path: out
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: built
+          path: built
+          if-no-files-found: error
+          retention-days: 3
+
+  look:
+    name: ${{ matrix.script }}
+    needs: [build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [look, paint]
+    defaults:
+      run:
+        shell: bash # with pipefail
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built
+          path: built
+      - run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.66.1 jsqr@1.4.0
+          node node_modules/playwright/cli.js install --with-deps chromium
+      - run: mkdir -p out && node join/${{ matrix.script }}.mjs | tee out/${{ matrix.script }}-log.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: ${{ matrix.script }}
+          path: out
+          if-no-files-found: error
+          retention-days: 3
+
+  speed:
+    name: speed, ${{ matrix.page }}
+    needs: [build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        page: [/, /help, /privacy, /terms]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built
+          path: built
+      - run: mkdir tools && npm install --prefix tools --no-save --no-package-lock --ignore-scripts --no-audit --no-fund lighthouse@13.9.1
+      - run: bash join/speed.sh "$PAGE"
+        env:
+          PAGE: ${{ matrix.page }}
+      - id: name
+        run: echo "slug=$(tr -c 'a-z\n' _ <<< '${{ matrix.page }}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: speed${{ steps.name.outputs.slug }}
+          path: reports
+          retention-days: 3
