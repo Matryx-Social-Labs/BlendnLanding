@@ -1,6 +1,7 @@
 import React from "react";
 import Markdown, { type Components } from "react-markdown";
 import DocPage from "@/components/DocPage";
+import TableBox from "@/components/TableBox";
 import { parseDoc, REMARK_PLUGINS } from "@/lib/markdown";
 import privacy from "@/content/privacy.md?raw";
 import communityGuidelines from "@/content/community-guidelines.md?raw";
@@ -17,13 +18,8 @@ const SOURCES = {
   safety,
 };
 
-// A wide table scrolls sideways in its own box, edge to edge on a phone, instead of widening the page.
 const components: Components = {
-  table: ({ node: _node, ...props }) => (
-    <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <table {...props} />
-    </div>
-  ),
+  table: ({ node: _node, ...props }) => <TableBox {...props} />,
 };
 
 /** A policy page, rendered from src/content/<page>.md. */
