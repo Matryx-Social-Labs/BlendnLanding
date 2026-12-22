@@ -186,9 +186,12 @@ test("the third card on the home page has its headline alone, and llms.txt asks 
   assert.match(llms, /Strictly 18\+\. We ask for your date of birth when you join, and refuse anyone younger\./);
 });
 
-test("the home page's step 4 names no button the phone beside it lacks, and Safety tells of the crew's reveal", () => {
+test("the home page's step 4 names no button the phone beside it lacks", () => {
   const home = text(served.get("/")!);
   assert.match(home, /still under your nicknames\. You decide if and when to show who you are\./);
   assert.doesNotMatch(home, /Swap names/);
-  assert.match(home, /They see your name if you choose to show it, or your crew reveals itself in a Mix\./);
+});
+
+test("the home page's Safety section tells of the crew's reveal, as /help and /safety do", () => {
+  assert.match(text(served.get("/")!), /They see your name if you choose to show it, or your crew reveals itself in a Mix\./);
 });
