@@ -30,7 +30,8 @@ export function render(path: string): Promise<string> {
         done();
       },
     });
-    sink.on("finish", () => resolve(html));
+    // React 18 writes blocks of 2,048 bytes and leaves zeros at the end of one where a character of several bytes does not fit.
+    sink.on("finish", () => resolve(html.replace(/\0/g, "")));
     const stream = renderToPipeableStream(
       <App router={(routes) => <StaticRouter location={location}>{routes}</StaticRouter>} />,
       {
