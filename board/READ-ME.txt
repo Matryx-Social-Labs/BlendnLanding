@@ -12,3 +12,5 @@ Two choices in B are the builder's proposal, not the copy deck's:
 2. The highlight is on "hi" and the underline on "walk over". In A they stay where they are today, on "people" and "already at".
 
 The button is today's in all three. In A and B the note at the button is the deck's "today" version.
+
+The site draws its own mouse pointer, which waits in the top left corner until the mouse moves. It is hidden in these pictures.

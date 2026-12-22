@@ -12,7 +12,7 @@ permissions:
 
 env:
   MAIN_SHA: 1ae748f1da196a40042b8163bf29258a42030d3a
-  PR_SHA: b0ac7c20296952248106653ebda035b22fbff7c2
+  PR_SHA: 8c523d2e562e4396d50f83ee009b91079d9bc663
 
 jobs:
   board:
@@ -58,7 +58,7 @@ jobs:
           (cd main && npm ci --no-audit --no-fund)
           (cd pr && npm ci --no-audit --no-fund)
           npm install --prefix board --no-save --no-package-lock --ignore-scripts playwright@1.66.1
-          node board/node_modules/playwright/cli.js install --with-deps --only-shell chromium
+          node board/node_modules/playwright/cli.js install --with-deps chromium
 
       - name: Build main, the branch, and heroes A and B on main
         run: |

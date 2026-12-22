@@ -16,6 +16,12 @@ compare() { # label, main's folder, the branch's folder
 }
 
 compare "build" built/dist/main built/dist/pr
+if [ "$failed" = 1 ]; then
+  rules() { cat "$1"/assets/index-*.css | sed 's/}/}\n/g'; }
+  echo "Stylesheet rules that differ:"
+  diff <(rules built/dist/main) <(rules built/dist/pr)
+  mkdir -p out/assets && cp -r built/dist/main/assets out/assets/main && cp -r built/dist/pr/assets out/assets/pr
+fi
 compare "pages behind a link" built/shared/main built/shared/pr
 
 echo
@@ -45,6 +51,7 @@ for width in 390 1440; do
   else
     echo "hero at $width: the two shots DIFFER"; failed=1
   fi
+  cmp -s "out/hero-main-$width.png" "out/hero-main-again-$width.png" && echo "  noise: main shot twice gives the same file" || echo "  noise: main shot twice gives two different files, so a shot cannot prove anything here"
 done
 
 echo
