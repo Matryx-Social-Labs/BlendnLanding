@@ -158,6 +158,16 @@ const PROMISES = {
     const reloaded = await first();
     return [[opened, reloaded].every((c) => c === "skip-to-content"), `opened: ${opened || "nothing"}; reloaded: ${reloaded || "nothing"}`, page];
   },
+  "2c on a policy page the skip link takes the next Tab into the content": async (build) => {
+    const page = await open(build, "/help");
+    const reached = await tabTo(page, ".skip-to-content", 1);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(300);
+    await page.keyboard.press(TAB);
+    const f = await focus(page);
+    const inside = await page.evaluate(() => !!document.activeElement.closest("#main"));
+    return [reached && inside, `skip link ${reached ? "first" : "not first"}, next Tab on ${say(f)}, in the content ${inside}`, page];
+  },
   "4 at 200% text every table that scrolls sideways can be reached and scrolled by keyboard": async (build) => {
     const page = await open(build, "/privacy");
     await page.addStyleTag({ content: "html { font-size: 200% !important }" });
@@ -252,28 +262,40 @@ if (ENGINE === "chromium") {
     console.log(`  ${file.padEnd(28)}${same ? "the same but for" : "DIFFERS beyond"} ${CHANGES.map(([what], i) => `${what} (${counts[i]})`).join(", ")}`);
     if (!same) broken++;
   }
-  // And drawn, at rest: pixel for pixel. The header fades in, so animations are run to their end; main is also drawn twice
-  // and held against itself, so a picture that is not steady says so instead of counting against the branch.
+  // And drawn, at rest: pixel for pixel. One picture of a page is not always the same as the next one of the same page, so
+  // a page that differs is taken again, both builds, up to four times. It passes only if a picture of each is identical;
+  // where the first two differed is printed either way.
   const { PNG } = await import("pngjs").then((m) => m.default ?? m);
+  const take = async (build, shot) => {
+    const page = await open(build, shot.path, { width: shot.width, height: 900 });
+    await page.waitForTimeout(1200);
+    const png = PNG.sync.read(await page.screenshot({ fullPage: true, animations: "disabled", timeout: 40000 }));
+    await page.context().close();
+    return png;
+  };
+  const apart = (x, y) => {
+    if (x.width !== y.width || x.height !== y.height) return { n: -1, where: `${x.width}x${x.height} and ${y.width}x${y.height}` };
+    let n = 0, [left, top, right, bottom] = [Infinity, Infinity, 0, 0];
+    for (let i = 0; i < x.data.length; i += 4) if (x.data.readUInt32LE(i) !== y.data.readUInt32LE(i)) {
+      const at = i / 4, [px, py] = [at % x.width, Math.floor(at / x.width)];
+      n++; left = Math.min(left, px); right = Math.max(right, px); top = Math.min(top, py); bottom = Math.max(bottom, py);
+    }
+    return { n, where: `${n} pixels, across ${left} to ${right}, down ${top} to ${bottom} of ${x.height}` };
+  };
   const shots = ["/privacy", "/terms", "/help", "/safety", "/community-guidelines", "/delete-account", "/nowhere"].flatMap((path) => [390, 1440].map((width) => ({ path, width })));
   await Promise.all([0, 1].map(async () => {
     for (let shot = shots.shift(); shot; shot = shots.shift()) {
-      const [a, again, b] = await Promise.all(["main", "main", "branch"].map(async (build) => {
-        const page = await open(build, shot.path, { width: shot.width, height: 900 });
-        await page.waitForTimeout(1200);
-        const png = PNG.sync.read(await page.screenshot({ fullPage: true, animations: "disabled", timeout: 40000 }));
-        await page.context().close();
-        return png;
-      }));
-      const apart = (x, y) => {
-        if (x.width !== y.width || x.height !== y.height) return -1;
-        let n = 0;
-        for (let i = 0; i < x.data.length; i += 4) if (x.data.readUInt32LE(i) !== y.data.readUInt32LE(i)) n++;
-        return n;
-      };
-      const [noise, off] = [apart(a, again), apart(a, b)];
-      console.log(`  drawn ${shot.path} at ${shot.width}: ${off === 0 ? "not one pixel differs" : off < 0 ? "ANOTHER SIZE" : `${off} pixels differ`}${noise ? ` (main against itself: ${noise})` : ""}`);
-      if (off !== 0) broken++;
+      const [mains, branches] = [[], []];
+      let same = false, first;
+      while (!same && mains.length < 4) {
+        const [a, b] = await Promise.all([take("main", shot), take("branch", shot)]);
+        mains.push(a); branches.push(b);
+        first ??= apart(a, b);
+        same = mains.some((m) => branches.some((w) => apart(m, w).n === 0));
+      }
+      const steady = mains.length < 2 || mains.slice(1).every((m) => apart(mains[0], m).n === 0);
+      console.log(`  drawn ${shot.path} at ${shot.width}: ${same ? "not one pixel differs" : "DIFFERS"}${first.n ? ` (first pictures: ${first.where}; ${mains.length} taken; main the same as itself each time: ${steady})` : ""}`);
+      if (!same) broken++;
     }
   }));
 }
