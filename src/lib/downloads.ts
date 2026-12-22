@@ -55,9 +55,12 @@ export function platformsAnswer(all = ALL()): string {
   return [...all.map((d) => SENTENCE[d.platform][d.state]), ...notYet].join(" ");
 }
 
-/** The note beside the hero's button: where it starts, and the platforms with no link yet. */
-export const heroNote = (all = ALL()): string =>
-  ["Bengaluru first.", ...all.filter((d) => d.state === "soon").map((d) => SENTENCE[d.platform].soon)].join(" ");
+/** The note beside the hero's button: an early build while there is only a beta, where it starts, and the platforms with no link yet. */
+export function heroNote(all = ALL()): string {
+  const states = all.map((d) => d.state);
+  const early = states.includes("beta") && !states.includes("store");
+  return [early ? "An early build, Bengaluru first." : "Bengaluru first.", ...all.filter((d) => d.state === "soon").map((d) => SENTENCE[d.platform].soon)].join(" ");
+}
 
 /** The beta is open on iPhone and Android has no link: the one state the "Join the beta" section is written for. */
 export const iphoneBetaOnly = ([ios, android] = ALL()): boolean => ios.state === "beta" && android.state === "soon";

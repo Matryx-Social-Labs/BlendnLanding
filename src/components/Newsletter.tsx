@@ -13,7 +13,7 @@ const JoinTheBeta = () => (
       starting in Bengaluru.
     </p>
 
-    <div className="max-w-4xl mx-auto rounded-3xl border border-pulse-200 bg-pulse-50 px-6 py-8 sm:px-10 sm:py-10 flex items-center justify-between gap-10">
+    <div className="max-w-4xl mx-auto rounded-3xl border border-pulse-200 bg-pulse-50 px-6 py-8 sm:px-10 sm:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-10">
       <div>
         <p className="text-gray-900 text-base sm:text-lg">
           On your iPhone, tap the button. On a computer, point your iPhone’s camera at the code.
@@ -25,14 +25,14 @@ const JoinTheBeta = () => (
           You’ll need TestFlight, Apple’s app for testing new apps. Install it first, then tap or scan again to get Blend’n.
         </p>
       </div>
-      {/* Written at build (vite.config.ts). Lazy and hidden: a phone never fetches it. */}
+      {/* Written at build (vite.config.ts). Lazy and hidden: a touch screen never fetches it. */}
       <img
         src="/iphone-qr.svg"
         alt="QR code that opens the Blend’n beta in TestFlight"
         width={185}
         height={185}
         loading="lazy"
-        className="hidden md:block shrink-0 rounded-2xl ring-1 ring-pulse-200"
+        className="hidden [@media(pointer:fine)]:block shrink-0 rounded-2xl ring-1 ring-pulse-200"
       />
     </div>
 

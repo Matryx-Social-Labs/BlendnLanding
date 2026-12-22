@@ -34,9 +34,10 @@ const Hero = () => (
             className="section-title text-3xl sm:text-4xl lg:text-5xl xl:text-6xl leading-tight opacity-0 animate-fade-in"
             style={{ animationDelay: "0.2s" }}
           >
-            {/* The paint is drawn at random: cut off half a space away, it never reaches a letter of another word. */}
+            {/* The paint is drawn at random: its svg, made as big as the word, is cut off before a letter of another word.
+                Never the word itself: on Apple's systems its tails hang lower than the cut. */}
             Meet the{" "}
-            <span className="inline-block [clip-path:inset(-0.2em_-0.12em_-0.04em)]">
+            <span className="[&_svg]:!h-full [&_svg]:!w-full [&_svg]:[clip-path:inset(-0.2em_-0.12em_-0.04em)]">
               <Highlighter trigger="visible" delayMs={200}>people</Highlighter>
             </span>{" "}
             at the event you’re{" "}
@@ -58,7 +59,7 @@ const Hero = () => (
               arrow
               primaryClassName="cta-primary w-full sm:w-auto"
               secondaryClassName="button-secondary w-full sm:w-auto text-center bg-white/70"
-              noteClassName="text-sm text-gray-700 text-center sm:text-left"
+              noteClassName="text-sm text-gray-700 text-center sm:text-left text-balance"
               note={heroNote()}
             />
           </div>
