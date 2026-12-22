@@ -20,7 +20,7 @@ When you check in, the app takes one precise GPS reading and checks it against t
 
 ### Who can see my name and photos?
 
-In a room, people see your nickname, and you get a new one in every room. They also see a blurred photo, your field of work and the interests you share, but not your name or your bio. Someone can see your name when you send them a message request or accept theirs, when you both tap Swap names in a chat, when you reveal yourself in the room, when your crew reveals itself in a Mix, or when you’re friends. Our team can see which account is behind a nickname, for safety and when the law asks.
+In a room, people see your nickname, and you get a new one in every room. They also see a blurred photo, your field of work and the interests you share, but not your name or your bio. Someone can see your name when you send them a message request or accept theirs, when you both tap Swap names in a chat, when you reveal yourself in the room, when your crew reveals itself in a Mix, or when you’re friends. A message request also shows them your photo. Our team can see which account is behind a nickname, for safety and when the law asks.
 
 ### What keeps a room in check?
 
@@ -97,7 +97,7 @@ No event on? Bars, cafés, breweries and venues on Blend’n have rooms of their
 ## Waves and messages
 
 - **Waves.** In a room, you can wave at someone. They’re told that someone waved, and can see your nickname. If they wave back, a chat opens in **Banter**.
-- **Message requests.** You can send a message request to someone who was checked in to the same event as you. They can see your name with the request. If they accept, you can chat, using real names. If they don’t, leave it.
+- **Message requests.** You can send a message request to someone who was checked in to the same event as you. They can see your name and photo with the request. If they accept, you can chat, using real names. If they don’t, leave it.
 - **Banter** holds your chats from waves, requests, crews and Mixes.
 - **Ending a chat.** Use **⋮**, then **Unmatch** (or **End conversation**, if it began with a request), **Unmatch and report**, or **Block and report**.
 
