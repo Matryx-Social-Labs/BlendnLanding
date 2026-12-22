@@ -51,6 +51,13 @@ const PROMISES = {
     await page.screenshot({ path: `out/${ENGINE}-ring-390-${build}.png`, clip: { x: 0, y: 0, width: 390, height: 90 } });
     return [reached && f.ring, `${reached ? "reached" : "not reached"}, ring ${f.ring}`, page];
   },
+  "1c at 1440, where there is no menu button, a header link shows its ring": async (build) => {
+    const page = await open(build, "/privacy", { width: 1440, height: 900 });
+    const reached = await tabTo(page, "header nav a");
+    const f = await focus(page);
+    await page.screenshot({ path: `out/${ENGINE}-ring-1440-${build}.png`, clip: { x: 0, y: 0, width: 1440, height: 90 } });
+    return [reached && f.ring && !(await page.locator(TOGGLE).isVisible()), `${reached ? say(f) : "not reached"}, ring ${f.ring}`, page];
+  },
   "1b a finger opening and closing the menu sees no ring": async (build) => {
     const page = await open(build, "/", { touch: true });
     await page.locator(TOGGLE).tap();
@@ -163,6 +170,7 @@ const PROMISES = {
     await boxes.nth(at).evaluate((e) => { const mark = document.createElement("button"); mark.id = "before"; mark.textContent = "x"; e.before(mark); mark.focus(); });
     await page.keyboard.press(TAB);
     const reached = await boxes.nth(at).evaluate((e) => e === document.activeElement);
+    await page.screenshot({ path: `out/${ENGINE}-table-ring-390-${build}.png` });
     for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
     await page.waitForTimeout(500);
     const moved = await boxes.nth(at).evaluate((e) => Math.round(e.scrollLeft));
@@ -248,12 +256,12 @@ if (ENGINE === "chromium") {
   // and held against itself, so a picture that is not steady says so instead of counting against the branch.
   const { PNG } = await import("pngjs").then((m) => m.default ?? m);
   const shots = ["/privacy", "/terms", "/help", "/safety", "/community-guidelines", "/delete-account", "/nowhere"].flatMap((path) => [390, 1440].map((width) => ({ path, width })));
-  await Promise.all([0, 1, 2].map(async () => {
+  await Promise.all([0, 1].map(async () => {
     for (let shot = shots.shift(); shot; shot = shots.shift()) {
       const [a, again, b] = await Promise.all(["main", "main", "branch"].map(async (build) => {
         const page = await open(build, shot.path, { width: shot.width, height: 900 });
         await page.waitForTimeout(1200);
-        const png = PNG.sync.read(await page.screenshot({ fullPage: true, animations: "disabled" }));
+        const png = PNG.sync.read(await page.screenshot({ fullPage: true, animations: "disabled", timeout: 40000 }));
         await page.context().close();
         return png;
       }));
