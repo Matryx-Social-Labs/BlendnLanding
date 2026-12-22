@@ -56,11 +56,11 @@ test("a long address on a policy page wraps instead of widening the page", () =>
   for (const [path, html] of pages) if (path !== "/") assert.match(html, /<div class="prose [^"]*\bbreak-words\b/, path);
 });
 
-test("the footer's long handles wrap, so large text widens no page", () => {
+test("the footer's long handles wrap on a phone only, so large text widens no page there", () => {
   for (const [path, html] of pages) {
     const handles = [...html.matchAll(/<span class="([^"]*)">@[\w.]+<\/span>/g)];
     assert.equal(handles.length, 2, path);
-    for (const [, classes] of handles) assert.match(classes, /overflow-wrap:anywhere/, path);
+    for (const [, classes] of handles) assert.match(classes, /(^| )max-md:\[overflow-wrap:anywhere\]( |$)/, path);
   }
 });
 
