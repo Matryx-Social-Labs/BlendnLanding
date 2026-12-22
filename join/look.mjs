@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import jsqr from "jsqr";
 import * as engines from "playwright";
-import { serve } from "./serve.mjs";
+import { fromHere, NO_BARS, serve } from "./serve.mjs";
 
 const PHONE = { width: 390, height: 930, dpr: 2, phone: true };
 const TABLET = { width: 768, height: 1024, dpr: 1, phone: false };
@@ -28,15 +28,16 @@ mkdirSync("out", { recursive: true });
 const servers = await Promise.all(BUILDS.map((build, i) => serve(`${process.cwd()}/built/${build}`, PORT + i)));
 const browser = await engines[ENGINE].launch(ENGINE === "chromium" ? { channel: "chromium", args: ["--font-render-hinting=none"] } : {});
 
-async function open(build, { width, height, dpr, phone }, path = "/") {
+async function open(build, { width, height, dpr, phone }, path = "/", bars = false) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, isMobile: phone, hasTouch: phone, serviceWorkers: "block" });
-  await context.route("**/*", (route) => (route.request().method() === "GET" ? route.continue() : route.abort()));
+  await fromHere(context);
   await context.addInitScript(() => void (Math.random = () => 0.4242));
   const page = await context.newPage();
   const requests = [];
   page.on("request", (request) => requests.push(request.url()));
   await page.goto(at(build) + path);
-  await page.addStyleTag({ content: NO_POINTER });
+  await page.addStyleTag({ content: bars ? NO_POINTER : NO_POINTER + NO_BARS });
+  if (!bars) await page.waitForFunction(() => document.documentElement.clientWidth === innerWidth);
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all([...document.querySelectorAll("#hero img")].map((img) => ((img.decoding = "sync"), img.decode())));
@@ -71,12 +72,12 @@ const rows = (page, selector) =>
   }, selector);
 const NOTE = "#hero span.text-gray-700";
 
-async function hero(build, size) {
+async function hero(build, size, again = "") {
   const { page, close } = await open(build, size);
   // The highlight behind the word comes late in Safari's engine on a Mac: one picture was taken before it.
   await page.waitForFunction(() => [...document.querySelectorAll("#hero h1 span")].filter((s) => s.textContent === "people").at(-1)?.parentElement.querySelector("svg path"));
   await page.waitForTimeout(SETTLE_MS);
-  const file = `out/hero-${build}-${size.width}.png`;
+  const file = `out/hero-${build}-${size.width}${again}.png`;
   writeFileSync(file, await still(page));
   // The highlighted word, and the underline: any build, column A's too, draws that line in one of two ways, a hair apart.
   const drawn = await page.evaluate(() => ["people", "already at"].map((text) => {
@@ -103,14 +104,16 @@ async function pixels(one, two) {
           return canvas.getImageData(0, 0, bitmap.width, bitmap.height);
         }),
       );
-      const seen = { all: 0, outside: 0, most: 0, left: Infinity, top: Infinity, right: 0, bottom: 0 };
+      const seen = { all: 0, faint: 0, outside: 0, most: 0, left: Infinity, top: Infinity, right: 0, bottom: 0 };
       for (let i = 0; i < a.data.length; i += 4) {
         if (a.data[i] === b.data[i] && a.data[i + 1] === b.data[i + 1] && a.data[i + 2] === b.data[i + 2]) continue;
         const [x, y] = [(i / 4) % a.width, Math.floor(i / 4 / a.width)];
         seen.all++;
         if (boxes.some((box) => x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height)) continue;
+        const apart = Math.max(...[0, 1, 2].map((c) => Math.abs(a.data[i + c] - b.data[i + c])));
+        if (apart === 1) { seen.faint++; continue; } // rounding: a Mac draws one build twice with such pixels, see the control
         seen.outside++;
-        seen.most = Math.max(seen.most, ...[0, 1, 2].map((c) => Math.abs(a.data[i + c] - b.data[i + c])));
+        seen.most = Math.max(seen.most, apart);
         Object.assign(seen, { left: Math.min(seen.left, x), top: Math.min(seen.top, y), right: Math.max(seen.right, x), bottom: Math.max(seen.bottom, y) });
       }
       return seen;
@@ -125,8 +128,10 @@ async function heroes(size) {
   const shots = Object.fromEntries(await Promise.all(BUILDS.map(async (build) => [build, await hero(build, size)])));
   const sha = createHash("sha256").update(readFileSync(shots["column-a"].file)).digest("hex");
   say(`     column A drawn again at ${size.width}: sha256 ${sha}`);
+  const twice = await pixels(shots.pr, await hero("pr", size, "-again"));
+  say(`     control at ${size.width}: the branch drawn twice, away from those two: ${twice.outside} pixels differ, and ${twice.faint} by 1 of 255`);
   const same = await pixels(shots.pr, shots["column-a-now"]);
-  check(same.outside === 0 && same.all > 0, `hero at ${size.width}, the branch against column A with the new label and note: ${same.all} pixels differ, ${same.outside} of them away from the word "people" and the underline${same.outside ? `, between ${same.left},${same.top} and ${same.right},${same.bottom}, at most ${same.most} of 255 apart` : ""}`);
+  check(same.outside === 0 && same.all > 0, `hero at ${size.width}, the branch against column A with the new label and note: ${same.all} pixels differ, ${same.outside} of them away from the word "people" and the underline, and ${same.faint} by 1 of 255${same.outside ? `, between ${same.left},${same.top} and ${same.right},${same.bottom}, at most ${same.most} of 255 apart` : ""}`);
   const control = await pixels(shots.pr, shots.main);
   check(control.outside > 0, `control at ${size.width}: against main, ${control.outside} pixels differ away from those two`);
 }
@@ -205,10 +210,38 @@ async function fits() {
       return { page: document.documentElement.scrollWidth - limit, parts: [...document.querySelectorAll("#hero h1, #hero p, #hero a, #download *")].filter((e) => e.getBoundingClientRect().right > limit + 0.5 && getComputedStyle(e).display !== "none").length };
     });
     check(wide.page <= 0 && !wide.parts, `at ${width} nothing is wider than the window`);
+    if (width >= 768) {
+      const gap = await page.evaluate(() => {
+        const menu = document.querySelector("nav[aria-label=Primary]").getBoundingClientRect();
+        const button = document.querySelector("header a[href*=testflight]").getBoundingClientRect();
+        return Math.round(button.left - menu.right);
+      });
+      check(gap >= 8, `at ${width} the button in the header is ${gap} pixels right of the menu`);
+    }
     const note = await rows(page, NOTE);
     check(note.split(" / ").every((row) => row.split(" ").length > 2), `the note at ${width}: ${note}`);
     await close();
   }
+}
+
+/** At 390, as the page loads and after: what the window shows, how wide the page is, and what reaches past the edge. */
+async function edges(build) {
+  const seen = new Map();
+  await Promise.all([...Array(6)].map(async () => {
+    const { page, close } = await open(build, PHONE, "/", true);
+    for (const wait of [0, 300, 3000]) {
+      await page.waitForTimeout(wait);
+      const state = await page.evaluate(() => {
+        const { clientWidth, scrollWidth } = document.documentElement;
+        const past = [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > clientWidth + 0.5 && !e.closest("[class*=overflow-]"));
+        return JSON.stringify({ window: innerWidth, shown: clientWidth, page: scrollWidth, past: past.slice(0, 3).map((e) => `${e.localName}${e.id && `#${e.id}`}`).join(" ") });
+      });
+      seen.set(state, (seen.get(state) ?? 0) + 1);
+    }
+    await close();
+  }));
+  say(`     edges, ${build} at 390, 18 looks: ${[...seen].map(([state, n]) => `${n} times ${state}`).join("; ")}`);
+  return Math.max(...[...seen.keys()].map((state) => JSON.parse(state)).map((s) => s.page - s.shown));
 }
 
 async function sheet(name, items, dpr = 1) {
@@ -223,6 +256,8 @@ async function sheet(name, items, dpr = 1) {
 try {
   await Promise.all([heroes(PHONE), heroes(DESKTOP)]);
   await Promise.all([download(PHONE), download(DESKTOP)]);
+  const [today, branch] = [await edges("main"), await edges("pr")];
+  check(branch <= today, `at 390 the page is at most ${branch} pixels wider than what the window shows, on main ${today}`);
   if (!MAC) {
     await Promise.all([download(ON_ITS_SIDE), download(NARROW), download(TABLET), faq(PHONE), faq(DESKTOP)]);
     await Promise.all([requests(PHONE), requests(ON_ITS_SIDE), requests(DESKTOP), fits()]);

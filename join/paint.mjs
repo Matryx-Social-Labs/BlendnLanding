@@ -3,9 +3,9 @@
 // laid over each other. The branch may not have a single pixel in common; main is measured to show that a touch would be seen.
 // And is any of the word itself cut off? The word alone, as it is and with nothing cut: the two pictures must be the same.
 // ENGINE is chromium or webkit (Safari's); a Mac places this font lower than Linux does, so both systems are measured.
-import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import * as engines from "playwright";
+import { fromHere, NO_BARS, serve } from "./serve.mjs";
 
 const ENGINE = process.env.ENGINE ?? "chromium";
 
@@ -27,12 +27,12 @@ const CSS = `
   [data-show="paint"] [data-paint], [data-show="paint"] [data-paint] * { visibility: visible !important; }`;
 
 const names = Object.keys(HIGHLIGHTED);
-const servers = names.map((build, i) => spawn("python3", ["-m", "http.server", String(PORT + i), "--bind", "127.0.0.1", "--directory", `built/${build}`], { stdio: "ignore" }));
+const servers = await Promise.all(names.map((build, i) => serve(`${process.cwd()}/built/${build}`, PORT + i)));
 const browser = await engines[ENGINE].launch(ENGINE === "chromium" ? { channel: "chromium", args: ["--font-render-hinting=none"] } : {});
 
 async function measure(build, port, { width, height, dpr, phone }) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, isMobile: phone, hasTouch: phone, serviceWorkers: "block", reducedMotion: "reduce" });
-  await context.route("**/*", (route) => (route.request().method() === "GET" ? route.continue() : route.abort()));
+  await fromHere(context);
   await context.addInitScript(() => {
     const drawing = Number(new URLSearchParams(location.search).get("drawing"));
     Math.random = () => drawing;
@@ -49,6 +49,7 @@ async function measure(build, port, { width, height, dpr, phone }) {
       return mark?.parentElement.querySelector("svg path");
     }, HIGHLIGHTED[build]);
     await page.waitForTimeout(300);
+    await page.addStyleTag({ content: NO_BARS });
     if (!n) writeFileSync(`out/hero-${build}-${process.platform}-${ENGINE}-${width}.png`, await page.screenshot());
     await page.addStyleTag({ content: CSS });
     const clip = await page.evaluate(
@@ -119,11 +120,6 @@ async function different(pictures) {
 }
 
 try {
-  for (let i = 0; i < names.length; i++)
-    for (let tries = 0; !(await fetch(`http://127.0.0.1:${PORT + i}/`).catch(() => null)); tries++) {
-      if (tries > 40) throw new Error("no server");
-      await new Promise((done) => setTimeout(done, 250));
-    }
   const results = await Promise.all(names.flatMap((build, i) => WIDTHS.map((size) => measure(build, PORT + i, size))));
   for (const { build, width, touching, worst, cut, control, painted } of results)
     console.log(`${process.platform}, ${ENGINE}, ${build} at ${width}: the paint touches another word's letter in ${touching} of ${DRAWINGS} drawings, at worst ${worst} pixels; pixels of the word cut off: ${cut} (${control} if the word itself were cut as the paint is); ${painted} pixels of paint on average`);
@@ -137,5 +133,5 @@ try {
   if (!results.some(({ touching }) => touching)) console.log("no drawing of any build touches a letter: nothing here shows that a touch would be seen");
 } finally {
   await browser.close();
-  for (const server of servers) server.kill();
+  for (const server of servers) server.close();
 }

@@ -25,4 +25,28 @@ export function serve(root, port) {
   });
   return new Promise((ready) => server.listen(port, "127.0.0.1", () => ready(server)));
 }
+/** On a Mac, Safari's engine draws the site's own scroll bar in one picture and not in the next, on main too, and the page moves by it. */
+export const NO_BARS = "html { scrollbar-width: none !important; } ::-webkit-scrollbar { display: none !important; }";
+const kept = new Map();
+async function get(url, agent, tries = 3) {
+  try {
+    const answer = await fetch(url, { headers: { "user-agent": agent }, signal: AbortSignal.timeout(10_000) });
+    const headers = { "content-type": answer.headers.get("content-type") ?? "", "access-control-allow-origin": "*" };
+    return { status: answer.status, headers, body: Buffer.from(await answer.arrayBuffer()) };
+  } catch (error) {
+    if (tries > 1) return get(url, agent, tries - 1);
+    throw error;
+  }
+}
+/** Nothing is sent, and a file from another host (the fonts) is asked for once: one of 160 page loads hung for 30 seconds. */
+export async function fromHere(context) {
+  await context.route("**/*", async (route) => {
+    const request = route.request();
+    if (request.method() !== "GET") return route.abort();
+    const url = request.url();
+    if (!url.startsWith("http") || url.startsWith("http://127.0.0.1:")) return route.continue();
+    if (!kept.has(url)) kept.set(url, get(url, request.headers()["user-agent"]));
+    return route.fulfill(await kept.get(url));
+  });
+}
 if (process.argv[2]) await serve(join(process.cwd(), process.argv[2]), Number(process.argv[3]));
