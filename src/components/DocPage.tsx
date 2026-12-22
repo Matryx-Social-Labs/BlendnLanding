@@ -12,7 +12,7 @@ type DocPageProps = {
 
 /** Layout for the policy pages: the site's navbar and footer around a readable column of prose. */
 const DocPage: React.FC<DocPageProps> = ({ title, lastUpdated, children }) => {
-  const main = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const arrivedBy = useNavigationType();
 
   useEffect(() => {
@@ -23,7 +23,7 @@ const DocPage: React.FC<DocPageProps> = ({ title, lastUpdated, children }) => {
     else window.scrollTo({ top: 0, behavior: "instant" });
     // A link within the site changes the page but leaves the focus on the link, at the bottom of the new page.
     // Opened, reloaded or gone back to ("POP"), the page is the browser's to start.
-    if (!section && arrivedBy !== "POP") main.current?.focus({ preventScroll: true });
+    if (!section && arrivedBy !== "POP") heading.current?.focus({ preventScroll: true });
     const previousTitle = document.title;
     document.title = /Blend[’']n/.test(title) ? title : `${title} · Blend’n`;
     return () => {
@@ -34,10 +34,10 @@ const DocPage: React.FC<DocPageProps> = ({ title, lastUpdated, children }) => {
   return (
     <div className="min-h-screen flex flex-col bg-background" id="top">
       <Navbar />
-      <main ref={main} id="main" tabIndex={-1} className="outline-none flex-1 px-4 sm:px-6 pt-28 sm:pt-32 pb-16 sm:pb-24">
+      <main id="main" className="flex-1 px-4 sm:px-6 pt-28 sm:pt-32 pb-16 sm:pb-24">
         <article className="mx-auto max-w-prose">
           <header className="mb-10 border-b border-gray-200 pb-8">
-            <h1 className="section-title text-gray-900">{title}</h1>
+            <h1 ref={heading} tabIndex={-1} className="section-title text-gray-900 outline-none">{title}</h1>
             {lastUpdated ? (
               <p className="mt-3 text-sm text-gray-500">Last updated: {lastUpdated}</p>
             ) : null}

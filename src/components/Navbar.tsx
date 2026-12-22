@@ -53,24 +53,36 @@ const Navbar = () => {
 
   const bar = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
   // The open menu covers the page, so what is behind it is out of reach of Tab and of a screen reader.
   useEffect(() => {
     if (!isMenuOpen) return;
     const opener = menuButton.current;
+    const panel = menu.current;
     const behind = [bar.current, ...document.querySelectorAll(".skip-to-content, #main, #footer")];
     behind.forEach((el) => el?.setAttribute("inert", ""));
     closeButton.current?.focus();
+    // A link to a section of this page takes the focus there; any other way out gives it back to the menu button.
+    let section: HTMLElement | null = null;
+    const onClick = (e: MouseEvent) => {
+      const href = (e.target as Element).closest('a[href^="#"]')?.getAttribute("href");
+      section = href ? document.getElementById(href.slice(1)) : null;
+    };
+    panel?.addEventListener("click", onClick);
     // From md up the menu is not drawn: a phone turned sideways would keep a page nothing can reach.
     const wide = window.matchMedia("(min-width: 768px)");
     const close = () => setIsMenuOpen(false);
     wide.addEventListener("change", close);
     return () => {
       wide.removeEventListener("change", close);
+      panel?.removeEventListener("click", onClick);
       document.body.style.overflow = '';
       behind.forEach((el) => el?.removeAttribute("inert"));
-      opener?.focus({ preventScroll: true });
+      section?.setAttribute("tabindex", "-1");
+      section?.classList.add("outline-none");
+      (section ?? opener)?.focus({ preventScroll: true });
     };
   }, [isMenuOpen]);
 
@@ -134,6 +146,7 @@ const Navbar = () => {
   };
 
   return (
+    <>
     <header
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300 overflow-visible min-h-[20px]",
@@ -255,11 +268,13 @@ const Navbar = () => {
           </button>
         </div>
       </div>
+    </header>
 
-      {/* Mobile Navigation - simplified overlay */}
+      {/* Mobile Navigation - simplified overlay. Outside the header: its blur would make it the menu's containing block. */}
       <div
+        ref={menu}
         className={cn(
-          "fixed inset-0 z-[1000] md:hidden bg-white px-6 transition-opacity duration-300 flex flex-col items-center justify-start pt-20 pb-8 overflow-y-auto text-gray-900",
+          "fixed inset-0 z-50 md:hidden bg-white px-6 transition-opacity duration-300 flex flex-col items-center justify-start pt-20 pb-8 overflow-y-auto text-gray-900",
           isMenuOpen ? "opacity-100 visible pointer-events-auto" : "opacity-0 invisible pointer-events-none"
         )}
         id="mobile-menu"
@@ -348,7 +363,7 @@ const Navbar = () => {
           />
         </nav>
       </div>
-    </header>
+    </>
   );
 };
 
