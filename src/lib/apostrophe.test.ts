@@ -25,7 +25,7 @@ function words(file: string, source: string): string[] {
 const straight = (texts: string[]) => texts.filter((text) => STRAIGHT.test(text));
 
 test("a straight mark is seen in a string, a template, JSX and an entity, and not in a comment or a quoted value", () => {
-  const seen = ["const a = \"Blend'n\";", "const a = `${b} · Blend'n`;", "const a = <p>You're in</p>;", "const a = <p>You&apos;re in</p>;", "const a = '<p>who&#39;s in</p>';", "const a = \"the hosts' yes\";"];
+  const seen = ["const a = \"Blend'n\";", "const a = `${b} · Blend'n`;", "const a = <p>You're in</p>;", "const a = <p>You&apos;re in</p>;", "const a = '<p>who&#39;s in</p>';", "const a = \"the hosts' yes\";", "const a = `${b}'s crew`;"];
   for (const source of seen) assert.equal(straight(words("a.tsx", source)).length, 1, source);
   const unseen = ["// Blend'n", "/** It's a note */ const a = 1;", "const a = 'one', b = 'two';", "const a = \"<link onload=\\\"this.media='all'\\\">\";", "const a = \"You’re in\";"];
   for (const source of unseen) assert.deepEqual(straight(words("a.tsx", source)), [], source);

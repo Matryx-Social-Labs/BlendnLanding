@@ -178,3 +178,10 @@ test("a message request shows the sender's name and photo: /help says it twice, 
   assert.match(safety, /they can see your name and photo with it\./);
   for (const [path, html] of served) assert.doesNotMatch(text(html), /can see your name with/, path);
 });
+
+test("the third card on the home page has its headline alone, and llms.txt asks for your date of birth", () => {
+  const home = text(served.get("/")!);
+  assert.match(home, /Find what’s on, show up, and see who else came\./);
+  assert.doesNotMatch(home, /scrolling from your couch/);
+  assert.match(llms, /Strictly 18\+\. We ask for your date of birth when you join, and refuse anyone younger\./);
+});
