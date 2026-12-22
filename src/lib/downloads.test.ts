@@ -64,7 +64,7 @@ test("share pages lead with the first download link, filled, offer every other o
 
 test("no call site reads the raw URLs: every link goes through downloadState", () => {
   const src = fileURLToPath(new URL("..", import.meta.url));
-  const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !/(downloads(\.test)?|dock\.test|source\.test)\.ts$/.test(f));
+  const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !/(downloads(\.test)?|availability\.test|dock\.test|source\.test)\.ts$/.test(f));
   const raw = /\b(IOS|ANDROID)_(BETA|STORE)_URL\b|betaLinks\.ts|@\/lib\/betaLinks|testflight\.apple\.com|apps\.apple\.com|play\.google\.com/;
   assert.deepEqual(files.filter((f) => raw.test(readFileSync(join(src, f), "utf8"))), []);
 });
