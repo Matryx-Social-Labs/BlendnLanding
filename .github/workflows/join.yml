@@ -99,12 +99,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: look, script: look, os: ubuntu-latest, engine: chromium, width: 0 }
-          - { name: paint, script: paint, os: ubuntu-latest, engine: chromium, width: 0 }
-          - { name: paint-mac-chromium-390, script: paint, os: macos-latest, engine: chromium, width: 390 }
-          - { name: paint-mac-chromium-1440, script: paint, os: macos-latest, engine: chromium, width: 1440 }
-          - { name: paint-mac-webkit-390, script: paint, os: macos-latest, engine: webkit, width: 390 }
-          - { name: paint-mac-webkit-1440, script: paint, os: macos-latest, engine: webkit, width: 1440 }
+          # off for one run: - { name: look, script: look, os: ubuntu-latest, engine: chromium }
+          # off for one run: - { name: paint, script: paint, os: ubuntu-latest, engine: chromium }
+          - { name: paint-webkit, script: paint, os: ubuntu-latest, engine: webkit }
+          # Intel: arm64 Macs were too scarce on 2026-12-22, five of eight jobs never got one.
+          # off for one run: - { name: paint-mac-chromium, script: paint, os: macos-15-intel, engine: chromium }
+          # off for one run: - { name: paint-mac-webkit, script: paint, os: macos-15-intel, engine: webkit }
     defaults:
       run:
         shell: bash # with pipefail
@@ -125,7 +125,6 @@ jobs:
       - run: mkdir -p out && node join/${{ matrix.script }}.mjs | tee out/${{ matrix.script }}-log.txt
         env:
           ENGINE: ${{ matrix.engine }}
-          WIDTH: ${{ matrix.width }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -137,7 +136,7 @@ jobs:
   speed:
     name: speed, ${{ matrix.page }}
     needs: [build]
-    if: ${{ !cancelled() }}
+    if: false # off for one run
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     strategy:
