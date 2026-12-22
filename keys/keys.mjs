@@ -133,6 +133,7 @@ const PROMISES = {
     for (const width of [390, 1440]) {
       page = await open(build, "/privacy", { width, height: 900 });
       await page.locator("nav[aria-label=Policies] a", { hasText: "Help" }).focus();
+      await page.waitForTimeout(1500); // the page glides down to the link; Enter on the way would measure the glide
       await page.keyboard.press("Enter");
       await page.waitForURL("**/help");
       await page.waitForTimeout(500);
@@ -267,13 +268,20 @@ if (ENGINE === "chromium") {
   // a page that differs is taken again, both builds, up to four times. It passes only if a picture of each is identical;
   // where the first two differed is printed either way.
   const { PNG } = await import("pngjs").then((m) => m.default ?? m);
-  const BY_HAND = {
-    "the tables' Tab stop": () => document.querySelectorAll("main div:has(> table)").forEach((e) => e.scrollWidth > e.clientWidth && e.setAttribute("tabindex", "0")),
-    "the menu beside the header": () => { const menu = document.getElementById("mobile-menu"); menu.classList.replace("z-[1000]", "z-50"); document.querySelector("body header").after(menu); },
-  };
-  const take = async (build, shot, changes = []) => {
+  // Where every element is and how it is styled, to the last decimal. The menu is left out: it is not drawn at rest, and has moved.
+  const measure = async (build, shot) => {
     const page = await open(build, shot.path, { width: shot.width, height: 900 });
-    for (const change of changes) await page.evaluate(BY_HAND[change]);
+    await page.waitForTimeout(1200);
+    const all = await page.evaluate(() => [...document.body.querySelectorAll("*")].filter((e) => !e.closest("#mobile-menu, script, style")).map((e) => {
+      const { x, y, width, height } = e.getBoundingClientRect();
+      const s = getComputedStyle(e);
+      return { name: `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ""}`, at: [x, y, width, height].join(" "), style: Object.fromEntries([...s].map((k) => [k, s.getPropertyValue(k)])) };
+    }));
+    await page.context().close();
+    return all;
+  };
+  const take = async (build, shot) => {
+    const page = await open(build, shot.path, { width: shot.width, height: 900 });
     await page.waitForTimeout(1200);
     const png = PNG.sync.read(await page.screenshot({ fullPage: true, animations: "disabled", timeout: 40000 }));
     await page.context().close();
@@ -303,21 +311,20 @@ if (ENGINE === "chromium") {
       const steady = mains.length < 2 || mains.slice(1).every((m) => apart(mains[0], m).n === 0);
       console.log(`  drawn ${shot.path} at ${shot.width}: ${same ? "not one pixel differs" : "DIFFERS"}${first.n ? ` (first pictures: ${first.where}; ${mains.length} taken; main the same as itself each time: ${steady})` : ""}`);
       if (same) continue;
-      // Which of the listed changes does it? Main again, with only that one made by hand, then with both.
-      let alone = false;
-      for (const changes of [...Object.keys(BY_HAND).map((c) => [c]), Object.keys(BY_HAND)]) {
-        const byHand = await take("main", shot, changes);
-        const nearest = branches.map((w) => apart(byHand, w)).sort((a, b) => a.n - b.n)[0];
-        alone ||= nearest.n === 0;
-        console.log(`    ${shot.path} at ${shot.width}, main with only ${changes.join(" and ")} changed by hand: ${nearest.n === 0 ? "the same as the branch, to the pixel" : `still differs, ${nearest.where}`}`);
-      }
+      // The pictures differ: does anything on the page?
+      const [was, is] = await Promise.all([measure("main", shot), measure("branch", shot)]);
+      const moved = was.filter((e, i) => e.at !== is[i]?.at || e.name !== is[i]?.name);
+      const styles = {};
+      was.forEach((e, i) => { for (const k of Object.keys(e.style)) if (is[i] && e.style[k] !== is[i].style[k]) (styles[k] ??= []).push(`${e.name} ${e.style[k]} -> ${is[i].style[k]}`); });
+      const nothing = was.length === is.length && moved.length === 0 && Object.keys(styles).every((k) => k.startsWith("outline"));
+      console.log(`    ${shot.path} at ${shot.width}: ${was.length} elements on main, ${is.length} on the branch; ${moved.length} in another place or size${moved.length ? ` (${moved.slice(0, 3).map((e) => e.name).join(", ")})` : ""}; styles that differ: ${Object.entries(styles).map(([k, v]) => `${k} on ${v.length} (${[...new Set(v)].slice(0, 2).join("; ")})`).join(", ") || "none"}`);
       const { left, top, right, bottom } = first;
       if (first.n > 0) for (const [build, png] of [["main", mains[0]], ["branch", branches[0]]]) {
         const crop = new PNG({ width: right - left + 41, height: bottom - top + 41 });
         PNG.bitblt(png, crop, Math.max(0, left - 20), Math.max(0, top - 20), Math.min(crop.width, png.width - Math.max(0, left - 20)), Math.min(crop.height, png.height - Math.max(0, top - 20)), 0, 0);
         writeFileSync(`out/differs${shot.path.replace("/", "-")}-${shot.width}-${build}.png`, PNG.sync.write(crop));
       }
-      if (!alone) broken++;
+      if (!nothing) broken++;
     }
   }));
 }
