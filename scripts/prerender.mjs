@@ -4,7 +4,7 @@
 // Runs after `vite build` and `vite build --ssr src/prerender.tsx`. See src/prerender.tsx for why.
 //
 // Fails the build rather than shipping an empty shell: every page must render real text
-// (the noindex 404 page excepted) and exactly one <h1>.
+// (the noindex 404 page excepted) and exactly one <h1>, and hold no control byte.
 
 import { readFileSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
@@ -16,6 +16,7 @@ const SSR_DIR = resolve(ROOT, "dist-ssr");
 const SSR_ENTRY = join(SSR_DIR, "prerender.js");
 const MARKER = '<div id="root"></div>';
 const MIN_CHARS = 600;
+const isStray = (byte) => (byte < 0x20 && ![0x09, 0x0a, 0x0d].includes(byte)) || byte === 0x7f; // all but tab, LF and CR
 
 if (!existsSync(SSR_ENTRY)) {
   console.error(`✗ prerender: ${SSR_ENTRY} missing; did the --ssr build run?`);
@@ -43,7 +44,13 @@ for (const page of PRERENDERED) {
 
   // data-path: main.tsx hydrates only on this path. 404.html is served at every unknown URL
   // ("*" matches none), so it renders afresh there.
-  writeFileSync(file, template.replace(MARKER, `<div id="root" data-path="${page.path}">${body}</div>`));
+  const html = Buffer.from(template.replace(MARKER, `<div id="root" data-path="${page.path}">${body}</div>`));
+  const stray = html.findIndex(isStray);
+  if (stray !== -1) {
+    console.error(`✗ prerender: ${page.file} holds the control byte 0x${html[stray].toString(16).padStart(2, "0")} at byte ${stray}`);
+    process.exit(1);
+  }
+  writeFileSync(file, html);
   console.log(`  ${page.path.padEnd(24)} ${String(text.length).padStart(6)} chars  → ${page.file}`);
 }
 
