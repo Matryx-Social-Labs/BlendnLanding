@@ -165,8 +165,8 @@ async function download(size) {
 }
 
 async function faq(size) {
-  for (const [build, question] of [["main", "Is Blend’n on iOS and Android?"], ["pr", "Is Blend’n on iPhone and Android?"]]) {
-    const { close } = await part(build, size, "faq", 'document.querySelector("#faq")', "/", (page) => page.getByRole("button", { name: question }).click());
+  for (const build of ["main", "pr"]) {
+    const { close } = await part(build, size, "faq", 'document.querySelector("#faq")', "/", (page) => page.getByRole("button", { name: "Is Blend’n on iPhone and Android?" }).click());
     await close();
   }
   const answer = '(() => { const h = [...document.querySelectorAll("h3")].find((h) => /iPhone and Android/.test(h.textContent)); const r = document.createRange(); r.setStartBefore(h); r.setEndAfter(h.nextElementSibling); return r; })()';

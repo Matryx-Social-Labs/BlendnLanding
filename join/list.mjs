@@ -8,15 +8,19 @@ const EXPECTED = {
   "index.html": "hero, FAQ and download section",
   "iphone-qr.svg": "new: the code for a computer",
 };
+import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const HELP = [
-  "The iPhone beta is open now on TestFlight, in India and Canada. The Android beta is coming soon.",
-  "Join the iPhone beta on TestFlight, Apple's app for testing new apps. You'll get an early build: things will change between updates, and some of it will break. We're starting in Bengaluru, and Android is coming. Send feedback through TestFlight or to support@blendn.app.",
+  "The iPhone beta is open on TestFlight, Apple’s app for testing new apps. Android is coming. We’re starting in Bengaluru.",
+  "Join the iPhone beta on TestFlight, Apple’s app for testing new apps. You’ll get an early build: things will change between updates, and some of it will break. We’re starting in Bengaluru, and Android is coming. Send feedback through TestFlight or to support@blendn.app.",
 ];
+// Any control byte but tab, LF and CR: React 18's server writer can leave zeros where a character does not fit its block.
+const strays = (bytes) => bytes.filter((b) => (b < 0x20 && ![0x09, 0x0a, 0x0d].includes(b)) || b === 0x7f).length;
+assert.equal(strays(Buffer.from("a\0\t\r\n\x1f\x7f’")), 3);
 const HASHED = /^(assets\/.+)-[A-Za-z0-9_-]{8}(\.(?:js|css))$/;
 const LABEL = ["Join the iOS beta", "Join the iPhone beta"];
 let relabelled = [];
@@ -85,4 +89,11 @@ relabelled = [];
 const linked = differing(load("built/shared-main", true), load("built/shared-pr"));
 say(`pages behind a link (/e, /v, /c, three visitors): ${relabelled.length} carry the button; but for its label, different: ${linked.join(", ") || "none"}`);
 if (linked.length) failed = true;
+say();
+for (const dir of ["main", "pr", "shared-main", "shared-pr"]) {
+  const pages = readdirSync(`built/${dir}`, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".html"));
+  const found = pages.map((f) => [f, strays(readFileSync(join("built", dir, f)))]).filter(([, count]) => count);
+  say(`control bytes in the ${pages.length} HTML files of ${dir}: ${found.map(([f, count]) => `${count} in ${f}`).join(", ") || 0}`);
+  if (!pages.length || found.length) failed = true;
+}
 process.exitCode = failed ? 1 : 0;

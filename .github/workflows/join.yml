@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 env:
-  MAIN_SHA: d03fb1a73e48b8495575bc87f1b0e1d437587702
+  MAIN_SHA: 045e83cea17aba843c1f6a3593c0936088afc798
   PR_SHA: 9d50c140004f081681c0f4efc6e1ffbef1c94e4b
 
 jobs:
