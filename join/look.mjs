@@ -74,22 +74,23 @@ async function hero(build, size) {
   await page.waitForTimeout(SETTLE_MS);
   const file = `out/hero-${build}-${size.width}.png`;
   writeFileSync(file, await still(page));
-  const word = await page.evaluate(() => {
-    const span = [...document.querySelectorAll("#hero h1 span")].filter((s) => s.textContent === "people").at(-1);
+  // The highlighted word, and the underline: any build, column A's too, draws that line in one of two ways, a hair apart.
+  const drawn = await page.evaluate(() => ["people", "already at"].map((text) => {
+    const span = [...document.querySelectorAll("#hero h1 span")].filter((s) => s.textContent === text).at(-1);
     const { x, y, width, height } = span.getBoundingClientRect();
     const em = parseFloat(getComputedStyle(span).fontSize);
-    return { x: x - em, y: y - em / 2, width: width + 2 * em, height: height + em };
-  });
+    return text === "people" ? { x: x - em, y: y - em / 2, width: width + 2 * em, height: height + em } : { x: x - em / 4, y: y + height - em / 4, width: width + em / 2, height: em / 2 };
+  }));
   const bottom = await page.evaluate(() => Math.round(document.querySelector("#hero").getBoundingClientRect().bottom));
   say(`     hero, ${build} at ${size.width}: ends at ${bottom} of ${size.height}; ${await rows(page, "#hero h1")} | ${await rows(page, "#hero p")} | ${await rows(page, NOTE)}`);
   await close();
-  return { file, word, dpr: size.dpr };
+  return { file, drawn, dpr: size.dpr };
 }
-/** Pixels that differ between two shots, and how many of them are outside a box. */
-async function pixels(one, two, box) {
+/** Pixels that differ between two shots, and how many of them are outside the boxes. */
+async function pixels(one, two) {
   const page = await browser.newPage();
   const seen = await page.evaluate(
-    async ([pictures, box]) => {
+    async ([pictures, boxes]) => {
       const [a, b] = await Promise.all(
         pictures.map(async (png) => {
           const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
@@ -103,14 +104,14 @@ async function pixels(one, two, box) {
         if (a.data[i] === b.data[i] && a.data[i + 1] === b.data[i + 1] && a.data[i + 2] === b.data[i + 2]) continue;
         const [x, y] = [(i / 4) % a.width, Math.floor(i / 4 / a.width)];
         seen.all++;
-        if (x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height) continue;
+        if (boxes.some((box) => x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height)) continue;
         seen.outside++;
         seen.most = Math.max(seen.most, ...[0, 1, 2].map((c) => Math.abs(a.data[i + c] - b.data[i + c])));
         Object.assign(seen, { left: Math.min(seen.left, x), top: Math.min(seen.top, y), right: Math.max(seen.right, x), bottom: Math.max(seen.bottom, y) });
       }
       return seen;
     },
-    [[one.file, two.file].map((f) => readFileSync(f).toString("base64")), Object.fromEntries(Object.entries(one.word).map(([k, v]) => [k, v * one.dpr]))],
+    [[one.file, two.file].map((f) => readFileSync(f).toString("base64")), one.drawn.map((box) => Object.fromEntries(Object.entries(box).map(([k, v]) => [k, v * one.dpr])))],
   );
   await page.close();
   return seen;
@@ -120,10 +121,10 @@ async function heroes(size) {
   const shots = Object.fromEntries(await Promise.all(BUILDS.map(async (build) => [build, await hero(build, size)])));
   const sha = createHash("sha256").update(readFileSync(shots["column-a"].file)).digest("hex");
   say(`     column A drawn again at ${size.width}: sha256 ${sha}`);
-  const same = await pixels(shots.pr, shots["column-a-now"], shots.pr.word);
-  check(same.outside === 0 && same.all > 0, `hero at ${size.width}, the branch against column A with the new label and note: ${same.all} pixels differ, ${same.outside} of them away from the word "people"${same.outside ? `, between ${same.left},${same.top} and ${same.right},${same.bottom}, at most ${same.most} of 255 apart` : ""}`);
-  const control = await pixels(shots.pr, shots.main, shots.pr.word);
-  check(control.outside > 0, `control at ${size.width}: against main, ${control.outside} pixels differ away from that word`);
+  const same = await pixels(shots.pr, shots["column-a-now"]);
+  check(same.outside === 0 && same.all > 0, `hero at ${size.width}, the branch against column A with the new label and note: ${same.all} pixels differ, ${same.outside} of them away from the word "people" and the underline${same.outside ? `, between ${same.left},${same.top} and ${same.right},${same.bottom}, at most ${same.most} of 255 apart` : ""}`);
+  const control = await pixels(shots.pr, shots.main);
+  check(control.outside > 0, `control at ${size.width}: against main, ${control.outside} pixels differ away from those two`);
 }
 
 /** One part of a page, the way it is after its fade-in. The window is tall enough to hold it, so nothing is laid out again. */
