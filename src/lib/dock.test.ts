@@ -167,7 +167,7 @@ test("friend invite with a token the app never mints: still the filled download 
   assert.ok(!html.includes("Installed Blend’n?"));
 });
 
-// seo/10 drive (SCRUM-738): on staging an Android visitor to /f/<token> was offered a filled "Join the iOS beta". The
+// seo/10 drive (SCRUM-738): on staging an Android visitor to /f/<token> was offered a filled iPhone button. The
 // friend page now follows the visitor's platform exactly as the share pages do, and production stays one page for all.
 for (const c of CONFIGS)
   for (const ua of ["iphone", "android", "desktop"] as const)

@@ -18,7 +18,7 @@ const BETA = "https://testflight.apple.com/join/abc";
 test("each platform is in the store, in beta or coming soon, with the label and link for that state", () => {
   assert.deepEqual(downloadState("ios", STORE, BETA), { platform: "ios", state: "store", url: STORE, label: "Download on the App Store" });
   assert.deepEqual(downloadState("android", PLAY, null), { platform: "android", state: "store", url: PLAY, label: "Get it on Google Play" });
-  assert.deepEqual(downloadState("ios", null, BETA), { platform: "ios", state: "beta", url: BETA, label: "Join the iOS beta" });
+  assert.deepEqual(downloadState("ios", null, BETA), { platform: "ios", state: "beta", url: BETA, label: "Join the iPhone beta" });
   assert.deepEqual(downloadState("android", null, BETA), { platform: "android", state: "beta", url: BETA, label: "Join the Android beta" });
   assert.deepEqual(downloadState("ios", null, null), { platform: "ios", state: "soon", url: null, label: "Coming soon to the App Store" });
   assert.deepEqual(downloadState("android", null, null), { platform: "android", state: "soon", url: null, label: "Coming soon to Google Play" });
@@ -36,7 +36,7 @@ test("the shipped config always offers a way in, a store before a beta, and name
 
 test("a store link comes first, hides that platform's beta and leaves the other platform alone", () => {
   const live = [downloadState("ios", null, BETA), downloadState("android", PLAY, BETA)];
-  assert.deepEqual(downloadLinks(live).map((d) => d.label), ["Get it on Google Play", "Join the iOS beta"]);
+  assert.deepEqual(downloadLinks(live).map((d) => d.label), ["Get it on Google Play", "Join the iPhone beta"]);
   assert.equal(comingSoon(live), "Coming soon to the App Store");
   const both = [downloadState("ios", STORE, BETA), downloadState("android", PLAY, null)];
   assert.equal(comingSoon(both), null);
@@ -86,7 +86,7 @@ const PLAY_BETA = "https://play.google.com/apps/internaltest/4701234567890?hl=en
 const ASK = "Android: ask the host for the testing link";
 /** Production's share-page download links (D-054 kept them the same for every visitor; seo/10a made the first one the filled button). */
 const TODAY =
-  '<a class="primary" href="https://testflight.apple.com/join/V4HRASgg" target="_blank" rel="noopener noreferrer">Join the iOS beta</a><p class="foot small">Coming soon to the App Store and Google Play</p>';
+  '<a class="primary" href="https://testflight.apple.com/join/V4HRASgg" target="_blank" rel="noopener noreferrer">Join the iPhone beta</a><p class="foot small">Coming soon to the App Store and Google Play</p>';
 
 const event = { available: true, event: { id: EVENT_ID, title: "Pilot night", description: "A night.", startsAt: "2026-11-28T08:30:00.000Z", timezone: "Asia/Kolkata", state: "upcoming", indexable: true, minAge: 18, place: { area: "Bengaluru" } } };
 const api = (async () => new Response(JSON.stringify(event), { status: 200, headers: { "content-type": "application/json" } })) as unknown as typeof fetch;
@@ -130,7 +130,7 @@ test("staging, iPhone or iPad: TestFlight only, whatever the variable", async ()
   for (const ua of [UA.iphone, UA.ipad])
     for (const env of [STAGING_ENV, { ...STAGING_ENV, ANDROID_BETA_URL: PLAY_BETA }]) {
       const { html } = await page(env, ua);
-      assert.match(html, /<a class="primary" href="https:\/\/testflight\.apple\.com\/join\/[^"]+" target="_blank" rel="noopener noreferrer">Join the iOS beta<\/a>/, ua);
+      assert.match(html, /<a class="primary" href="https:\/\/testflight\.apple\.com\/join\/[^"]+" target="_blank" rel="noopener noreferrer">Join the iPhone beta<\/a>/, ua);
       assert.ok(!html.includes("play.google.com") && !html.includes("Android beta"), ua);
       assert.ok(!html.includes(ASK), ua);
     }
@@ -139,9 +139,9 @@ test("staging, iPhone or iPad: TestFlight only, whatever the variable", async ()
 test("staging, desktop, link-preview bots and no user agent: both, and the card's tags", async () => {
   for (const ua of [UA.desktop, UA.whatsapp, UA.none]) {
     const unset = (await page(STAGING_ENV, ua)).html;
-    assert.ok(unset.includes("Join the iOS beta") && unset.includes(ASK), String(ua));
+    assert.ok(unset.includes("Join the iPhone beta") && unset.includes(ASK), String(ua));
     const set = (await page({ ...STAGING_ENV, ANDROID_BETA_URL: PLAY_BETA }, ua)).html;
-    assert.ok(set.includes("Join the iOS beta") && set.includes("Join the Android beta") && !set.includes(ASK), String(ua));
+    assert.ok(set.includes("Join the iPhone beta") && set.includes("Join the Android beta") && !set.includes(ASK), String(ua));
     for (const tag of ["og:title", "og:description", "og:image"]) assert.ok(set.includes(`<meta property="${tag}" content=`), `${ua} ${tag}`);
   }
 });
@@ -192,7 +192,7 @@ test("staging: share pages are never kept in a shared cache (they differ by user
   assert.equal(crew.res.headers.get("cache-control"), "private, no-store");
   assert.ok(crew.html.includes(ASK) && !crew.html.includes("testflight.apple.com"));
   const crewIphone = await page(STAGING_ENV, UA.iphone, "/api/crew?token=dead");
-  assert.ok(crewIphone.html.includes("Join the iOS beta") && !crewIphone.html.includes(ASK));
+  assert.ok(crewIphone.html.includes("Join the iPhone beta") && !crewIphone.html.includes(ASK));
 });
 
 // seo/10 (SCRUM-738): the one rule both the share pages and the static friend invite use to pick a visitor's beta path.

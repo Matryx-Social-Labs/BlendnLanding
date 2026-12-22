@@ -7,6 +7,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { renderSVG } from "uqr";
 import { build } from "vite";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -104,6 +105,15 @@ test("the home page leads with the headline and carries the support address", ()
   assert.equal(text(h1.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim(), "Meet the people at the event you’re already at.");
   const footer = home.match(/<footer[\s>][\s\S]*?<\/footer>/)?.[0] ?? "";
   assert.match(footer, /href="mailto:support@blendn\.app"/);
+});
+
+test("the code beside the iPhone button is that button's link, described, and a file of its own", () => {
+  const block = served.get("/")!.match(/<section id="download"[\s\S]*?<\/section>/)?.[0] ?? "";
+  const link = block.match(/<a href="(https:\/\/testflight\.apple\.com\/[^"]+)"/)?.[1];
+  const [code] = block.match(/<img [^>]*src="\/iphone-qr\.svg"[^>]*>/) ?? [];
+  assert.ok(link && code, "the button and the code are on the page");
+  assert.match(code, /alt="QR code that opens the Blend’n beta in TestFlight"/);
+  assert.equal(readFileSync(join(dist, "iphone-qr.svg"), "utf8"), renderSVG(link, { ecc: "M", border: 4 }));
 });
 
 test("the home page's section chips count up from 01 with no gap", () => {
