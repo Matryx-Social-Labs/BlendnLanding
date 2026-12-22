@@ -1,0 +1,187 @@
+name: The words
+
+# Lives only on landing-lane/boards, which is never merged. On the runner it builds main (twice) and one branch of the public
+# site, compares every file, looks at every changed part in a browser, and draws the share cards. No secrets, no deploy:
+# nothing built here gets a public address.
+on:
+  push:
+    branches: [landing-lane/boards]
+    paths: [.github/workflows/words.yml, words/**]
+
+permissions:
+  contents: read
+
+env:
+  MAIN_SHA: d03fb1a73e48b8495575bc87f1b0e1d437587702
+  PR_SHA: d1a595407eeb04c4850fa13621ca5bd5ba7a4960
+
+jobs:
+  build:
+    name: build, and every file against main
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash # with pipefail
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.MAIN_SHA }}
+          path: main
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.PR_SHA }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Install
+        run: |
+          mkdir -p out built
+          test "$(git -C main rev-parse HEAD)" = "$MAIN_SHA"
+          test "$(git -C pr rev-parse HEAD)" = "$PR_SHA"
+          (cd main && npm ci --no-audit --no-fund) & a=$!
+          (cd pr && npm ci --no-audit --no-fund) & b=$!
+          wait $a; wait $b
+      - name: Build main twice, and the branch
+        run: |
+          for build in main main-again pr; do
+            (cd "${build%-again}" && npm run build) > "out/build-$build.log" 2>&1 || { tail -40 "out/build-$build.log"; exit 1; }
+            mv "${build%-again}/dist" "built/$build"
+          done
+          node board/render-shared.mjs main built/shared-main
+          node board/render-shared.mjs pr built/shared-pr
+      - name: Every file against main
+        run: node words/list.mjs | tee out/comparison.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: words-comparison
+          path: out
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: words-built
+          path: built
+          if-no-files-found: error
+          retention-days: 3
+
+  look:
+    name: look at ${{ matrix.width }}
+    needs: [build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [390, 1440]
+    defaults:
+      run:
+        shell: bash # with pipefail
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: words-built
+          path: built
+      - run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.66.1
+          node node_modules/playwright/cli.js install --with-deps chromium
+      - run: mkdir -p out && node words/look.mjs | tee out/rows-$WIDTH.txt
+        env:
+          WIDTH: ${{ matrix.width }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: words-look-${{ matrix.width }}
+          path: out
+          if-no-files-found: error
+          retention-days: 3
+
+  cards:
+    name: share cards
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash # with pipefail
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.MAIN_SHA }}
+          path: main
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.PR_SHA }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.66.1
+          node node_modules/playwright/cli.js install --with-deps chromium
+      - name: Draw them with main and with the branch
+        run: |
+          cp -r main/public/og committed-main && cp -r pr/public/og committed-pr
+          for side in main pr; do PLAYWRIGHT_MODULE="$PWD/node_modules/playwright" node $side/scripts/render-og.mjs; done
+          mkdir -p out && node words/cards.mjs | tee out/cards.txt
+          cp -r main/public/og out/main && cp -r pr/public/og out/pr
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: words-cards
+          path: out
+          if-no-files-found: error
+          retention-days: 3
+
+  speed:
+    name: speed, ${{ matrix.page }}
+    needs: [build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        page: [/, /help, /safety, /privacy, /terms]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: words-built
+          path: built
+      - run: mkdir tools && npm install --prefix tools --no-save --no-package-lock --ignore-scripts --no-audit --no-fund lighthouse@13.9.1
+      - run: bash join/speed.sh "$PAGE"
+        env:
+          PAGE: ${{ matrix.page }}
+      - id: name
+        run: echo "slug=$(tr -c 'a-z\n' _ <<< '${{ matrix.page }}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: words-speed${{ steps.name.outputs.slug }}
+          path: reports
+          retention-days: 3
