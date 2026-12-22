@@ -170,3 +170,11 @@ test("iPhone and Android, in one wording: the question is the same on / and /hel
   for (const [path, html] of served) assert.doesNotMatch(html, /beta is open now/, path);
   assert.doesNotMatch(text(served.get("/help")!), /India\s+and\s+Canada/, "/help");
 });
+
+test("a message request shows the sender's name and photo: /help says it twice, /safety once, and none says only the name", () => {
+  const [help, safety] = ["/help", "/safety"].map((path) => text(served.get(path)!));
+  assert.match(help, /A message request also shows them your photo\./);
+  assert.match(help, /They can see your name and photo with the request\./);
+  assert.match(safety, /they can see your name and photo with it\./);
+  for (const [path, html] of served) assert.doesNotMatch(text(html), /can see your name with/, path);
+});
