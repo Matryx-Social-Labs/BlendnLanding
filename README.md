@@ -38,5 +38,5 @@ Environment variables (Vercel → Settings → Environment Variables; never comm
 | `SHARE_PROXY_SECRET` | the admin's production `SHARE_PROXY_SECRET` | the admin's staging one | Sent as `x-share-proxy`, with the visitor's address as `x-share-client`, so the API's 120/min limit counts each visitor instead of Vercel. Must equal the admin's value (32+ characters). Unset: the API limits Vercel's own address. |
 | `COVER_HOSTS` | the production public bucket's two hosts, `<TIGRIS_BUCKET>.fly.storage.tigris.dev,<TIGRIS_BUCKET>.t3.storage.dev` (admin default bucket: `blendn-media`) | `blendn-media-staging.fly.storage.tigris.dev,blendn-media-staging.t3.storage.dev` | The only hosts a card may fetch a cover from (https, under `/events/`). Unset: no covers; cards use the typographic template. |
 
-`@vercel/og` stays on 0.11: 1.0.x fails to load in a Node ES module. The functions need TypeScript 5.7+ (`api/tsconfig.json` rewrites the `.ts` imports Node's tests
+The functions need TypeScript 5.7+ (`api/tsconfig.json` rewrites the `.ts` imports Node's tests
 use into `.js` for Vercel's output).
