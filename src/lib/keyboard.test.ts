@@ -1,0 +1,50 @@
+// node --test src/lib/keyboard.test.ts
+// What the site's shared header, footer and page layout owe a keyboard and a screen reader, read from each prerendered page.
+// Where focus goes when a menu opens or a page changes needs a browser, so it is not tested here.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { build } from "vite";
+
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
+let ssr = "";
+const pages = new Map<string, string>();
+before(async () => {
+  // Inside node_modules: the server bundle imports react and friends, which resolve from there.
+  ssr = mkdtempSync(join(ROOT, "node_modules", ".keyboard-test-ssr-"));
+  await build({ root: ROOT, logLevel: "error", build: { ssr: "src/prerender.tsx", outDir: ssr, emptyOutDir: true } });
+  const { PRERENDERED, render } = await import(pathToFileURL(join(ssr, "prerender.js")).href);
+  for (const { path } of PRERENDERED) pages.set(path, await render(path));
+});
+after(() => rmSync(ssr, { recursive: true, force: true }));
+
+test("no link or button hides the browser's focus ring without drawing its own", () => {
+  for (const [path, html] of pages)
+    for (const [tag, classes] of html.matchAll(/<(?:a|button)\b[^>]*? class="([^"]*)"[^>]*>/g))
+      if (/outline-none/.test(classes)) assert.match(classes, /focus(?:-visible)?:ring-/, `${path}: ${tag}`);
+});
+
+test("a policy page's <main> can be given the focus, so a page change can start there", () => {
+  for (const [path, html] of pages) if (path !== "/") assert.match(html, /<main id="main" tabindex="-1"/, path);
+});
+
+test("a footer link under the pointer still reads at 4.5 to 1", () => {
+  const PAGE = "#FAF7F4"; // --background in src/index.css, 24 38% 97%
+  const palette = readFileSync(join(ROOT, "tailwind.config.ts"), "utf8").match(/pulse: \{[^}]*\}/)?.[0] ?? "";
+  const luminance = (hex: string) =>
+    [0.2126, 0.7152, 0.0722].reduce((sum, share, i) => {
+      const c = parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16) / 255;
+      return sum + share * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    }, 0);
+  const footer = pages.get("/")!.match(/<footer[\s>][\s\S]*?<\/footer>/)?.[0] ?? "";
+  const steps = new Set([...footer.matchAll(/hover:text-pulse-(\d+)/g)].map((m) => m[1]));
+  assert.ok(steps.size > 0, "the footer's links change colour under the pointer");
+  for (const step of steps) {
+    const hex = palette.match(new RegExp(`"${step}": "(#[0-9a-f]{6})"`))?.[1];
+    assert.ok(hex, `pulse-${step} is in tailwind.config.ts`);
+    const ratio = (luminance(PAGE) + 0.05) / (luminance(hex) + 0.05);
+    assert.ok(ratio >= 4.5, `pulse-${step} ${hex} is ${ratio.toFixed(2)} to 1`);
+  }
+});
