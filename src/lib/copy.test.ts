@@ -220,10 +220,16 @@ test("/child-safety names the app and the company as the store listing does, and
 test("/child-safety says how to report in the app and by email, at the grievance address and no other", () => {
   const html = childSafety();
   assert.match(text(html), /Press and hold it → +Report/);
-  // The row ends on the button a person taps; "Report or block" is only what a screen reader calls the three dots.
+  // Seen: the row ends on the button a person taps, and "Report or block" is nowhere in the page's words.
   assert.match(html, />A person<\/td>.*at the top → <strong>Report<\/strong><\/td>/);
-  assert.match(text(html), /Open their profile → +••• +at the top → +Report/);
-  assert.doesNotMatch(text(html), /Report or block/i);
+  const seen = html.replace(/<[^>]+>/g, " ");
+  assert.match(seen, /Open their profile → +••• +at the top → +Report/);
+  assert.doesNotMatch(seen, /Report or block/i);
+  // Heard: the dots have the name the app gives that button, on this page only.
+  const dots = html.match(/<strong([^>]*)>•••<\/strong>/)?.[1] ?? "";
+  assert.match(dots, / role="img"/);
+  assert.match(dots, / aria-label="Report or block"/);
+  for (const [path, other] of served) if (path !== "/child-safety") assert.doesNotMatch(other, /aria-label="Report or block"/, path);
   assert.match(text(html), /By email:\s+write to\s+grievance@blendn\.app/);
   assert.match(html, /href="mailto:grievance@blendn\.app"/);
   assert.deepEqual([...new Set(html.match(/[\w.-]+@[\w-]+\.\w+/g))], ["grievance@blendn.app"]);
@@ -231,7 +237,8 @@ test("/child-safety says how to report in the app and by email, at the grievance
 
 test("/child-safety says to call 112 in India or the local emergency number, and names no other country's", () => {
   const page = text(childSafety());
-  assert.match(page, /If a child is in danger, call 112 in India, or your local emergency number\.\s+Blend’n can’t send help\./);
+  assert.match(page, /If a child is in danger, call\s+112\s+in India, or your local emergency number\.\s+Blend’n can’t send help\./);
+  assert.match(childSafety(), /<a href="tel:112"[^>]*><strong>112<\/strong><\/a>/); // a phone calls it; still as bold as its sentence
   assert.doesNotMatch(page, /911|Canada/);
 });
 
