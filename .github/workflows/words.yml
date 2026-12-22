@@ -13,7 +13,7 @@ permissions:
 
 env:
   MAIN_SHA: d03fb1a73e48b8495575bc87f1b0e1d437587702
-  PR_SHA: c360209781d07d6348dbe7a4606b9f22b41a3fd8
+  PR_SHA: 4cd92b144c362e7472b607ed3974450b2f2f938c
 
 jobs:
   build:
@@ -107,6 +107,38 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: words-look-${{ matrix.width }}
+          path: out
+          if-no-files-found: error
+          retention-days: 3
+
+  shift:
+    name: how far a page jumps when the font arrives
+    needs: [build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash # with pipefail
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: words-built
+          path: built
+      - run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.66.1
+          node node_modules/playwright/cli.js install --with-deps chromium
+      - run: mkdir -p out && node words/shift.mjs | tee out/shift.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: words-shift
           path: out
           if-no-files-found: error
           retention-days: 3
