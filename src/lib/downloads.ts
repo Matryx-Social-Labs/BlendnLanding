@@ -1,6 +1,7 @@
 // Where Blend'n can be downloaded. Release day (ops/13c step 3) is one line: set IOS_STORE_URL or ANDROID_STORE_URL,
 // merge, and every button, the FAQ, the share pages and the App Store banner follow. Nothing reads these four
-// values but downloadState (src/lib/downloads.test.ts checks).
+// values but downloadState (src/lib/downloads.test.ts checks). By hand, in the same change: the tests that pin today
+// (availability.test.ts, downloads.test.ts) and the words in content/help.md, content/privacy.md and public/llms.txt.
 const IOS_STORE_URL: string | null = null;
 const ANDROID_STORE_URL: string | null = null;
 const IOS_BETA_URL: string | null = "https://testflight.apple.com/join/V4HRASgg";
@@ -19,6 +20,12 @@ export function downloadState(platform: Platform, store = URLS[platform][0], bet
   if (store) return { platform, state: "store", url: store, label: STORE_LABEL[platform] };
   if (beta) return { platform, state: "beta", url: beta, label: `Join the ${NAME[platform]} beta` };
   return { platform, state: "soon", url: null, label: `Coming soon to ${STORE_NAME[platform]}` };
+}
+
+/** Safari's App Store banner, from the listing's id; none until the App Store link is set. */
+export function appStoreMeta(ios = downloadState("ios")): string | null {
+  const id = ios.state === "store" && ios.url?.match(/\/id(\d+)/)?.[1];
+  return id ? `<meta name="apple-itunes-app" content="app-id=${id}" />` : null;
 }
 
 const ALL = (): Download[] => [downloadState("ios"), downloadState("android")];

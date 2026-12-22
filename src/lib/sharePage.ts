@@ -7,7 +7,7 @@
 // Every value from the API goes through escapeHtml; ids are SEGMENT-checked before they are put
 // in a link. No JSX and no "@/" imports, so Node and Vercel run it as it is.
 
-import { betaPathFrom, comingSoon, downloadLinks, offerFor, withPlayReferrer } from "./downloads.ts";
+import { appStoreMeta, betaPathFrom, comingSoon, downloadLinks, offerFor, withPlayReferrer } from "./downloads.ts";
 import {
   ageLabel,
   dateParts,
@@ -106,7 +106,7 @@ export function document(meta: Meta, body: string, extraCss = ""): string {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0D0C0C">
 <meta name="color-scheme" content="dark">
-${headTags(meta)}
+${headTags(meta)}${appStoreMeta() ?? ""}
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${FONTS}
 <style>${CSS}${extraCss}</style>
