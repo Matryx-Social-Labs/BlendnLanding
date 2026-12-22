@@ -1,0 +1,49 @@
+name: Lock file without the unused packages
+
+# Lives only on landing-lane/boards, which is never merged. npm on the runner removes four packages from main's
+# package.json and lock file, and the result is an artifact. No secrets, no deploy, nothing is pushed.
+on:
+  push:
+    branches: [landing-lane/boards]
+    paths: [.github/workflows/lock-file.yml]
+
+permissions:
+  contents: read
+
+env:
+  MAIN_SHA: a65572353f2a8b6864feca5763d12f0d65358ec7
+
+jobs:
+  lock:
+    name: npm uninstall, lock file only
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash # with pipefail
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.MAIN_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: |
+          test "$(git rev-parse HEAD)" = "$MAIN_SHA"
+          cp package-lock.json "$RUNNER_TEMP/before.json"
+          npm uninstall --package-lock-only --ignore-scripts --no-audit --no-fund recharts react-hook-form @hookform/resolvers zod
+          mkdir out && cp package.json package-lock.json out/
+          list() { jq -r '.packages | to_entries[] | select(.key != "") | "\(.key | sub("^node_modules/"; "")) \(.value.version)"' "$1" | sort; }
+          {
+            echo "main $MAIN_SHA, node $(node --version), npm $(npm --version)"
+            echo "left (<) and came in (>):"
+            diff <(list "$RUNNER_TEMP/before.json") <(list package-lock.json) | grep '^[<>]' || true
+          } | tee out/packages.txt
+          git diff --stat
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lock-file
+          path: out
+          if-no-files-found: error
+          retention-days: 3
