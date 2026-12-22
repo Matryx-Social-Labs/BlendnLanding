@@ -149,3 +149,61 @@ test("unknown paths get the not-found page prerendered: one <h1>, readable witho
   assert.equal(body.match(/<h1[\s>]/g)?.length, 1);
   assert.match(text(body), /Page not found/);
 });
+
+// The policy pages describe the app in their own words; every other page follows the app: a nickname, Bengaluru first.
+const POLICIES = ["/privacy", "/terms", "/delete-account"];
+const OLD_NAME = /\bmade-up\b|\banonym|\bpseudonym/i;
+
+test("people go by a nickname: no page but the policies, and no llms.txt, says made-up name, anonymous or pseudonym", () => {
+  for (const old of ["under a made-up name", "Anonymous chat", "anonymously", "Respect pseudonyms"]) assert.match(old, OLD_NAME);
+  for (const [path, html] of served) if (!POLICIES.includes(path)) assert.doesNotMatch(text(html), OLD_NAME, path);
+  assert.doesNotMatch(llms, OLD_NAME, "llms.txt");
+});
+
+test("the home page and llms.txt start in Bengaluru, not in India and Canada, and nobody asks about dating", () => {
+  for (const [path, words] of [["/", text(served.get("/")!)], ["llms.txt", llms]]) {
+    assert.match(words, /Bengaluru first/, path);
+    assert.doesNotMatch(words, /India\s+and\s+Canada/, path);
+    assert.doesNotMatch(words, DATING, path);
+  }
+  assert.doesNotMatch(text(served.get("/help")!), DATING, "/help");
+});
+
+test("the not-found page keeps the site's header and footer, and offers home, help and the organizers' site", () => {
+  const page = served.get("*")!;
+  assert.match(page, /<nav [^>]*aria-label="Primary"/);
+  assert.match(page, /<footer[\s>]/);
+  const main = page.match(/<main[\s>][\s\S]*?<\/main>/)?.[0] ?? "";
+  for (const href of ["/", "/help", "https://organizers.blendn.app"]) assert.ok(main.includes(`href="${href}"`), href);
+});
+
+test("iPhone and Android, in one wording: the question is the same on / and /help, and no page calls the beta open now", () => {
+  for (const path of ["/", "/help"]) assert.match(text(served.get(path)!), /Is Blend[’']n on iPhone and Android\?/, path);
+  for (const [path, html] of served) assert.doesNotMatch(html, /beta is open now/, path);
+  assert.doesNotMatch(text(served.get("/help")!), /India\s+and\s+Canada/, "/help");
+});
+
+test("a message request shows the sender's name and photo: /help says it twice, /safety once, and none says only the name", () => {
+  const [help, safety] = ["/help", "/safety"].map((path) => text(served.get(path)!));
+  assert.match(help, /A message request also shows them your photo\./);
+  assert.match(help, /They can see your name and photo with the request\./);
+  assert.match(safety, /they can see your name and photo with it\./);
+  for (const [path, html] of served) assert.doesNotMatch(text(html), /can see your name with/, path);
+});
+
+test("the third card on the home page has its headline alone, and llms.txt asks for your date of birth", () => {
+  const home = text(served.get("/")!);
+  assert.match(home, /Find what’s on, show up, and see who else came\./);
+  assert.doesNotMatch(home, /scrolling from your couch/);
+  assert.match(llms, /Strictly 18\+\. We ask for your date of birth when you join, and refuse anyone younger\./);
+});
+
+test("the home page's step 4 names no button the phone beside it lacks", () => {
+  const home = text(served.get("/")!);
+  assert.match(home, /still under your nicknames\. You decide if and when to show who you are\./);
+  assert.doesNotMatch(home, /Swap names/);
+});
+
+test("the home page's Safety section tells of the crew's reveal, as /help and /safety do", () => {
+  assert.match(text(served.get("/")!), /They see your name if you choose to show it, or your crew reveals itself in a Mix\./);
+});

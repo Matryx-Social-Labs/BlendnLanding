@@ -25,8 +25,8 @@ const TOKEN = "AbCdEfGhIjKlMnOpQrStU_";
 const TESTFLIGHT = downloadState("ios").url!;
 /** A Play testing link, as the staging ANDROID_BETA_URL variable carries it (this file is exempt from the raw-URL check for it). */
 const PLAY = "https://play.google.com/apps/internaltest/4701234567890";
-const OPEN = "Already have Blend&#39;n? Open it";
-const INSTALLED = "Installed Blend&#39;n? Open this link again and it opens in the app.";
+const OPEN = "Already have Blend’n? Open it";
+const INSTALLED = "Installed Blend’n? Open this link again and it opens in the app.";
 const UA = {
   iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
   android: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
@@ -73,11 +73,11 @@ function assertDock(html: string, first: string | null, app: boolean, label: str
   if (first) assert.deepEqual(primaries, [amp(first)], `${label}: the one filled button is the download link`);
   else assert.deepEqual(primaries, [], `${label}: nothing to install, so no filled button`);
   assert.ok(!html.includes(`class="primary" href="blendn:`), `${label}: never a filled blendn:// button`);
-  assert.ok(!html.includes("Don&#39;t have Blend&#39;n yet?"), `${label}: no "Don't have Blend'n yet?" before a link that already comes first`);
+  assert.ok(!html.includes("Don’t have Blend’n yet?"), `${label}: no "Don't have Blend'n yet?" before a link that already comes first`);
   const open = html.indexOf('href="blendn://');
   assert.equal(open !== -1, app, `${label}: the app link is there unless the link is dead`);
   if (open !== -1) {
-    assert.match(html.slice(html.lastIndexOf("<a ", open)), /^<a class="secondary" href="blendn:\/\/[^"]*">Already have Blend&#39;n\? Open it<\/a>/, `${label}: the app link is a secondary`);
+    assert.match(html.slice(html.lastIndexOf("<a ", open)), /^<a class="secondary" href="blendn:\/\/[^"]*">Already have Blend’n\? Open it<\/a>/, `${label}: the app link is a secondary`);
     if (first) assert.ok(html.indexOf('class="primary"') < open, `${label}: the download link comes before the app link`);
   }
   assert.equal(html.includes(INSTALLED), Boolean(first) && open !== -1, `${label}: the after-install line only when there is something to install and a link to reopen`);

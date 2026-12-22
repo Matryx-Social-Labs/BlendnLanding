@@ -168,7 +168,7 @@ export function storeLinks(ua: string | null = null, env: Record<string, string 
 export const openDock = (href: string | null, links: StoreLinks) =>
   `<div class="dock">${links.html}${
     href
-      ? `<a class="secondary" href="${x(href)}">Already have Blend&#39;n? Open it</a>${links.installable ? '<p class="foot small">Installed Blend&#39;n? Open this link again and it opens in the app.</p>' : ""}`
+      ? `<a class="secondary" href="${x(href)}">Already have Blend’n? Open it</a>${links.installable ? '<p class="foot small">Installed Blend’n? Open this link again and it opens in the app.</p>' : ""}`
       : ""
   }</div>`;
 const dock = (kind: Kind, id: string | null, links: StoreLinks) => openDock(id ? appLink(kind, id, links.source) : "blendn://", links);
@@ -191,15 +191,15 @@ export function refusal(iconName: string, title: string, body: string): string {
 export function unavailablePage(kind: Kind, meta: Meta, links: StoreLinks): string {
   const card =
     kind === "event"
-      ? refusal("calendar", "This event isn&#39;t available", "It may be private, or no longer on Blend&#39;n. If someone sent you this, ask them in the app.")
-      : refusal("pinOff", "This place isn&#39;t on Blend&#39;n", "The link may be old. Nothing else to see here.");
+      ? refusal("calendar", "This event isn’t available", "It may be private, or no longer on Blend’n. If someone sent you this, ask them in the app.")
+      : refusal("pinOff", "This place isn’t on Blend’n", "The link may be old. Nothing else to see here.");
   return document(meta, `${card}${dock(kind, null, links)}`);
 }
 
 /** Our side failed (the API is down or not configured): no claim about the event either way. */
 export function errorPage(kind: Kind, id: string, meta: Meta, links: StoreLinks): string {
   const what = kind === "event" ? "an event" : "a place";
-  const card = refusal(kind === "event" ? "calendar" : "pinOff", `Someone shared ${what} with you`, "We couldn&#39;t load it just now. Open it in the Blend&#39;n app, or try again in a moment.");
+  const card = refusal(kind === "event" ? "calendar" : "pinOff", `Someone shared ${what} with you`, "We couldn’t load it just now. Open it in the Blend’n app, or try again in a moment.");
   return document(meta, `${card}${dock(kind, isSegment(id) ? id : null, links)}`);
 }
 
@@ -249,7 +249,7 @@ export function eventPage(e: ShareEvent, meta: Meta, links = storeLinks()): stri
 ${place}
 ${after}
 ${dock("event", e.id, links)}
-<p class="foot">Meet who&#39;s there on the night.</p>
+<p class="foot">Meet who’s there on the night.</p>
 ${schema}`;
   return document(meta, body);
 }
@@ -263,6 +263,6 @@ ${v.address ? `<p class="place quiet" style="margin:0;font-size:14px">${icon("pi
 <p class="label">Coming up</p>
 ${v.upcoming.length ? upcomingList(v.upcoming) : '<p class="note">Nothing public on the calendar right now.</p>'}
 ${dock("venue", v.id, links)}
-<p class="foot small">No live data on this page: not who&#39;s here, not how busy.</p>`;
+<p class="foot small">No live data on this page: not who’s here, not how busy.</p>`;
   return document(meta, body);
 }

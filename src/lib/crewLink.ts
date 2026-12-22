@@ -57,11 +57,11 @@ export async function lookupCrew(
 
 /** One preview for every link: a chat keeps it long after the link is dead, and shows it to everybody in it. */
 export const crewMeta = (origin: string): Meta => ({
-  title: "You've been asked into a crew · Blend'n",
-  ogTitle: "You've been asked into a crew on Blend'n",
-  description: "Open the link in the Blend'n app to see the crew and who asked you.",
+  title: "You’ve been asked into a crew · Blend’n",
+  ogTitle: "You’ve been asked into a crew on Blend’n",
+  description: "Open the link in the Blend’n app to see the crew and who asked you.",
   image: `${origin}/og/og-default.png`,
-  imageAlt: "Blend'n",
+  imageAlt: "Blend’n",
   url: null,
   noindex: true,
 });

@@ -125,7 +125,7 @@ const Navbar = () => {
           <Link
             to="/"
             className="inline-flex items-center gap-2 py-3 fadeIn stagger-1"
-            aria-label="Blend'n home"
+            aria-label="Blend’n home"
             onClick={(e) => {
               if (!onHome) return;
               e.preventDefault();
@@ -135,7 +135,7 @@ const Navbar = () => {
             {/* The mark alone on mobile, the full lockup from md up */}
             <img
               src="/brand/blendn-mark.svg"
-              alt="Blend'n"
+              alt="Blend’n"
               className="h-9 w-auto md:hidden"
               width={31}
               height={36}
@@ -143,7 +143,7 @@ const Navbar = () => {
             />
             <img
               src="/brand/blendn-lockup.svg"
-              alt="Blend'n"
+              alt="Blend’n"
               className="hidden md:block h-8 lg:h-9 w-auto"
               width={127}
               height={36}

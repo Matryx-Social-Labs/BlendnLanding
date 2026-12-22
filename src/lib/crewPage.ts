@@ -26,7 +26,7 @@ body{min-height:100vh;background:radial-gradient(420px 420px at 50% 190px,rgba(1
 `;
 
 const page = (meta: Meta, body: string) =>
-  document(meta, `<a class="lock" href="/"><img src="/brand/blendn-lockup-dark.svg" alt="Blend&#39;n" width="106" height="30"></a>\n${body}`, CSS);
+  document(meta, `<a class="lock" href="/"><img src="/brand/blendn-lockup-dark.svg" alt="Blend’n" width="106" height="30"></a>\n${body}`, CSS);
 
 /** A name's first character, whole: an emoji or a letter with its marks is one. */
 const initial = (name: string) => [...new Intl.Segmenter().segment(name)][0].segment.toLocaleUpperCase("en");
@@ -43,7 +43,7 @@ ${crewEmblem(crew.emblemSeed, 120, "crew")}
 <h1>${x(crew.name)}</h1>
 <p class="of">Crew of ${crew.size}</p>
 </div>
-<p class="note">You&#39;ll see who&#39;s in it once you join. Joining also makes you and ${by} friends.</p>
+<p class="note">You’ll see who’s in it once you join. Joining also makes you and ${by} friends.</p>
 ${openDock(appLink(token), links)}
 <p class="foot small">Crew links work once and expire after 7 days.</p>`,
   );
@@ -51,8 +51,8 @@ ${openDock(appLink(token), links)}
 
 /** Every dead link, for every reason. No "Open in Blend'n": it would only end here again. */
 export const deadCrewPage = (meta: Meta, links: StoreLinks) =>
-  page(meta, `${refusal("linkOff", "This invite link doesn&#39;t work any more", "Ask the person who sent it for a new one.")}${openDock(null, links)}`);
+  page(meta, `${refusal("linkOff", "This invite link doesn’t work any more", "Ask the person who sent it for a new one.")}${openDock(null, links)}`);
 
 /** Our side failed, so nothing is known about the link: it reads as the invite it probably is. */
 export const unknownCrewPage = (token: string, meta: Meta, links: StoreLinks) =>
-  page(meta, `${refusal("users", "You&#39;ve been asked into a crew", "Open it in Blend&#39;n to see the crew and who asked you.")}${openDock(appLink(token), links)}`);
+  page(meta, `${refusal("users", "You’ve been asked into a crew", "Open it in Blend’n to see the crew and who asked you.")}${openDock(appLink(token), links)}`);

@@ -1,5 +1,7 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import DocPage from "@/components/DocPage";
+import { ORGANIZERS_URL } from "@/lib/links";
 
 const NotFound = () => {
   const location = useLocation();
@@ -12,15 +14,14 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-4">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 hover:text-blue-700 underline">
-          Return to Home
-        </a>
-      </div>
-    </div>
+    <DocPage title="Page not found">
+      <p>There’s nothing at this address. The link may be old, or the page may have moved.</p>
+      <ul>
+        <li><a href="/">Go to the home page</a></li>
+        <li><a href="/help">Get help</a></li>
+        <li><a href={ORGANIZERS_URL}>Blend’n for organizers</a></li>
+      </ul>
+    </DocPage>
   );
 };
 

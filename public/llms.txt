@@ -1,25 +1,26 @@
-# Blend'n
+# Blend’n
 
-> Blend'n is a free app for nights out, launching in India and Canada, strictly for adults 18 and over.
-> You find events and places near you, check in when you get there, and talk to the other people
-> in the room under made-up names. Wave at someone, and you can talk one to one if they wave back.
+> Blend’n is a free app for meeting the people at the event you’re at, starting in Bengaluru, India. It is strictly for adults 18 and over.
+> You find events and places near you, check in when you get there, and talk to the other people in the room under a nickname.
+> Wave at someone, and you can talk one to one if they wave back.
 
 Site: https://www.blendn.app/
-Made by: Matrix Social Labs (legal name: Matryx Social Labs Private Limited)
-Availability: iPhone beta via TestFlight (https://testflight.apple.com/join/V4HRASgg). Android beta coming soon. Not yet in the App Store or Google Play.
+Made by: Matrix Social Labs, Bengaluru (legal name: Matryx Social Labs Private Limited), https://www.matrixsociallabs.com/
+Availability: in beta on iPhone through TestFlight (https://testflight.apple.com/join/V4HRASgg). Android is coming. Not yet in the App Store or Google Play.
+Where: Bengaluru first. Canada comes next.
 Price: free.
 
 ## How it works
-- Find what's on: the Pulse shows events and places near you tonight.
-- Check in when you get there: the event's room opens to you. You say why you're out: networking, making friends, or just the event.
-- Talk to the room: everyone appears under a made-up name.
-- Wave, and talk if they wave back: you can talk one to one, still anonymous until you choose to show who you are.
+- Find what’s on: the Pulse shows events and places near you tonight.
+- Check in when you get there: the event’s room opens to you. You say why you’re out, such as networking, making friends, or just the event.
+- Talk to the room: everyone goes by a nickname the app gives them.
+- Wave, and talk if they wave back: you can talk one to one, still under your nicknames. When you both tap Swap names, you each see the other’s name and photo.
 
 ## Safety
-- Strictly 18+. Date of birth is asked at sign-up and anyone younger is refused.
+- Strictly 18+. We ask for your date of birth when you join, and refuse anyone younger.
 - Messages, posts and photos are checked automatically for safety, including by OpenAI.
-- Report or block anyone. People review every report.
-- Emergencies: 112 in India, 911 in Canada. Blend'n can't send help.
+- Report or block anyone.
+- Emergencies: 112 in India, 911 in Canada. Blend’n can’t send help.
 - Grievances (India): grievance@blendn.app. Privacy: privacy@blendn.app. Everything else: support@blendn.app.
 
 ## Pages
