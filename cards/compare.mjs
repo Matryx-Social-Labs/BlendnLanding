@@ -97,14 +97,17 @@ for (let s = 0; s * PER_SHEET < rows.length; s++) {
     .png().toFile(`out/sheet-${s + 1}.png`);
 }
 
-// A name in another script brings its own small font. The same card alone in a new process is what it should look like.
-const alone = readdirSync("cards-out").filter((side) => side.endsWith("-alone"));
-for (const side of alone.map((name) => name.replace("-alone", ""))) {
-  const names = readdirSync(`cards-out/${side}-alone`).filter((name) => name.endsWith(".png"));
-  if (names.length < 6) throw new Error(`${side}: only ${names.length} cards drawn alone`);
-  const wrong = names.filter((name) => !readFileSync(`cards-out/${side}/${name}`).equals(readFileSync(`cards-out/${side}-alone/${name}`)));
-  if (side === "after" && wrong.length) failed = true;
-  console.log(`${side}: of ${names.length} cards with other scripts, drawn differently after other cards than alone: ${wrong.join(", ") || "none"}`);
+// A name in another script brings its own small font. A card must look the same whatever was drawn before it: every card,
+// drawn in two orders and twice in a row, against the same card alone in a new process.
+const differs = (side, name, other = name) => !readFileSync(`cards-out/${side}/${name}`).equals(readFileSync(`cards-out/${side.split("-")[0]}-alone/${other}`));
+console.log();
+for (const side of ["before", "after"]) {
+  if (readdirSync(`cards-out/${side}-alone`).sort().join() !== names.join()) throw new Error(`${side}: not every card was drawn alone`);
+  for (const [order, what] of [["", "in the list's order"], ["-again", "in the list's order, the second time"], ["-reversed", "in the opposite order"], ["-reversed-again", "in the opposite order, the second time"]]) {
+    const wrong = names.filter((name) => differs(side + order, name));
+    if (wrong.length) failed = true;
+    console.log(`${side}, ${what}: ${names.length} files, not the same as alone: ${wrong.join(", ") || "none"}`);
+  }
 }
-
+if (!differs("after", "venue-kannada.png", "venue-hindi.png")) throw new Error("the check does not see a different card");
 process.exitCode = failed ? 1 : 0;

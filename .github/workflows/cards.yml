@@ -80,13 +80,22 @@ jobs:
           draw deployed/after/og.mjs pr after-deployed & d=$!
           wait $a; wait $b; wait $c; wait $d
           paste -d '\n' logs/before.txt logs/after.txt
-          # Each card with another script, alone in a process of its own.
-          one() { ONLY="$4" node cards/draw.mjs "$1" "$2" covers "cards-out/$3" > "logs/$3-$4.txt" 2>&1 || { cat "logs/$3-$4.txt"; return 1; }; }
-          for card in event-kannada event-kannada-cut event-hindi event-mixed-and-emoji venue-hindi venue-kannada; do
-            one main/api/og.ts main before-alone $card & a=$!
-            one pr/api/og.ts pr after-alone $card & b=$!
-            wait $a; wait $b
-          done
+          REVERSED=1 draw main/api/og.ts main before-reversed & a=$!
+          REVERSED=1 draw pr/api/og.ts pr after-reversed & b=$!
+          wait $a; wait $b
+
+      - name: Draw every card alone, in a process of its own
+        run: |
+          for card in $(cd cards-out/before && ls *.txt); do echo "main before ${card%.txt}"; echo "pr after ${card%.txt}"; done \
+            | xargs -P 4 -n 3 bash -c 'ONLY="$2" node cards/draw.mjs "$0/api/og.ts" "$0" covers "cards-out/$1-alone" > "logs/$1-alone-$2.txt" 2>&1 || { cat "logs/$1-alone-$2.txt"; exit 255; }'
+
+      - name: Time a card, one side at a time
+        run: |
+          cp -al pr one-set # the branch, but with one set of fonts for all cards
+          perl -0pi -e 's/data: font\.data\.slice\(0\)/data: font.data/ or die "not found"' one-set/src/lib/shareCard.ts
+          for round in 1 2; do
+            for side in main one-set pr; do echo "$side, round $round: $(TIMES=25 node cards/draw.mjs "$side/api/og.ts" "$side" covers none)"; done
+          done | tee out/times.txt
 
       - name: Compare
         run: node cards/compare.mjs | tee -a out/cards.txt

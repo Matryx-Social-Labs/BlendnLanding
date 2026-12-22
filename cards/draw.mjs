@@ -48,9 +48,7 @@ const CARDS = [
   ["venue-api-down", "venue", {}, 503],
 ];
 
-await mkdir(out, { recursive: true });
-// Drawn one after another, as a warm function does; with ONLY, that card alone in a process of its own.
-for (const [name, kind, body, status = 200] of CARDS.filter(([name]) => !process.env.ONLY || name === process.env.ONLY)) {
+async function draw([name, kind, body, status = 200], to) {
   const asked = new Set();
   const fetcher = async (input) => {
     const url = new URL(input);
@@ -63,10 +61,38 @@ for (const [name, kind, body, status = 200] of CARDS.filter(([name]) => !process
   const started = performance.now();
   const response = await handle(new Request(`https://www.blendn.app/api/og?kind=${kind}&id=${ID}`), ENV, fetcher);
   const bytes = Buffer.from(await response.arrayBuffer());
+  const took = performance.now() - started;
   const wanted = status === 200 ? 200 : 302;
   if (response.status !== wanted) throw new Error(`${name}: ${response.status}, not ${wanted}`);
   if (Boolean(body.event?.coverUrl) !== asked.has("covers.example.com")) throw new Error(`${name}: the cover was not asked for, or one was that should not be`);
-  await writeFile(join(out, `${name}.txt`), [response.status, ...[...response.headers].map((h) => h.join(": "))].join("\n") + "\n");
-  if (status === 200) await writeFile(join(out, `${name}.png`), bytes);
-  console.log(`${name}: ${response.status}, ${bytes.length} bytes, ${Math.round(performance.now() - started)} ms`);
+  if (!to) return took;
+  await mkdir(to, { recursive: true });
+  await writeFile(join(to, `${name}.txt`), [response.status, ...[...response.headers].map((h) => h.join(": "))].join("\n") + "\n");
+  if (status === 200) await writeFile(join(to, `${name}.png`), bytes);
+  console.log(`${name}: ${response.status}, ${bytes.length} bytes, ${Math.round(took)} ms`);
+  return took;
+}
+
+const { ONLY, REVERSED, TIMES } = process.env;
+if (TIMES) {
+  // How long a warm function takes for a card: the middle one of so many, after three that are not counted.
+  const middle = [];
+  for (const wanted of ["event", "venue", "venue-kannada"]) {
+    const card = CARDS.find(([name]) => name === wanted);
+    const took = [];
+    for (let i = -3; i < Number(TIMES); i++) {
+      const ms = await draw(card);
+      if (i >= 0) took.push(ms);
+    }
+    middle.push(`${wanted} ${took.sort((a, b) => a - b)[Math.floor(took.length / 2)].toFixed(0)} ms`);
+  }
+  console.log(middle.join(", "));
+} else if (ONLY) {
+  await draw(CARDS.find(([name]) => name === ONLY), out);
+} else {
+  // One after another, as a warm function does, and each card twice in a row.
+  for (const card of REVERSED ? CARDS.toReversed() : CARDS) {
+    await draw(card, out);
+    await draw(card, `${out}-again`);
+  }
 }
