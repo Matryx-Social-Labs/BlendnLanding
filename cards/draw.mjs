@@ -44,6 +44,8 @@ const CARDS = [
   ["venue-one-long-word", "venue", venue({ name: "Thiruvananthapuramkaaranavar" })],
   ["venue-kannada-long-city", "venue", venue({ typeLabel: "Performing arts", area: null, city: "ತಿರುವನಂತಪುರಂ ಮಹಾನಗರ ಪ್ರದೇಶ" })],
   ["venue-hindi-long-city", "venue", venue({ typeLabel: "Performing arts", area: null, city: "तिरुवनंतपुरम महानगर क्षेत्र" })],
+  ["venue-kannada-tall-letters", "venue", venue({ typeLabel: "Gig", area: null, city: "ಶ್ರೀರಂಗಪಟ್ಟಣ" })],
+  ["venue-hindi-tall-letters", "venue", venue({ typeLabel: "Gig", area: null, city: "कैंची द्रुत शृंगेरी" })],
   ["venue-no-type-no-city", "venue", venue({ typeLabel: null, area: null, city: null })],
   ["venue-hindi", "venue", venue({ name: "पुस्तकालय भवन", area: "नई दिल्ली" })],
   ["venue-kannada", "venue", venue({ name: "ಕಲಾ ಮಂದಿರ", area: "ಬೆಂಗಳೂರು" })],

@@ -12,7 +12,7 @@ permissions:
 
 env:
   MAIN_SHA: 3e85168e4629a98e79ce97232924a2a9c3dc7f20
-  PR_SHA: 3ca016eb356efe3052c514c9aaafde514a5c7a60
+  PR_SHA: 4f4235dfa6204f14560af033941a900e9b16c1d5
 
 jobs:
   cards:
@@ -84,6 +84,12 @@ jobs:
           REVERSED=1 draw pr/api/og.ts pr after-reversed & b=$!
           wait $a; wait $b
 
+          line='margin: "-16px 0", fontWeight: 500, fontSize: 48, lineHeight: "88px"'
+          other() { cp -al pr "$1"; LINE="$line" NEW="margin: \"$2 0\", fontWeight: 500, fontSize: 48, lineHeight: \"$3\"" perl -0pi -e 's/\Q$ENV{LINE}\E/$ENV{NEW}/ or die "line not found"' "$1/src/lib/shareCard.ts"; draw "$1/api/og.ts" pr "$1"; }
+          other room -72px 200px & a=$!
+          other tight 0px 56px & b=$!
+          wait $a; wait $b
+
       - name: Draw every card alone, in a process of its own
         run: |
           for card in $(cd cards-out/before && ls *.txt); do echo "main before ${card%.txt}"; echo "pr after ${card%.txt}"; done \
@@ -94,7 +100,7 @@ jobs:
           cp -al pr one-set # the branch, but with one set of fonts for all cards
           perl -0pi -e 's/data: font\.data\.slice\(0\)/data: font.data/ or die "not found"' one-set/src/lib/shareCard.ts
           for round in 1 2; do
-            for side in main one-set pr; do echo "$side, round $round: $(TIMES=25 node cards/draw.mjs "$side/api/og.ts" "$side" covers none)"; done
+            for side in main one-set pr; do took=$(TIMES=25 node cards/draw.mjs "$side/api/og.ts" "$side" covers none); echo "$side, round $round: $took"; done
           done | tee out/times.txt
 
       - name: Compare

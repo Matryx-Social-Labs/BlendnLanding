@@ -109,5 +109,14 @@ for (const side of ["before", "after"]) {
     console.log(`${side}, ${what}: ${names.length} files, not the same as alone: ${wrong.join(", ") || "none"}`);
   }
 }
+// The venue's one line is cut at its box. With far more room above and below, the picture has to be the same.
+const venues = names.filter((name) => name.startsWith("venue") && name.endsWith(".png"));
+const cut = venues.filter((name) => !readFileSync(`cards-out/after/${name}`).equals(readFileSync(`cards-out/room/${name}`)));
+if (cut.length) failed = true;
+console.log(`\nletters cut above or below on the venue's one line, ${venues.length} cards: ${cut.join(", ") || "none"}`);
+const tight = venues.filter((name) => !readFileSync(`cards-out/tight/${name}`).equals(readFileSync(`cards-out/room/${name}`)));
+if (!tight.length) throw new Error("the check does not see a line that is cut");
+console.log(`control: with no room to spare it sees ${tight.length} cards with cut letters`);
+
 if (!differs("after", "venue-kannada.png", "venue-hindi.png")) throw new Error("the check does not see a different card");
 process.exitCode = failed ? 1 : 0;
