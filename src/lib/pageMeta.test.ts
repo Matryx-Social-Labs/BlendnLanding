@@ -73,7 +73,7 @@ for (const page of PAGES) {
       robots: [page.noindex ? "noindex, nofollow" : "index, follow"],
       canonical: page.url ? [page.url] : [],
       "og:url": page.url ? [page.url] : [],
-      "og:site_name": ["Blend'n"],
+      "og:site_name": ["Blend’n"],
       "og:title": [page.ogTitle],
       "og:description": [page.ogDescription],
       "og:image": [image],

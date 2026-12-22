@@ -327,11 +327,11 @@ test("unavailable is one page, a 200 with the generic card (crawlers draw nothin
   const goneHtml = await gone.text();
   assert.equal(gone.status, 200);
   assert.equal(gone.headers.get("x-robots-tag"), "noindex");
-  assert.ok(goneHtml.includes("This event isn&#39;t available"));
+  assert.ok(goneHtml.includes("This event isn’t available"));
   assert.ok(goneHtml.includes('<meta property="og:image" content="https://www.blendn.app/og/og-event-link.png">'));
 
   const venueGone = await (await sharePage(request(`/api/share?kind=venue&id=${VENUE_ID}`), ENV, fakeFetch(() => json({ available: false }, 404)).fetcher)).text();
-  assert.ok(venueGone.includes("This place isn&#39;t on Blend&#39;n"));
+  assert.ok(venueGone.includes("This place isn’t on Blend’n"));
 
   const down = await sharePage(request(`/api/share?kind=event&id=${ID}`), ENV, fakeFetch(() => json({ retry: true }, 503)).fetcher);
   assert.equal(down.status, 200);
@@ -342,7 +342,7 @@ test("unavailable is one page, a 200 with the generic card (crawlers draw nothin
 
   // The route's catch-all passes no id at all.
   const noId = await sharePage(request("/api/share?kind=event"), ENV, fakeFetch(() => json(apiEvent())).fetcher);
-  assert.ok((await noId.text()).includes("This event isn&#39;t available"));
+  assert.ok((await noId.text()).includes("This event isn’t available"));
 });
 
 test("the card falls back to the static image when there is no event, or anything fails", async () => {

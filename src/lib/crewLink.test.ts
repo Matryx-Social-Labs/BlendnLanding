@@ -63,39 +63,39 @@ test("the crew keeps what the page shows and nothing else: never the photo", () 
 test("a live link: who asked, the crew, its size, what joining does, and one way in", async () => {
   const { res, html } = await page(ok({}));
   assert.equal(res.status, 200);
-  for (const text of ["Arjun asked you in", ">Nebula</h1>", "Crew of 4", "You&#39;ll see who&#39;s in it once you join. Joining also makes you and Arjun friends.", "Crew links work once and expire after 7 days.", downloadLinks()[0].label]) assert.ok(html.includes(text), text);
+  for (const text of ["Arjun asked you in", ">Nebula</h1>", "Crew of 4", "You’ll see who’s in it once you join. Joining also makes you and Arjun friends.", "Crew links work once and expire after 7 days.", downloadLinks()[0].label]) assert.ok(html.includes(text), text);
   // The download link is the one filled button; the app link is second (seo/10a).
   assert.ok(html.includes(`<a class="primary" href="${downloadLinks()[0].url}"`));
   assert.equal(html.match(/class="primary"/g)?.length, 1);
-  assert.ok(html.includes(`<a class="secondary" href="blendn://c/${TOKEN}">Already have Blend&#39;n? Open it</a>`));
+  assert.ok(html.includes(`<a class="secondary" href="blendn://c/${TOKEN}">Already have Blend’n? Open it</a>`));
   assert.match(html, /<svg [^>]*width="120"/);
   assert.ok(!html.includes("users/x.jpg"));
   assert.ok(!/<script/.test(html));
-  assert.ok(!/organiser|Blend&#39;n\+|Plus/.test(html));
+  assert.ok(!/organiser|Blend[’']n\+|Plus/.test(html));
 });
 
 test("a dead link, and a path the app never mints: the one sentence, and no way back into it", async () => {
   for (const { html, res } of [await page(api(404, DEAD)), await page(ok({}), "nope")]) {
     assert.equal(res.status, 200);
-    assert.ok(html.includes("This invite link doesn&#39;t work any more"));
+    assert.ok(html.includes("This invite link doesn’t work any more"));
     assert.ok(html.includes("Ask the person who sent it for a new one."));
     assert.ok(!html.includes("blendn://"));
     assert.ok(html.includes(`<a class="primary" href="${downloadLinks()[0].url}" target="_blank" rel="noopener noreferrer">${downloadLinks()[0].label}</a>`));
-    assert.ok(!html.includes("Installed Blend&#39;n?"), "no line about reopening a link that is dead");
+    assert.ok(!html.includes("Installed Blend’n?"), "no line about reopening a link that is dead");
   }
 });
 
 test("when our side fails the page is still an invite, and still opens this link", async () => {
   const { html } = await page(api(500, {}));
-  assert.ok(html.includes("You&#39;ve been asked into a crew"));
+  assert.ok(html.includes("You’ve been asked into a crew"));
   assert.ok(html.includes(`href="blendn://c/${TOKEN}"`));
-  assert.ok(!html.includes("doesn&#39;t work"));
+  assert.ok(!html.includes("doesn’t work"));
 });
 
 test("the link preview is the same for every link: no crew, no person, no token, no URL", async () => {
   const heads = [await page(ok({})), await page(api(404, DEAD)), await page(api(500, {}))].map(({ html }) => html.slice(0, html.indexOf("<style>")));
   assert.equal(new Set(heads).size, 1);
-  assert.match(heads[0], /og:title" content="You&#39;ve been asked into a crew on Blend&#39;n"/);
+  assert.match(heads[0], /og:title" content="You’ve been asked into a crew on Blend’n"/);
   assert.match(heads[0], /name="robots" content="noindex, nofollow"/);
   assert.doesNotMatch(heads[0], /Nebula|Arjun|canonical|og:url/);
   assert.ok(!heads[0].includes(TOKEN));

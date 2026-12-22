@@ -29,10 +29,10 @@ const LABEL = {
 const SAYS = {
   ios: {
     store: "On iPhone, get Blend’n from the App Store.",
-    beta: "On iPhone, the beta is open now on TestFlight, Apple’s app for testing new apps.",
+    beta: "On iPhone, Blend’n is in beta through TestFlight, Apple’s app for testing new apps.",
     soon: "The iPhone app is coming soon.",
   },
-  android: { store: "On Android, get it from Google Play.", beta: "On Android, the beta is open now.", soon: "The Android app is coming soon." },
+  android: { store: "On Android, get it from Google Play.", beta: "On Android, the beta is open now.", soon: "Android is coming." },
 } as const;
 const APPLE = "Coming soon to the App Store";
 const GOOGLE = "Coming soon to Google Play";

@@ -29,7 +29,7 @@ export function assertSite(env: Record<string, string | undefined>): void {
   if (site === PRODUCTION_SITE && /staging/i.test(env.SHARE_API_ORIGIN ?? ""))
     throw new Error("SHARE_API_ORIGIN is the staging API but SITE_URL is www.blendn.app: set SITE_URL to the staging origin");
   if (env.VERCEL_ENV === "production" && site !== PRODUCTION_SITE)
-    throw new Error("SITE_URL is set on a production deploy: unset it in Vercel's Production scope");
+    throw new Error("SITE_URL is set on a production deploy: unset it in Vercel’s Production scope");
 }
 
 /** An id as it may appear in a path: the app's SEGMENT (lib/shareLinks.ts in the client). */
@@ -280,20 +280,20 @@ const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trim
 export function unavailableMeta(kind: Kind, origin: string): Meta {
   return kind === "event"
     ? {
-        title: "An event on Blend'n",
-        ogTitle: "An event on Blend'n",
-        description: "Open the link in the Blend'n app to see what's on, when and where.",
+        title: "An event on Blend’n",
+        ogTitle: "An event on Blend’n",
+        description: "Open the link in the Blend’n app to see what’s on, when and where.",
         image: `${origin}/og/og-event-link.png`,
-        imageAlt: "Blend'n",
+        imageAlt: "Blend’n",
         url: null,
         noindex: true,
       }
     : {
-        title: "A place on Blend'n",
-        ogTitle: "A place on Blend'n",
-        description: "Meet who's there on the night. Open the link in the Blend'n app.",
+        title: "A place on Blend’n",
+        ogTitle: "A place on Blend’n",
+        description: "Meet who’s there on the night. Open the link in the Blend’n app.",
         image: `${origin}/og/og-default.png`,
-        imageAlt: "Blend'n",
+        imageAlt: "Blend’n",
         url: null,
         noindex: true,
       };
@@ -304,7 +304,7 @@ export function eventMeta(e: ShareEvent, origin: string): Meta {
   const lead = e.state === "cancelled" ? "Cancelled · " : e.state === "ended" ? "Ended · " : "";
   const summary = `${lead}${[when, placeLine(e, ", ")].filter(Boolean).join(" · ")}`;
   return {
-    title: `${e.title} · Blend'n`,
+    title: `${e.title} · Blend’n`,
     ogTitle: e.title,
     description: clip(summary, DESCRIPTION_MAX),
     image: `${origin}/api/og/event/${e.id}`,
@@ -317,9 +317,9 @@ export function eventMeta(e: ShareEvent, origin: string): Meta {
 export function venueMeta(v: ShareVenue, origin: string): Meta {
   const sub = [v.typeLabel, v.area ?? v.city].filter(Boolean).join(" · ");
   return {
-    title: `${v.name} · Blend'n`,
+    title: `${v.name} · Blend’n`,
     ogTitle: v.name,
-    description: clip(sub ? `${sub}. Meet who's there on the night.` : "Meet who's there on the night.", DESCRIPTION_MAX),
+    description: clip(sub ? `${sub}. Meet who’s there on the night.` : "Meet who’s there on the night.", DESCRIPTION_MAX),
     image: `${origin}/api/og/venue/${v.id}`,
     imageAlt: v.name,
     url: v.indexable ? `${SITE}/v/${v.id}` : null,
@@ -334,7 +334,7 @@ export function headTags(m: Meta): string {
     `<meta name="description" content="${a(m.description)}">`,
     `<meta name="robots" content="${m.noindex ? "noindex, nofollow" : "index, follow"}">`,
     m.url ? `<link rel="canonical" href="${a(m.url)}">` : "",
-    `<meta property="og:site_name" content="Blend'n">`,
+    `<meta property="og:site_name" content="Blend’n">`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:title" content="${a(m.ogTitle)}">`,
     `<meta property="og:description" content="${a(m.description)}">`,
