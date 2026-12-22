@@ -220,8 +220,16 @@ test("/child-safety names the app and the company as the store listing does, and
 test("/child-safety says how to report in the app and by email, at the grievance address and no other", () => {
   const html = childSafety();
   assert.match(text(html), /Press and hold it → +Report/);
+  assert.match(text(html), /Open their profile → +••• +at the top → +Report or block/);
+  assert.match(text(html), /By email:\s+write to\s+grievance@blendn\.app/);
   assert.match(html, /href="mailto:grievance@blendn\.app"/);
   assert.deepEqual([...new Set(html.match(/[\w.-]+@[\w-]+\.\w+/g))], ["grievance@blendn.app"]);
+});
+
+test("/child-safety says to call 112 in India or the local emergency number, and names no other country's", () => {
+  const page = text(childSafety());
+  assert.match(page, /If a child is in danger, call 112 in India, or your local emergency number\.\s+Blend’n can’t send help\./);
+  assert.doesNotMatch(page, /911|Canada/);
 });
 
 test("/child-safety sets no deadline and claims no automatic check", () => {
