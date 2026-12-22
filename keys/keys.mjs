@@ -5,6 +5,8 @@ import * as playwright from "playwright";
 import { fromHere, serve } from "../join/serve.mjs";
 
 const ENGINE = process.env.ENGINE ?? "chromium";
+// On a Mac, Safari as it comes goes from link to link with Option and Tab; Tab alone stops at form fields.
+const TAB = ENGINE === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
 const BUILDS = { main: 8601, branch: 8602 };
 mkdirSync("out", { recursive: true });
 const servers = await Promise.all(Object.entries(BUILDS).map(([name, port]) => serve(`${process.cwd()}/${name}/dist`, port)));
@@ -32,7 +34,7 @@ const focus = (page) =>
 const say = (f) => (f.isBody ? "page" : `${f.tag}${f.id ? `#${f.id}` : ""} "${f.words}"`);
 async function tabTo(page, wanted, most = 12) {
   for (let i = 0; i < most; i++) {
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(TAB);
     if (await page.evaluate((s) => document.activeElement.matches(s), wanted)) return true;
   }
   return false;
@@ -67,7 +69,7 @@ const PROMISES = {
     const start = await focus(page);
     await page.screenshot({ path: `out/${ENGINE}-menu-by-keyboard-390-${build}.png` });
     const behind = new Set();
-    for (const key of ["Tab", "Shift+Tab"]) for (let i = 0; i < 11; i++) {
+    for (const key of [TAB, `Shift+${TAB}`]) for (let i = 0; i < 11; i++) {
       await page.keyboard.press(key);
       const f = await focus(page);
       if (!f.inMenu && !f.isBody) behind.add(say(f));
@@ -83,13 +85,32 @@ const PROMISES = {
     const f = await focus(page);
     return [f.isToggle && (await shut(page)), `focus on ${say(f)}, page free ${await shut(page)}`, page];
   },
-  "3c a section link in the menu closes it, frees the page and goes there": async (build) => {
+  "3e the open menu covers the whole screen, on a policy page and on the home page once scrolled": async (build) => {
+    const seen = [];
+    let page;
+    for (const path of ["/", "/privacy"]) {
+      page = await open(build, path);
+      await page.evaluate(() => scrollTo({ top: 600, behavior: "instant" }));
+      await page.waitForTimeout(300);
+      await openMenu(page);
+      const r = await page.evaluate(() => { const { top, height } = document.querySelector("#mobile-menu").getBoundingClientRect(); return { top, height, low: !!document.elementFromPoint(195, 780)?.closest("#mobile-menu") }; });
+      seen.push({ ok: r.top === 0 && r.height === 844 && r.low, line: `${path}: ${Math.round(r.height)} of 844 high` });
+      await page.screenshot({ path: `out/${ENGINE}-menu-scrolled${path.replace("/", "-")}-390-${build}.png` });
+      if (path === "/") await page.context().close();
+    }
+    return [seen.every((s) => s.ok), seen.map((s) => s.line).join("; "), page];
+  },
+  "3c a section link in the menu closes it, frees the page and goes there, the focus too": async (build) => {
     const page = await open(build, "/");
     await openMenu(page);
-    await page.locator("#mobile-menu a", { hasText: "Features" }).click();
+    await page.locator("#mobile-menu a", { hasText: "Features" }).focus();
+    await page.keyboard.press("Enter");
     await page.waitForTimeout(900);
     const top = await page.evaluate(() => Math.round(document.getElementById("features").getBoundingClientRect().top));
-    return [(await shut(page)) && top >= 0 && top < 200, `page free ${await shut(page)}, #features ${top}px from the top`, page];
+    const f = await focus(page);
+    await page.keyboard.press(TAB);
+    const next = await page.evaluate(() => { const at = document.activeElement, s = document.getElementById("features"); return s.contains(at) || !!(s.compareDocumentPosition(at) & Node.DOCUMENT_POSITION_FOLLOWING); });
+    return [(await shut(page)) && top >= 0 && top < 200 && f.id === "features" && !f.ring && next, `page free ${await shut(page)}, #features ${top}px from the top, focus on ${say(f)}, ring ${f.ring}, next Tab from there ${next}`, page];
   },
   "3d turning the phone with the menu open leaves a page that works": async (build) => {
     const page = await open(build, "/privacy");
@@ -111,16 +132,16 @@ const PROMISES = {
       const f = await focus(page);
       const y = await page.evaluate(() => scrollY);
       if (width === 1440) await page.screenshot({ path: `out/${ENGINE}-after-page-change-1440-${build}.png` });
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(TAB);
       const next = await page.evaluate(() => !!document.activeElement.closest("main"));
-      seen.push({ width, ok: f.id === "main" && !f.ring && y === 0 && next, line: `${width}: ${f.id === "main" ? "main" : say(f)}, ring ${f.ring}, ${y}px down, next Tab in the content ${next}` });
+      seen.push({ width, ok: f.tag === "h1" && !f.ring && y === 0 && next, line: `${width}: ${say(f)}, ring ${f.ring}, ${y}px down, next Tab in the content ${next}` });
       if (width === 390) await page.context().close();
     }
     return [seen.every((s) => s.ok), seen.map((s) => s.line).join("; "), page];
   },
   "2b opening or reloading a page leaves the skip link first": async (build) => {
     const page = await open(build, "/privacy");
-    const first = async () => (await page.keyboard.press("Tab"), page.evaluate(() => document.activeElement.className));
+    const first = async () => (await page.keyboard.press(TAB), page.evaluate(() => document.activeElement.className));
     const opened = await first();
     await page.locator("nav[aria-label=Policies] a", { hasText: "Help" }).click();
     await page.waitForURL("**/help");
@@ -140,7 +161,7 @@ const PROMISES = {
     if (at < 0) return [false, "no table scrolls: the check proves nothing", page];
     // From the link before the box, by Tab, as a person would come to it.
     await boxes.nth(at).evaluate((e) => { const mark = document.createElement("button"); mark.id = "before"; mark.textContent = "x"; e.before(mark); mark.focus(); });
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(TAB);
     const reached = await boxes.nth(at).evaluate((e) => e === document.activeElement);
     for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
     await page.waitForTimeout(500);
@@ -209,7 +230,9 @@ if (ENGINE === "chromium") {
   const files = readdirSync("main/dist").filter((f) => f.endsWith(".html"));
   const CHANGES = [
     ["the menu button keeps the browser's ring", ' focus:outline-none rounded-full', " rounded-full"],
-    ["main can take the focus", '<main id="main" class="flex-1', '<main id="main" tabindex="-1" class="outline-none flex-1'],
+    ["the title can take the focus", '<h1 class="section-title text-gray-900">', '<h1 tabindex="-1" class="section-title text-gray-900 outline-none">'],
+    ["the menu ends outside the header", "</nav></div></header>", "</nav></div>"],
+    ["and starts after it, on the header's own level", '<div class="fixed inset-0 z-[1000]', '</header><div class="fixed inset-0 z-50'],
     ["a table box's ring is drawn inside it", 'overflow-x-auto px-4 sm:mx-0', "overflow-x-auto px-4 outline-offset-[-2px] sm:mx-0"],
     ["footer links under the pointer", "hover:text-pulse-500 transition-colors", "hover:text-pulse-700 transition-colors"],
   ];
