@@ -53,7 +53,8 @@ const JoinTheBeta = () => (
 const GetTheAppPlain = () => (
   <>
     <h2 className={HEADING}>Get the app</h2>
-    <p className={LEAD}>{platformsAnswer()}</p>
+    {/* The FAQ's answer from its second sentence on: here nobody asked a question to say yes to. */}
+    <p className={LEAD}>{platformsAnswer().replace("On iPhone, yes. ", "")}</p>
     <div className="flex flex-col items-center gap-4">
       <GetTheApp arrow primaryClassName="cta-primary" secondaryClassName="button-secondary text-center" noteClassName="text-sm text-gray-600" />
     </div>
