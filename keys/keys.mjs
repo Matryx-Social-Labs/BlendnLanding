@@ -136,7 +136,7 @@ const PROMISES = {
       await page.waitForTimeout(1500); // the page glides down to the link; Enter on the way would measure the glide
       await page.keyboard.press("Enter");
       await page.waitForURL("**/help");
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(1800); // at rest: half a second in, either build can still be a few pixels from the top
       const f = await focus(page);
       const y = await page.evaluate(() => scrollY);
       if (width === 1440) await page.screenshot({ path: `out/${ENGINE}-after-page-change-1440-${build}.png` });
@@ -183,7 +183,7 @@ const PROMISES = {
     const reached = await boxes.nth(at).evaluate((e) => e === document.activeElement);
     await page.waitForTimeout(900); // the page glides to it
     await page.screenshot({ path: `out/${ENGINE}-table-ring-390-${build}.png` });
-    for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+    for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight", { delay: 150 }); // held as a finger holds it: Safari scrolls while the key is down
     await page.waitForTimeout(500);
     const moved = await boxes.nth(at).evaluate((e) => Math.round(e.scrollLeft));
     return [reached && moved > 0, `${all.filter((b) => b.scrolls).length} of ${all.length} scroll; reached ${reached}, moved ${moved}px`, page];
