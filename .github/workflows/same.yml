@@ -1,0 +1,56 @@
+# One page drawn from two commits. No secret, no deploy.
+name: One page, before and after
+
+on:
+  push:
+    branches: [landing-lane/boards]
+    paths: [.github/workflows/same.yml]
+
+permissions:
+  contents: read
+
+env:
+  MAIN_SHA: 3edf2e24a99a9af98b0ba40ef33c88dd83652499
+  PR_SHA: a771c281486d4e7e1202bd9eabee620710ee16e7
+
+jobs:
+  same:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash # with pipefail
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.MAIN_SHA }}
+          path: main
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.PR_SHA }}
+          path: branch
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: |
+          test "$(git -C main rev-parse HEAD)" = "$MAIN_SHA" && test "$(git -C branch rev-parse HEAD)" = "$PR_SHA"
+          for b in main branch; do (cd $b && npm ci --no-audit --no-fund && npm run build) > $b.log 2>&1 & pids+=($!); done
+          for p in "${pids[@]}"; do wait "$p" || { tail -40 main.log branch.log; exit 1; }; done
+      - run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.66.1 pngjs@7.0.0
+          node node_modules/playwright/cli.js install chromium
+      - run: mkdir -p out && PATHS="/child-safety" node keys/same.mjs | tee out/same.txt
+      - if: ${{ !cancelled() }}
+        run: for f in out/*.txt; do echo "### $f"; echo '```'; cat "$f"; echo '```'; done >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: same
+          path: out
+          if-no-files-found: error
+          retention-days: 3

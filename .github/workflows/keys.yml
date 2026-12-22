@@ -4,14 +4,14 @@ name: The site by keyboard
 on:
   push:
     branches: [landing-lane/boards]
-    paths: [.github/workflows/keys.yml, keys/**]
+    paths: [.github/workflows/keys.yml, keys/keys.mjs]
 
 permissions:
   contents: read
 
 env:
-  MAIN_SHA: 045e83cea17aba843c1f6a3593c0936088afc798
-  PR_SHA: c389d5e6c48de8d103681a80a4c6df1b67e61e85
+  MAIN_SHA: b2593f99fcdfe62ec03885e697b8e2485f309092
+  PR_SHA: 1bf5fbc72034a26e3a24307be10984017e2d73b2
 
 jobs:
   keys:
@@ -49,8 +49,21 @@ jobs:
       - run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.66.1 pngjs@7.0.0
           node node_modules/playwright/cli.js install ${{ matrix.engine }}
-      - run: mkdir -p out && ENGINE=${{ matrix.engine }} node keys/jump.mjs | tee out/jump-${{ matrix.engine }}.txt
       - run: mkdir -p out && ENGINE=${{ matrix.engine }} node keys/keys.mjs | tee out/${{ matrix.engine }}.txt
+      # Red first, without a red run: the branch's tests on main's code. The step passes when exactly the new ones fail there.
+      - if: ${{ matrix.engine == 'chromium' }}
+        run: |
+          cp branch/src/lib/keyboard.test.ts main/src/lib/keyboard.test.ts
+          (cd main && node --test --test-reporter=tap src/lib/keyboard.test.ts > ../red.tap) || true
+          (cd branch && node --test --test-reporter=tap src/lib/keyboard.test.ts > ../green.tap) || true
+          sed -nE 's/^ *not ok [0-9]+ - //p' red.tap | grep -v 'keyboard.test.ts$' | sort > red.names
+          printf '%s\n' "the home page's skip link leads to something that can take the focus" "the phone menu is a dialog named Menu" "a long address on a policy page wraps instead of widening the page" | sort > wanted.names
+          { echo "the new tests on main's code, expected to fail there:"; sed 's/^/  fails on main: /' red.names; echo "main:   $(grep -cE '^ *ok ' red.tap) pass, $(grep -cE '^ *not ok ' red.tap) fail"; echo "branch: $(grep -cE '^ *ok ' green.tap) pass, $(grep -cE '^ *not ok ' green.tap || true) fail"; } | tee out/red-first.txt
+          diff wanted.names red.names
+      - if: ${{ !cancelled() && matrix.engine == 'chromium' }}
+        run: node keys/same.mjs | tee out/same.txt
+      - if: ${{ !cancelled() }}
+        run: for f in out/*.txt; do echo "### $f"; echo '```'; cat "$f"; echo '```'; done >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
