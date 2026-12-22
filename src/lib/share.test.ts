@@ -6,6 +6,7 @@
 // API, the mark and the cover are fakes.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { ImageResponse } from "@vercel/og";
 import { handle as sharePage } from "../../api/share.ts";
 import { handle as ogCard } from "../../api/og.ts";
 import {
@@ -20,7 +21,7 @@ import {
   placeLine,
 } from "./share.ts";
 import { eventPage } from "./sharePage.ts";
-import { fetchCover, fontFaces } from "./shareCard.ts";
+import { cardFonts, fetchCover, fontFaces, OG_H, OG_W, venueCard } from "./shareCard.ts";
 
 const ID = "d6908246-a2cc-496c-a3ed-64bbb4fe7494";
 const VENUE_ID = "1bb4f953-7072-4da3-886a-ef4d354b3dcc";
@@ -278,6 +279,29 @@ test("Fontshare's and Google's CSS give a TrueType URL per weight", () => {
     { weight: 700, url: "https://cdn.fontshare.com/a.ttf" },
     { weight: 500, url: "https://fonts.gstatic.com/b.ttf" },
   ]);
+});
+
+// ── the drawing ─────────────────────────────────────────
+
+test("a long city keeps its place on a venue card's one line", async () => {
+  // The library's own font, so no network. Were the city cut away whole, the two pictures would be the same.
+  const draw = async (city: string) => {
+    const venue = { id: VENUE_ID, name: "Toit", typeLabel: "Performing arts", area: null, address: null, city, indexable: true, upcoming: [] };
+    const card = venueCard(venue, { markSvg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>' });
+    return Buffer.from(await new ImageResponse(card as never, { width: OG_W, height: OG_H }).arrayBuffer());
+  };
+  const [one, other] = [await draw("Thiruvananthapuram"), await draw("Visakhapatnamvisakha")];
+  assert.equal(one.toString("latin1", 1, 4), "PNG");
+  assert.ok(!one.equals(other), "the city is not on the card");
+});
+
+test("each card gets its own copy of the fonts", async (t) => {
+  const face = (weight: number) => `@font-face { font-weight: ${weight}; src: url(https://fonts.example/${weight}.ttf) format('truetype'); }`;
+  t.mock.method(globalThis, "fetch", async (url: string | URL) => new Response(String(url).endsWith(".ttf") ? "a font" : face(500) + face(700)));
+  const [first, second] = [await cardFonts(), await cardFonts()];
+  assert.equal(first.length, 4);
+  assert.deepEqual(first, second);
+  first.forEach((font, i) => assert.notEqual(font.data, second[i].data));
 });
 
 // ── the functions ───────────────────────────────────────
