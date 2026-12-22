@@ -165,7 +165,8 @@ export function venueCard(v: ShareVenue, a: Assets): Node {
     div({ position: "absolute", left: COLUMN_LEFT, top: EDGE, bottom: EDGE, width: SQUARE, flexDirection: "column", justifyContent: "center", gap: 24 }, [
       h("span", { fontFamily: MONO, fontWeight: 500, fontSize: 48, lineHeight: "62px", letterSpacing: 6, color: ORANGE }, "VENUE"),
       h("div", { display: "block", lineClamp: 2, fontWeight: 700, fontSize: 96, lineHeight: "100px", letterSpacing: -3, color: "#fff" }, v.name),
-      ...(sub ? [h("div", { display: "block", lineClamp: 1, fontWeight: 500, fontSize: 48, lineHeight: "56px", color: T2 }, sub)] : []),
+      // Not lineClamp: it drops a word that does not fit whole, and that word can be the city.
+      ...(sub ? [h("div", { display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontWeight: 500, fontSize: 48, lineHeight: "56px", color: T2 }, sub)] : []),
     ]),
     div({ position: "absolute", right: EDGE, top: EDGE }, mark(a.markSvg, 96)),
   ]);
@@ -210,13 +211,17 @@ async function loadFonts(): Promise<Font[]> {
 }
 
 let fonts: Promise<Font[]> | null = null;
-/** Once per warm instance; a failure is not cached, so the next card tries again. */
-export function cardFonts(): Promise<Font[]> {
+/**
+ * Fetched once per warm instance; a failure is not cached, so the next card tries again. Each card gets its own
+ * copies: the library adds the few letters it fetches for a name in another script to the fonts it was given, and
+ * would draw the next name with them, with empty boxes for the letters they lack.
+ */
+export async function cardFonts(): Promise<Font[]> {
   fonts ??= loadFonts().catch((error) => {
     fonts = null;
     throw error;
   });
-  return fonts;
+  return (await fonts).map((font) => ({ ...font, data: font.data.slice(0) }));
 }
 
 // ── The cover ───────────────────────────────────────────
