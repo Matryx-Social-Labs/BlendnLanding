@@ -220,7 +220,10 @@ test("/child-safety names the app and the company as the store listing does, and
 test("/child-safety says how to report in the app and by email, at the grievance address and no other", () => {
   const html = childSafety();
   assert.match(text(html), /Press and hold it → +Report/);
-  assert.match(text(html), /Open their profile → +••• +at the top → +Report or block/);
+  // The row ends on the button a person taps; "Report or block" is only what a screen reader calls the three dots.
+  assert.match(html, />A person<\/td>.*at the top → <strong>Report<\/strong><\/td>/);
+  assert.match(text(html), /Open their profile → +••• +at the top → +Report/);
+  assert.doesNotMatch(text(html), /Report or block/i);
   assert.match(text(html), /By email:\s+write to\s+grievance@blendn\.app/);
   assert.match(html, /href="mailto:grievance@blendn\.app"/);
   assert.deepEqual([...new Set(html.match(/[\w.-]+@[\w-]+\.\w+/g))], ["grievance@blendn.app"]);
