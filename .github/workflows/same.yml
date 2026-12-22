@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 env:
-  MAIN_SHA: 3edf2e24a99a9af98b0ba40ef33c88dd83652499
-  PR_SHA: a771c281486d4e7e1202bd9eabee620710ee16e7
+  MAIN_SHA: b2593f99fcdfe62ec03885e697b8e2485f309092
+  PR_SHA: 7ccad456565f49949045da49c612becf34916851
 
 jobs:
   same:
@@ -44,7 +44,7 @@ jobs:
       - run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.66.1 pngjs@7.0.0
           node node_modules/playwright/cli.js install chromium
-      - run: mkdir -p out && PATHS="/child-safety" node keys/same.mjs | tee out/same.txt
+      - run: mkdir -p out && node keys/footer.mjs | tee out/footer.txt
       - if: ${{ !cancelled() }}
         run: for f in out/*.txt; do echo "### $f"; echo '```'; cat "$f"; echo '```'; done >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
