@@ -54,6 +54,9 @@ const diff = (name, a, b) => {
 
 const [main, branch] = [load("built/main", true), load("built/pr")];
 let failed = false;
+const again = differing(load("built/main"), load("built/main-again"));
+say(`control, main built twice: files that differ: ${again.join(", ") || "none"}`);
+if (again.length) failed = true;
 const files = differing(main, branch);
 say(`build: ${main.size} files on main, ${branch.size} on the branch`);
 say(`the button's label was read as the new one in: ${relabelled.join(", ")}`);
@@ -91,9 +94,9 @@ say(`pages behind a link (/e, /v, /c, three visitors): ${relabelled.length} carr
 if (linked.length) failed = true;
 say();
 for (const dir of ["main", "pr", "shared-main", "shared-pr"]) {
-  const pages = readdirSync(`built/${dir}`, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".html"));
-  const found = pages.map((f) => [f, strays(readFileSync(join("built", dir, f)))]).filter(([, count]) => count);
-  say(`control bytes in the ${pages.length} HTML files of ${dir}: ${found.map(([f, count]) => `${count} in ${f}`).join(", ") || 0}`);
-  if (!pages.length || found.length) failed = true;
+  const pages = readdirSync(`built/${dir}`, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".html")).sort();
+  const counts = pages.map((f) => strays(readFileSync(join("built", dir, f))));
+  say(`control bytes in each of the ${pages.length} HTML files of ${dir}: ${pages.map((f, i) => `${f} ${counts[i]}`).join(", ")}`);
+  if (!pages.length || counts.some(Boolean)) failed = true;
 }
 process.exitCode = failed ? 1 : 0;

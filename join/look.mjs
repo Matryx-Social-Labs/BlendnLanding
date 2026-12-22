@@ -2,7 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import jsqr from "jsqr";
-import { chromium } from "playwright";
+import * as engines from "playwright";
 import { serve } from "./serve.mjs";
 
 const PHONE = { width: 390, height: 930, dpr: 2, phone: true };
@@ -13,6 +13,8 @@ const DESKTOP = { width: 1440, height: 900, dpr: 1, phone: false };
 // column-a: the board's patch as it was. column-a-now: the same with the button's new label and the longer note.
 const BUILDS = ["main", "pr", "column-a", "column-a-now"];
 const PORT = 8401;
+const ENGINE = process.env.ENGINE ?? "chromium"; // or webkit, Safari's
+const MAC = process.platform === "darwin"; // there only the hero and the join block, at 390 and 1440
 const at = (build) => `http://127.0.0.1:${PORT + BUILDS.indexOf(build)}`;
 const NO_POINTER = 'svg:has([id="filter0_d_91_7928"]) { display: none !important; }';
 const SETTLE_MS = 3000;
@@ -24,7 +26,7 @@ const check = (ok, line) => (say(`${ok ? "ok  " : "FAIL"} ${line}`), ok || failu
 
 mkdirSync("out", { recursive: true });
 const servers = await Promise.all(BUILDS.map((build, i) => serve(`${process.cwd()}/built/${build}`, PORT + i)));
-const browser = await chromium.launch({ channel: "chromium", args: ["--font-render-hinting=none"] });
+const browser = await engines[ENGINE].launch(ENGINE === "chromium" ? { channel: "chromium", args: ["--font-render-hinting=none"] } : {});
 
 async function open(build, { width, height, dpr, phone }, path = "/") {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, isMobile: phone, hasTouch: phone, serviceWorkers: "block" });
@@ -71,6 +73,8 @@ const NOTE = "#hero span.text-gray-700";
 
 async function hero(build, size) {
   const { page, close } = await open(build, size);
+  // The highlight behind the word comes late in Safari's engine on a Mac: one picture was taken before it.
+  await page.waitForFunction(() => [...document.querySelectorAll("#hero h1 span")].filter((s) => s.textContent === "people").at(-1)?.parentElement.querySelector("svg path"));
   await page.waitForTimeout(SETTLE_MS);
   const file = `out/hero-${build}-${size.width}.png`;
   writeFileSync(file, await still(page));
@@ -218,12 +222,15 @@ async function sheet(name, items, dpr = 1) {
 
 try {
   await Promise.all([heroes(PHONE), heroes(DESKTOP)]);
-  await Promise.all([download(PHONE), download(ON_ITS_SIDE), download(NARROW), download(TABLET), download(DESKTOP), faq(PHONE), faq(DESKTOP)]);
-  await Promise.all([requests(PHONE), requests(ON_ITS_SIDE), requests(DESKTOP), fits()]);
+  await Promise.all([download(PHONE), download(DESKTOP)]);
+  if (!MAC) {
+    await Promise.all([download(ON_ITS_SIDE), download(NARROW), download(TABLET), faq(PHONE), faq(DESKTOP)]);
+    await Promise.all([requests(PHONE), requests(ON_ITS_SIDE), requests(DESKTOP), fits()]);
+  }
   await sheet("sheet-hero-390", [["Column A, as on the board", "out/hero-column-a-390.png", 390], ["The branch", "out/hero-pr-390.png", 390]], 2);
   await sheet("sheet-hero-1440", [["Column A, as on the board", "out/hero-column-a-1440.png", 1440], ["The branch", "out/hero-pr-1440.png", 1440]]);
-  await sheet("sheet-download", [390, 700, 768, 1440].flatMap((w) => ["main", "pr"].map((b) => [`${b === "pr" ? "The branch" : "Today"}, ${w}`, `out/download-${b}-${w}.png`, w])));
-  await sheet("sheet-faq-help", [390, 1440].flatMap((w) => ["faq", "help"].flatMap((p) => ["main", "pr"].map((b) => [`${b === "pr" ? "The branch" : "Today"}, ${p}, ${w}`, `out/${p}-${b}-${w}.png`, w]))));
+  await sheet("sheet-download", (MAC ? [390, 1440] : [390, 700, 768, 1440]).flatMap((w) => ["main", "pr"].map((b) => [`${b === "pr" ? "The branch" : "Today"}, ${w}`, `out/download-${b}-${w}.png`, w])));
+  if (!MAC) await sheet("sheet-faq-help", [390, 1440].flatMap((w) => ["faq", "help"].flatMap((p) => ["main", "pr"].map((b) => [`${b === "pr" ? "The branch" : "Today"}, ${p}, ${w}`, `out/${p}-${b}-${w}.png`, w]))));
 } finally {
   writeFileSync("out/look.txt", report.join("\n") + "\n");
   console.log(report.join("\n"));

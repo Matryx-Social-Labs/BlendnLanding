@@ -12,7 +12,7 @@ permissions:
 
 env:
   MAIN_SHA: 045e83cea17aba843c1f6a3593c0936088afc798
-  PR_SHA: 9d50c140004f081681c0f4efc6e1ffbef1c94e4b
+  PR_SHA: 0e03ed8f9049fa0d7d8d09b3c157e1ce22f06386
 
 jobs:
   build:
@@ -48,7 +48,7 @@ jobs:
           (cd main && npm ci --no-audit --no-fund) & a=$!
           (cd pr && npm ci --no-audit --no-fund) & b=$!
           wait $a; wait $b
-          cp -al main column-a && cp -al main column-a-now
+          cp -al main main-again && cp -al main column-a && cp -al main column-a-now
           # A file that is linked is written anew, never in place, or main would change with it.
           change() { sed "$2" "$1" > "$1.new"; ! cmp -s "$1" "$1.new"; mv "$1.new" "$1"; }
           for a in column-a column-a-now; do
@@ -59,11 +59,11 @@ jobs:
           change column-a-now/src/components/Hero.tsx 's/>Bengaluru first\. Android/>An early build, Bengaluru first. Android/'
           test -z "$(git -C main status --porcelain)" && test -z "$(git -C pr status --porcelain)"
 
-      - name: Build all four
+      - name: Build main, main again as the control, the branch and column A twice
         run: |
           one() { (cd "$1" && npm run build) > "out/build-$1.log" 2>&1 && mv "$1/dist" "built/$1"; }
           pids=()
-          for build in main pr column-a column-a-now; do one $build & pids+=("$!:$build"); done
+          for build in main main-again pr column-a column-a-now; do one $build & pids+=("$!:$build"); done
           for p in "${pids[@]}"; do wait "${p%%:*}" || { tail -40 "out/build-${p#*:}.log"; exit 1; }; done
 
       - name: Render the pages the server makes (/e, /v, /c), which no build holds
@@ -105,6 +105,8 @@ jobs:
           # Intel: arm64 Macs were too scarce on 2026-12-22, five of eight jobs never got one.
           - { name: paint-mac-chromium, script: paint, os: macos-15-intel, engine: chromium }
           - { name: paint-mac-webkit, script: paint, os: macos-15-intel, engine: webkit }
+          - { name: look-mac-chromium, script: look, os: macos-15-intel, engine: chromium }
+          - { name: look-mac-webkit, script: look, os: macos-15-intel, engine: webkit }
     defaults:
       run:
         shell: bash # with pipefail
