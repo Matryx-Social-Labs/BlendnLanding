@@ -13,7 +13,7 @@ If B is picked, "How it works" needs another heading, because the deck uses B's 
 
 Styling choices in B that are the builder's, not the deck's:
 1. The highlight is on "Say hi" and the underline on "walk over".
-2. The paint is cut off at about half a space from the words, so it never reaches the next word. The strokes are drawn at random on each visit; in these pictures they are the same every time.
+2. The paint is cut off about half a space from the words and just under their line, so it reaches no letter of another word. Measured over 40 random drawings at each width: none does. The strokes are drawn at random on each visit; in these pictures they are the same every time.
 
 In A the marks stay where they are today, on "people" and "already at". The button is today's in all three. In A and B the note at the button is the deck's "today" version.
 

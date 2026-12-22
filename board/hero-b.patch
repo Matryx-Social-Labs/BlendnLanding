@@ -6,7 +6,7 @@
            >
 -            Meet the <Highlighter trigger="visible" delayMs={200}>people</Highlighter> at the event you’re{" "}
 -            <Highlighter action="underline">already at</Highlighter>.
-+            <span className="inline-block [clip-path:inset(-0.2em_-0.12em)]"><Highlighter trigger="visible" delayMs={200}>Say hi</Highlighter></span> before you{" "}
++            <span className="inline-block [clip-path:inset(-0.2em_-0.12em_-0.04em)]"><Highlighter trigger="visible" delayMs={200}>Say hi</Highlighter></span> before you{" "}
 +            <Highlighter action="underline">walk over</Highlighter>.
            </h1>
  
