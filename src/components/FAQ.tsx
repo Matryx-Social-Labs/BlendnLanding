@@ -32,7 +32,7 @@ const FAQS: { id: string; question: string; answer: string }[] = [
       "You appear under a made-up name, and you choose if and when to show who you are. Only people checked in at the event get into its room. Messages, posts and photos are checked automatically for safety, including by OpenAI. You can report or block anyone, and our team reads every report.",
   },
   { id: "free", question: "Is Blend’n free?", answer: "Yes. Blend’n is free to download and use." },
-  { id: "platforms", question: "Is Blend’n on iOS and Android?", answer: PLATFORMS_ANSWER },
+  { id: "platforms", question: "Is Blend’n on iPhone and Android?", answer: PLATFORMS_ANSWER },
   {
     id: "organizers",
     question: "I host events or run a venue. Where do I start?",

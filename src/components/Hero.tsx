@@ -1,6 +1,7 @@
 import React from "react";
 import GetTheApp from "@/components/GetTheApp";
 import { Highlighter } from "@/components/magicui/highlighter";
+import { heroNote } from "@/lib/downloads";
 
 // The people photo the site has always opened with, its overlay baked in (public/hero/).
 // src/lib/pageMeta.ts preloads the same srcset and sizes: change them together.
@@ -33,7 +34,12 @@ const Hero = () => (
             className="section-title text-3xl sm:text-4xl lg:text-5xl xl:text-6xl leading-tight opacity-0 animate-fade-in"
             style={{ animationDelay: "0.2s" }}
           >
-            Meet the <Highlighter trigger="visible" delayMs={200}>people</Highlighter> at the event you’re{" "}
+            {/* The paint is drawn at random: cut off half a space away, it never reaches a letter of another word. */}
+            Meet the{" "}
+            <span className="inline-block [clip-path:inset(-0.2em_-0.12em_-0.04em)]">
+              <Highlighter trigger="visible" delayMs={200}>people</Highlighter>
+            </span>{" "}
+            at the event you’re{" "}
             <Highlighter action="underline">already at</Highlighter>.
           </h1>
 
@@ -41,7 +47,7 @@ const Hero = () => (
             style={{ animationDelay: "0.3s" }}
             className="section-subtitle mt-3 sm:mt-6 mb-4 sm:mb-8 leading-relaxed opacity-0 animate-fade-in text-gray-950 font-normal text-base sm:text-lg text-left"
           >
-            Check in when you arrive, see who else is in the room, and say hi when you’re both ready. Free, for adults 18 and over.
+            Check in, see who else is in the room, and talk under a nickname. Free, for adults 18&nbsp;and&nbsp;over.
           </p>
 
           <div
@@ -53,6 +59,7 @@ const Hero = () => (
               primaryClassName="cta-primary w-full sm:w-auto"
               secondaryClassName="button-secondary w-full sm:w-auto text-center bg-white/70"
               noteClassName="text-sm text-gray-700 text-center sm:text-left"
+              note={heroNote()}
             />
           </div>
         </div>

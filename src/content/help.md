@@ -32,7 +32,7 @@ Yes. Blend'n is free to download and use.
 
 ### Is Blend'n on iPhone and Android?
 
-The iPhone beta is open now on TestFlight, in India and Canada. The Android beta is coming soon.
+Join the iPhone beta on TestFlight, Apple's app for testing new apps. You'll get an early build: things will change between updates, and some of it will break. We're starting in Bengaluru, and Android is coming. Send feedback through TestFlight or to support@blendn.app.
 
 ### How do I delete my Blend'n account?
 
