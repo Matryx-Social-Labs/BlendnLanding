@@ -9,7 +9,9 @@ const TITLE = "the name in the title and share text, header and footer";
 const EXPECTED = {
   "404.html": "the page keeps the site's header and footer, new words, three links",
   "assets/DocPage.js": "the layout of the document pages, a file of its own if the build splits it",
+  "assets/FriendInvite.js": "the friend page's words",
   "assets/MarkdownPage.js": "the text of help, safety and guidelines",
+  "assets/NotFound.js": "the not-found page",
   "assets/TermsPage.js": "the name of the file it loads",
   "assets/index.css": "rules the changed markup gained or no longer needs",
   "assets/index.js": "the site's words",

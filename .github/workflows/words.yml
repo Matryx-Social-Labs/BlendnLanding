@@ -13,7 +13,7 @@ permissions:
 
 env:
   MAIN_SHA: d03fb1a73e48b8495575bc87f1b0e1d437587702
-  PR_SHA: d1a595407eeb04c4850fa13621ca5bd5ba7a4960
+  PR_SHA: e3054a92071af2d7fc368ece17fcb839589ed972
 
 jobs:
   build:
@@ -141,7 +141,7 @@ jobs:
       - name: Draw them with main and with the branch
         run: |
           cp -r main/public/og committed-main && cp -r pr/public/og committed-pr
-          for side in main pr; do PLAYWRIGHT_MODULE="$PWD/node_modules/playwright" node $side/scripts/render-og.mjs; done
+          for side in main pr; do PLAYWRIGHT_MODULE="$PWD/words/smooth.cjs" node $side/scripts/render-og.mjs; done
           mkdir -p out && node words/cards.mjs | tee out/cards.txt
           cp -r main/public/og out/main && cp -r pr/public/og out/pr
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
