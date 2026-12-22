@@ -165,8 +165,9 @@ export function venueCard(v: ShareVenue, a: Assets): Node {
     div({ position: "absolute", left: COLUMN_LEFT, top: EDGE, bottom: EDGE, width: SQUARE, flexDirection: "column", justifyContent: "center", gap: 24 }, [
       h("span", { fontFamily: MONO, fontWeight: 500, fontSize: 48, lineHeight: "62px", letterSpacing: 6, color: ORANGE }, "VENUE"),
       h("div", { display: "block", lineClamp: 2, fontWeight: 700, fontSize: 96, lineHeight: "100px", letterSpacing: -3, color: "#fff" }, v.name),
-      // Not lineClamp: it drops a word that does not fit whole, and that word can be the city.
-      ...(sub ? [h("div", { display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontWeight: 500, fontSize: 48, lineHeight: "56px", color: T2 }, sub)] : []),
+      // Not lineClamp: it drops a word that does not fit whole, and that word can be the city. The line is 56px, as
+      // e2's place; the 16px above and below, taken back by the margin, keep overflow from cutting tall letters.
+      ...(sub ? [h("div", { display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", margin: "-16px 0", fontWeight: 500, fontSize: 48, lineHeight: "88px", color: T2 }, sub)] : []),
     ]),
     div({ position: "absolute", right: EDGE, top: EDGE }, mark(a.markSvg, 96)),
   ]);
