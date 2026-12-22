@@ -59,7 +59,8 @@ const measure = async (page, build, where) => {
 
 const openFaq = (page) => page.evaluate(() => { for (const e of document.querySelectorAll("#faq [role=region]")) { e.hidden = false; e.removeAttribute("hidden"); e.style.cssText = "display:block;height:auto;opacity:1;overflow:visible"; } });
 
-for (const build of BUILDS) {
+await Promise.all(BUILDS.flatMap((build) => [home(build), documents(build)]));
+async function home(build) {
   const page = await open(build, "/", PHONE ? 2 : 1);
   await page.addStyleTag({ content: HIDE_BAR });
   const top = (selector) => page.evaluate((s) => document.querySelector(s).getBoundingClientRect().top + scrollY, selector);
@@ -83,7 +84,8 @@ for (const build of BUILDS) {
   }
   await measure(page, build, "/");
   await page.context().close();
-
+}
+async function documents(build) {
   for (const [name, path] of [["help", "/help"], ["safety-page", "/safety"], ["guidelines", "/community-guidelines"], ["friend", "/f/AbCdEfGhIjKlMnOpQrStU_"], ["not-found", "/no-such-page"]]) {
     const doc = await open(build, path, 1);
     await go(doc, 0);

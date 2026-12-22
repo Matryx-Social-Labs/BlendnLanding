@@ -13,7 +13,7 @@ permissions:
 
 env:
   MAIN_SHA: d03fb1a73e48b8495575bc87f1b0e1d437587702
-  PR_SHA: e3054a92071af2d7fc368ece17fcb839589ed972
+  PR_SHA: c360209781d07d6348dbe7a4606b9f22b41a3fd8
 
 jobs:
   build:
