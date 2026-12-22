@@ -37,7 +37,7 @@ Blend’n is for adults, 18 and over. Nobody under 18 may have an account, and n
 | To report | Do this |
 |---|---|
 | A message | Press and hold it → **Report** |
-| A person | Open their profile → **•••** at the top → **Report or block** |
+| A person | Open their profile → **•••** at the top → **Report** |
 
 **If a child is involved, email us even if you’ve reported it in the app.**
 
