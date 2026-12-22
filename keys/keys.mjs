@@ -320,20 +320,20 @@ for (const name of Object.keys(PROMISES)) {
 if (ENGINE === "chromium") {
   const read = (build, file) => readFileSync(`${build}/dist/${file}`, "utf8").replace(/(\/assets\/[\w.-]+?)-[\w-]{8}\.(js|css)/g, "$1.$2");
   const files = readdirSync("main/dist").filter((f) => f.endsWith(".html"));
-  const CHANGES = [
-    ["the menu is a dialog named Menu", ' id="mobile-menu" aria-hidden="true"', ' id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"'],
-    ["long words wrap", 'class="prose prose-gray max-w-none prose-headings', 'class="prose prose-gray max-w-none break-words prose-headings'],
-    ["the home page's content can take the focus", '<main id="main" class="space-y-4 sm:space-y-8">', '<main id="main" tabindex="-1" class="space-y-4 focus:outline-none sm:space-y-8">'],
-    ["the title's outline is off only while it has the focus", 'class="section-title text-gray-900 outline-none"', 'class="section-title text-gray-900 focus:outline-none"'],
-    ["the footer's handles wrap", 'font-medium text-gray-900">@', 'font-medium text-gray-900 max-md:[overflow-wrap:anywhere]">@'],
-    ["and their round icons keep their shape", '<span class="h-12 w-12 md:h-14', '<span class="h-12 w-12 shrink-0 md:h-14'],
-  ];
+  const CHANGES = {
+    motion: [
+      ["the empty box keeps the button's room", 'class="mb-5 w-full max-w-[220px] mx-auto aspect-[426/898] lg:hidden"', 'class="mb-[calc(2rem+44px)] w-full max-w-[220px] mx-auto aspect-[426/898] lg:hidden"'],
+      ["the feature cards", "transition-all duration-300 hover:-translate-y-1 hover:shadow-elegant-hover", "transition-all duration-300 hover:shadow-elegant-hover motion-reduce:opacity-100"],
+      ["the deck's cards", 'class="humanoid-card absolute inset-0 overflow-hidden shadow-xl "', 'class="humanoid-card absolute inset-0 overflow-hidden shadow-xl"'],
+    ],
+    pointer: [],
+  }[process.env.BRANCH];
   console.log(`\nthe built pages, ${files.length} (${readdirSync("branch/dist").filter((f) => f.endsWith(".html")).length} on the branch)`);
   for (const file of files) {
     let expected = read("main", file);
     const counts = CHANGES.map(([, from, to]) => { const n = expected.split(from).length - 1; expected = expected.replaceAll(from, to); return n; });
     const same = expected === read("branch", file);
-    console.log(`  ${file.padEnd(28)}${same ? "the same but for" : "DIFFERS beyond"} ${CHANGES.map(([what], i) => `${what} (${counts[i]})`).join(", ")}`);
+    console.log(`  ${file.padEnd(28)}${same ? "the same but for" : "DIFFERS beyond"} ${CHANGES.map(([what], i) => `${what} (${counts[i]})`).join(", ") || "nothing"}`);
     if (!same) broken++;
   }
 }

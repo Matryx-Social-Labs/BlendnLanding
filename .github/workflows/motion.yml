@@ -1,0 +1,169 @@
+# What moves on the public site, on main and on two branches, each built as the live site is. No secret, no deploy.
+# The proof jobs report what they find and end green; one ends red only if it could not do its work.
+name: What moves, before and after
+
+on:
+  push:
+    branches: [landing-lane/boards]
+    paths: [.github/workflows/motion.yml, motion/**, keys/keys.mjs]
+
+permissions:
+  contents: read
+
+env:
+  MAIN_SHA: 1f20cb1f98ee933134a8025a1312dc9636e59029
+  MOTION_SHA: ab1600bfd3495b8c3069fd8ee36dde994bf1b0c5
+  POINTER_SHA: 58d25b1dc0f3428070e33ccef99b95f83a505a95
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash # with pipefail
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.MAIN_SHA }}
+          path: main
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.MOTION_SHA }}
+          path: motion
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.POINTER_SHA }}
+          path: pointer
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: |
+          test "$(git -C main rev-parse HEAD)" = "$MAIN_SHA" && test "$(git -C motion rev-parse HEAD)" = "$MOTION_SHA" && test "$(git -C pointer rev-parse HEAD)" = "$POINTER_SHA"
+          for b in main motion pointer; do (cd $b && npm ci --no-audit --no-fund && npm run build) > $b.log 2>&1 & pids+=($!); done
+          for p in "${pids[@]}"; do wait "$p" || { tail -40 ./*.log; exit 1; }; done
+          tar czf builds.tgz main/dist motion/dist pointer/dist
+      # Red first, without a red run: the branches' new tests on main's code. The step passes when exactly those fail there.
+      - run: |
+          mkdir -p out
+          cp motion/src/lib/motion.test.ts pointer/src/lib/pointer.test.ts main/src/lib/
+          tap() { (cd "$1" && node --test --test-reporter=tap "${@:2}") || true; }
+          tap main src/lib/motion.test.ts src/lib/pointer.test.ts > red.tap
+          tap motion src/lib/motion.test.ts > motion.tap
+          tap pointer src/lib/pointer.test.ts > pointer.tap
+          names() { sed -nE "s/^ *$1 [0-9]+ - //p" "${@:2}" | grep -v '\.test\.ts$' | sort; }
+          names 'not ok' red.tap > red.names
+          names ok motion.tap pointer.tap > green.names
+          { echo "the new tests on main's code, expected to fail there:"; sed 's/^/  fails on main: /' red.names; echo "on their own branches:"; sed 's/^/  passes: /' green.names; } | tee out/red-first.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$(wc -l < red.names)" = 5 && diff red.names green.names
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: builds
+          path: builds.tgz
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: red-first
+          path: out
+          retention-days: 3
+
+  look:
+    name: ${{ matrix.what }}, ${{ matrix.engine }}
+    needs: [build]
+    runs-on: ubuntu-latest
+    # Safari's engine comes in Playwright's own image: the Mac runners were full, and a job that finds none fails the run.
+    container: ${{ matrix.engine == 'webkit' && 'mcr.microsoft.com/playwright:v1.66.1-noble' || '' }}
+    continue-on-error: ${{ matrix.engine == 'webkit' }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        what: [motion-1, motion-2, motion-3, motion-4, keys-motion, keys-pointer]
+        include:
+          - { engine: chromium, what: pointer }
+    defaults:
+      run:
+        shell: bash # with pipefail
+    env:
+      ENGINE: ${{ matrix.engine }}
+      WHAT: ${{ matrix.what }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: builds
+          path: got
+      - run: |
+          mkdir -p out built && tar xzf got/builds.tgz -C built # beside this folder's own motion/, never into it
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.66.1 pngjs@7.0.0
+          node node_modules/playwright/cli.js install "$ENGINE"
+      - if: ${{ startsWith(matrix.what, 'motion-') }}
+        run: PART="${WHAT#motion-}" node motion/motion.mjs | tee "out/$WHAT-$ENGINE.txt"
+      - if: ${{ startsWith(matrix.what, 'keys-') }}
+        run: |
+          export BRANCH="${WHAT#keys-}"
+          mkdir main branch && ln -s ../built/main/dist main/dist && ln -s "../built/$BRANCH/dist" branch/dist
+          node keys/keys.mjs | tee "out/$WHAT-$ENGINE.txt"
+      - if: ${{ startsWith(matrix.what, 'keys-') && matrix.engine == 'chromium' }}
+        run: node keys/same.mjs | tee "out/same-${WHAT#keys-}.txt"
+      - if: ${{ matrix.what == 'pointer' }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool ffmpeg dmz-cursor-theme > /dev/null
+          XCURSOR_THEME=DMZ-White xvfb-run -s "-screen 0 1440x900x24" node motion/pointer.mjs | tee out/pointer.txt
+      - if: ${{ !cancelled() }}
+        run: for f in out/*.txt; do echo "### $f"; echo '```'; cat "$f"; echo '```'; done >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: ${{ matrix.what }}-${{ matrix.engine }}
+          path: out
+          if-no-files-found: error
+          retention-days: 3
+
+  speed:
+    name: speed, ${{ matrix.branch }}, ${{ matrix.page.name }}
+    needs: [build]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: [motion, pointer]
+        page: [{ name: home, path: / }, { name: terms, path: /terms }, { name: privacy, path: /privacy }]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: builds
+          path: got
+      - run: |
+          mkdir -p all built tools reports && tar xzf got/builds.tgz -C all
+          mv all/main/dist built/main && mv "all/$BRANCH/dist" built/pr
+          npm install --prefix tools --no-save --no-package-lock --ignore-scripts --no-audit --no-fund lighthouse@13.9.1
+          bash join/speed.sh "$PAGE" | tee reports/speed.txt | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash # with pipefail
+        env:
+          BRANCH: ${{ matrix.branch }}
+          PAGE: ${{ matrix.page.path }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: speed-${{ matrix.branch }}-${{ matrix.page.name }}
+          path: reports
+          if-no-files-found: error
+          retention-days: 3
