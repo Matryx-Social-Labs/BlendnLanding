@@ -81,7 +81,7 @@ const Navbar = () => {
       document.body.style.overflow = '';
       behind.forEach((el) => el?.removeAttribute("inert"));
       section?.setAttribute("tabindex", "-1");
-      section?.classList.add("outline-none");
+      section?.classList.add("focus:outline-none");
       (section ?? opener)?.focus({ preventScroll: true });
     };
   }, [isMenuOpen]);
@@ -278,6 +278,9 @@ const Navbar = () => {
           isMenuOpen ? "opacity-100 visible pointer-events-auto" : "opacity-0 invisible pointer-events-none"
         )}
         id="mobile-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
         aria-hidden={!isMenuOpen}
       >
         <button
