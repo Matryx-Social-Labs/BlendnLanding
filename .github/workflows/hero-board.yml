@@ -6,6 +6,7 @@ name: Hero board and comparison
 on:
   push:
     branches: [landing-lane/boards]
+    paths: [.github/workflows/hero-board.yml, board/**]
 
 permissions:
   contents: read
