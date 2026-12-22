@@ -1,0 +1,22 @@
+--- a/src/components/Hero.tsx
++++ b/src/components/Hero.tsx
+@@ -41,7 +41,7 @@
+             style={{ animationDelay: "0.3s" }}
+             className="section-subtitle mt-3 sm:mt-6 mb-4 sm:mb-8 leading-relaxed opacity-0 animate-fade-in text-gray-950 font-normal text-base sm:text-lg text-left"
+           >
+-            Check in when you arrive, see who else is in the room, and say hi when you’re both ready. Free, for adults 18 and over.
++            Check in, see who else is in the room, and talk to them under a nickname. Free, for adults 18 and over.
+           </p>
+ 
+           <div
+@@ -52,8 +52,9 @@
+               arrow
+               primaryClassName="cta-primary w-full sm:w-auto"
+               secondaryClassName="button-secondary w-full sm:w-auto text-center bg-white/70"
+-              noteClassName="text-sm text-gray-700 text-center sm:text-left"
++              noteClassName="hidden"
+             />
++            <span className="text-sm text-gray-700 text-center sm:text-left">Bengaluru first. Android is coming.</span>
+           </div>
+         </div>
+ 

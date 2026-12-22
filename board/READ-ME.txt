@@ -1,0 +1,14 @@
+The blendn.app hero, three ways, each one the real page built from the site's code.
+
+board-390.png and board-1440.png: today, A and B together, at phone and at computer width.
+hero-main, hero-a, hero-b: the same shots one by one. hero-pr is the open pull request's page, which should look like today's.
+
+Today  The page as it is now.
+A      Today's headline, a new line under it, and a new note at the button. Both are the copy deck's words.
+B      The headline "Say hi before you walk over."
+
+Two choices in B are the builder's proposal, not the copy deck's:
+1. The line under the headline is A's. The deck has no line of its own for B.
+2. The highlight is on "hi" and the underline on "walk over". In A they stay where they are today, on "people" and "already at".
+
+The button is today's in all three. In A and B the note at the button is the deck's "today" version.

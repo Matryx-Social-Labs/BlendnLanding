@@ -1,0 +1,91 @@
+name: Hero board and comparison
+
+# Lives only on landing-lane/boards, which is never merged. On the runner it builds two commits of the
+# public site, compares every file of the two builds, and shoots the hero. No secrets, no deploy: nothing
+# built here gets a public address.
+on:
+  push:
+    branches: [landing-lane/boards]
+
+permissions:
+  contents: read
+
+env:
+  MAIN_SHA: 1ae748f1da196a40042b8163bf29258a42030d3a
+  PR_SHA: b0ac7c20296952248106653ebda035b22fbff7c2
+
+jobs:
+  board:
+    name: compare main with the branch, shoot the hero
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash # with pipefail
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.MAIN_SHA }}
+          path: main
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.PR_SHA }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: The two commits
+        run: |
+          mkdir -p out built/dist built/shared
+          test "$(git -C main rev-parse HEAD)" = "$MAIN_SHA"
+          test "$(git -C pr rev-parse HEAD)" = "$PR_SHA"
+          {
+            echo "main   $MAIN_SHA"
+            echo "branch $PR_SHA"
+            echo
+            echo "Files the branch changes:"
+            diff -rq --exclude=.git main pr || true
+          } | tee out/comparison.txt
+
+      - name: Install
+        run: |
+          (cd main && npm ci --no-audit --no-fund)
+          (cd pr && npm ci --no-audit --no-fund)
+          npm install --prefix board --no-save --no-package-lock --ignore-scripts playwright@1.66.1
+          node board/node_modules/playwright/cli.js install --with-deps --only-shell chromium
+
+      - name: Build main, the branch, and heroes A and B on main
+        run: |
+          build() { (cd "$1" && npm run build) && mv "$1/dist" "built/dist/$2"; }
+          build main main
+          build pr pr
+          for hero in a b; do
+            git -C main apply "$PWD/board/hero-$hero.patch"
+            build main "hero-$hero"
+            git -C main checkout -- src
+          done
+
+      - name: Render the pages the server makes (/e, /v, /c), which no build holds
+        run: |
+          node board/render-shared.mjs main built/shared/main
+          node board/render-shared.mjs pr built/shared/pr
+
+      - name: Shoot the heroes and lay out the board
+        run: node board/shoot.mjs
+
+      - name: Compare
+        run: bash board/compare.sh | tee -a out/comparison.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: hero-board
+          path: out
+          if-no-files-found: error
+          retention-days: 3
