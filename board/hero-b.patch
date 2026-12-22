@@ -6,7 +6,7 @@
            >
 -            Meet the <Highlighter trigger="visible" delayMs={200}>people</Highlighter> at the event you’re{" "}
 -            <Highlighter action="underline">already at</Highlighter>.
-+            Say <Highlighter trigger="visible" delayMs={200}>hi</Highlighter> before you{" "}
++            <span className="inline-block [clip-path:inset(-0.2em_-0.12em)]"><Highlighter trigger="visible" delayMs={200}>Say hi</Highlighter></span> before you{" "}
 +            <Highlighter action="underline">walk over</Highlighter>.
            </h1>
  
@@ -15,7 +15,7 @@
              className="section-subtitle mt-3 sm:mt-6 mb-4 sm:mb-8 leading-relaxed opacity-0 animate-fade-in text-gray-950 font-normal text-base sm:text-lg text-left"
            >
 -            Check in when you arrive, see who else is in the room, and say hi when you’re both ready. Free, for adults 18 and over.
-+            Check in, see who else is in the room, and talk to them under a nickname. Free, for adults 18 and over.
++            Check in at the event and talk to the room first, under a nickname. Free, for adults 18&nbsp;and&nbsp;over.
            </p>
  
            <div

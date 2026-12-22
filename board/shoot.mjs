@@ -10,13 +10,13 @@ const WIDTHS = [
   { width: 390, height: 930, dpr: 2, phone: true },
   { width: 1440, height: 900, dpr: 1, phone: false },
 ];
-const BUILDS = ["main", "pr", "hero-a", "hero-b"];
+const BUILDS = ["main", "hero-a", "hero-b"];
 // The site draws its own mouse pointer, which waits in the top left corner until the mouse moves.
 const NO_POINTER = 'svg:has([id="filter0_d_91_7928"]) { display: none !important; }';
 const BOARD = [
   ["main", "Today", "The page as it is now."],
   ["hero-a", "A", "Today's headline, a new line under it, a new note at the button."],
-  ["hero-b", "B", "A new headline, with A's line and note."],
+  ["hero-b", "B", "A new headline, its own line under it, A's note at the button."],
 ];
 const FIRST_PORT = 8101;
 const SETTLE_MS = 3000; // the fade-ins, then the two hand-drawn marks
@@ -61,7 +61,22 @@ const unseen = (page) =>
       .map((a) => a.innerText || a.ariaLabel),
   );
 
-async function shootHero(build, port, size, again = "") {
+/** The supporting line as it breaks on the page. */
+const lines = (page) =>
+  page.evaluate(() => {
+    const node = document.querySelector("#hero p").firstChild;
+    const rows = new Map();
+    for (const { 0: word, index } of node.data.matchAll(/\S+/g)) {
+      const range = document.createRange();
+      range.setStart(node, index);
+      range.setEnd(node, index + word.length);
+      const top = Math.round(range.getBoundingClientRect().top);
+      rows.set(top, [...(rows.get(top) ?? []), word]);
+    }
+    return [...rows.values()].map((words) => words.join(" ")).join(" / ");
+  });
+
+async function shootHero(build, port, size) {
   const { width, height } = size;
   const page = await openHome(port, size);
   const seen = await page.evaluate(async () => {
@@ -76,8 +91,8 @@ async function shootHero(build, port, size, again = "") {
   const hidden = await unseen(page);
   const bottom = await page.evaluate(() => Math.round(document.querySelector("#hero").getBoundingClientRect().bottom));
   if (hidden.length || bottom > height) throw new Error(`${build} ${width}: the hero ends at ${bottom}, not seen in the header: ${hidden}`);
-  await page.screenshot({ path: file(build + again, width) });
-  console.log(`${build}${again} at ${width}: the hero ends at ${bottom} of ${height}. ${seen.words}`);
+  await page.screenshot({ path: file(build, width) });
+  console.log(`${build} at ${width}: the hero ends at ${bottom} of ${height}. ${seen.words}\n    ${await lines(page)}`);
   await page.context().close();
 }
 
@@ -101,8 +116,6 @@ try {
     await open(`http://127.0.0.1:${FIRST_PORT + i}/`);
     for (const size of WIDTHS) await shootHero(build, FIRST_PORT + i, size);
   }
-  // main a second time: what two shots of one build differ by is noise, not the branch.
-  for (const size of WIDTHS) await shootHero("main", FIRST_PORT, size, "-again");
   for (const size of WIDTHS) await layOut(size);
   await copyFile("board/READ-ME.txt", "out/READ-ME.txt");
 } finally {

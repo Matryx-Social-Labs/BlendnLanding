@@ -1,16 +1,21 @@
 The blendn.app hero, three ways, each one the real page built from the site's code.
 
 board-390.png and board-1440.png: today, A and B together, at phone and at computer width.
-hero-main, hero-a, hero-b: the same shots one by one. hero-pr is the open pull request's page, which should look like today's.
+hero-main (today), hero-a, hero-b: the same shots one by one.
 
 Today  The page as it is now.
-A      Today's headline, a new line under it, and a new note at the button. Both are the copy deck's words.
-B      The headline "Say hi before you walk over."
+A      Today's headline, a new line under it, and a new note at the button.
+B      The headline "Say hi before you walk over.", its own line under it, and A's note.
 
-Two choices in B are the builder's proposal, not the copy deck's:
-1. The line under the headline is A's. The deck has no line of its own for B.
-2. The highlight is on "hi" and the underline on "walk over". In A they stay where they are today, on "people" and "already at".
+The words are the copy deck's. A's line is its shorter form, two words fewer ("to them"), written so that the last line on a phone is not two words on their own.
 
-The button is today's in all three. In A and B the note at the button is the deck's "today" version.
+If B is picked, "How it works" needs another heading, because the deck uses B's headline there. The deck proposes "See how a night goes".
+
+Styling choices in B that are the builder's, not the deck's:
+1. The highlight is on "Say hi" and the underline on "walk over".
+2. The paint is cut off at about half a space from the words, so it never reaches the next word. The strokes are drawn at random on each visit; in these pictures they are the same every time.
+
+In A the marks stay where they are today, on "people" and "already at". The button is today's in all three. In A and B the note at the button is the deck's "today" version.
 
 The site draws its own mouse pointer, which waits in the top left corner until the mouse moves. It is hidden in these pictures.
+The phone window is 390 by 930, tall enough for the whole photo. The computer window is 1440 by 900.
