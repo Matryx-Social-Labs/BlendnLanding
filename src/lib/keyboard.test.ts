@@ -38,6 +38,24 @@ test("the phone menu is not inside the header, whose blur would hold it to the h
   }
 });
 
+test("the home page's skip link leads to something that can take the focus", () => {
+  const main = pages.get("/")!.match(/<main\b[^>]*>/)?.[0] ?? "";
+  assert.match(main, /id="main"/);
+  assert.match(main, /tabindex="-1"/);
+});
+
+test("the phone menu is a dialog named Menu", () => {
+  for (const [path, html] of pages) {
+    const menu = html.match(/<[a-z]+\b[^>]*id="mobile-menu"[^>]*>/)?.[0] ?? "";
+    assert.match(menu, /role="dialog"/, path);
+    assert.match(menu, /aria-label="Menu"/, path);
+  }
+});
+
+test("a long address on a policy page wraps instead of widening the page", () => {
+  for (const [path, html] of pages) if (path !== "/") assert.match(html, /<div class="prose [^"]*\bbreak-words\b/, path);
+});
+
 test("a footer link under the pointer still reads at 4.5 to 1", () => {
   const PAGE = "#FAF7F4"; // --background in src/index.css, 24 38% 97%
   const palette = readFileSync(join(ROOT, "tailwind.config.ts"), "utf8").match(/pulse: \{[^}]*\}/)?.[0] ?? "";
