@@ -21,6 +21,12 @@ export function downloadState(platform: Platform, store = URLS[platform][0], bet
   return { platform, state: "soon", url: null, label: `Coming soon to ${STORE_NAME[platform]}` };
 }
 
+/** Safari's App Store banner, from the listing's id; none until the App Store link is set. */
+export function appStoreMeta(ios = downloadState("ios")): string | null {
+  const id = ios.state === "store" && ios.url?.match(/\/id(\d+)/)?.[1];
+  return id ? `<meta name="apple-itunes-app" content="app-id=${id}" />` : null;
+}
+
 const ALL = (): Download[] => [downloadState("ios"), downloadState("android")];
 
 /** The links to show, a store before a beta. The first is the one a single button offers. */

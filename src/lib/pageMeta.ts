@@ -6,7 +6,7 @@
 //   - vercel.json routes each path to its file (pageMeta.test.ts holds them in step);
 //   - scripts/render-og.mjs renders public/og/<image> from design/og/cards.html for each page with a card.
 // No JSX and no "@/" imports, so Node and vite.config.ts can load this as it is.
-import { type Download, downloadState } from "./downloads.ts";
+import { appStoreMeta, downloadState } from "./downloads.ts";
 import { IS_PRODUCTION_SITE, jsonLd, SITE } from "./share.ts";
 
 export { SITE };
@@ -194,12 +194,6 @@ const MOBILE_APPLICATION = {
   publisher: { "@id": `${SITE}/#organization` },
   ...(IOS.state === "store" && { downloadUrl: IOS.url }),
 };
-
-/** Safari's App Store banner, from the listing's id; none until the App Store link is set. */
-export function appStoreMeta(ios: Download = IOS): string | null {
-  const id = ios.state === "store" && ios.url?.match(/\/id(\d+)/)?.[1];
-  return id ? `<meta name="apple-itunes-app" content="app-id=${id}" />` : null;
-}
 
 /** Home > this page, for every other indexed page. */
 const breadcrumbs = (page: PageMeta) => ({

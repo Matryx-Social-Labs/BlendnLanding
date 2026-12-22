@@ -141,7 +141,10 @@ const withUrls = ({ ios, android, url }: Config): Plugin => ({
 
 const sites = new Map<string, Site>();
 let out = "";
+const logError = console.error;
 before(async () => {
+  // The router warns once per render that a layout effect does nothing on the server: thousands of lines here. Nothing else is dropped.
+  console.error = (...args) => void (String(args[0]).startsWith("Warning: useLayoutEffect does nothing on the server") || logError(...args));
   // Inside node_modules: the bundles import react and friends, which resolve from there.
   out = mkdtempSync(join(ROOT, "node_modules", ".availability-test-"));
   await Promise.all(
@@ -162,19 +165,18 @@ before(async () => {
     }),
   );
 });
-after(() => out && rmSync(out, { recursive: true, force: true }));
+after(() => {
+  console.error = logError;
+  if (out) rmSync(out, { recursive: true, force: true });
+});
 
-const component = (Component: ComponentType) => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(Component)));
-
-/** /f/<token> as a browser builds it: it reads the visitor's user agent, and __BETA_PATH__, which vite.config.ts bakes in. */
-function friendInvite(Page: ComponentType, ua: string, production: boolean): string {
+/** A component as this visitor's browser builds it: /f/<token> reads the user agent, and __BETA_PATH__, which vite.config.ts bakes in. */
+function browser(Component: ComponentType, ua: string, production = true): string {
   const saved = Object.getOwnPropertyDescriptor(globalThis, "navigator")!;
   Object.defineProperty(globalThis, "navigator", { value: { userAgent: ua }, configurable: true });
   Object.assign(globalThis, { __BETA_PATH__: { production, androidBeta: null } });
   try {
-    return renderToStaticMarkup(
-      createElement(MemoryRouter, { initialEntries: [`/f/${TOKEN}`] }, createElement(Routes, null, createElement(Route, { path: "/f/:token", element: createElement(Page) }))),
-    );
+    return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [`/f/${TOKEN}`] }, createElement(Routes, null, createElement(Route, { path: "/f/:token", element: createElement(Component) }))));
   } finally {
     Object.defineProperty(globalThis, "navigator", saved);
   }
@@ -205,12 +207,12 @@ for (const config of CONFIGS)
       };
 
       // The site's own pages are one page for every visitor.
-      check("header", component(site.Navbar), [...all.slice(0, 1), ...all]);
-      check("hero", component(site.Hero), all);
-      check("footer", component(site.Footer), all, []);
+      check("header", browser(site.Navbar, UA[visitor]), [...all.slice(0, 1), ...all]);
+      check("hero", browser(site.Hero, UA[visitor]), all);
+      check("footer", browser(site.Footer, UA[visitor]), all, []);
       const says = [SAYS.ios[config.ios], SAYS.android[config.android], ...(config.note ? [NOT_YET[config.note]] : [])].join(" ");
       for (const [place, Section] of [["FAQ", site.FAQ], ["download", site.Newsletter]] as const) {
-        const html = component(Section);
+        const html = browser(Section, UA[visitor]);
         check(place, html, all);
         assert.ok(html.includes(says), `${place}: ${says}`);
       }
@@ -219,7 +221,7 @@ for (const config of CONFIGS)
       for (const [name, env] of Object.entries(SITES)) {
         const production = name === "production";
         const own = config.offered.filter((p) => production || visitor === "desktop" || p === (visitor === "iPhone" ? "ios" : "android")).map(link);
-        check(`${name} /f`, friendInvite(site.FriendInvite, UA[visitor], production), own);
+        check(`${name} /f`, browser(site.FriendInvite, UA[visitor], production), own);
         for (const page of SHARED) check(`${name} ${page.name}`, await shared(site, page, UA[visitor], env), own);
       }
     });
