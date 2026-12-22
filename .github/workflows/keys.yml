@@ -49,6 +49,7 @@ jobs:
       - run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.66.1 pngjs@7.0.0
           node node_modules/playwright/cli.js install ${{ matrix.engine }}
+      - run: mkdir -p out && ENGINE=${{ matrix.engine }} node keys/jump.mjs | tee out/jump-${{ matrix.engine }}.txt
       - run: mkdir -p out && ENGINE=${{ matrix.engine }} node keys/keys.mjs | tee out/${{ matrix.engine }}.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
