@@ -210,6 +210,7 @@ if (ENGINE === "chromium") {
   const CHANGES = [
     ["the menu button keeps the browser's ring", ' focus:outline-none rounded-full', " rounded-full"],
     ["main can take the focus", '<main id="main" class="flex-1', '<main id="main" tabindex="-1" class="outline-none flex-1'],
+    ["a table box's ring is drawn inside it", 'overflow-x-auto px-4 sm:mx-0', "overflow-x-auto px-4 outline-offset-[-2px] sm:mx-0"],
     ["footer links under the pointer", "hover:text-pulse-500 transition-colors", "hover:text-pulse-700 transition-colors"],
   ];
   console.log(`\nthe built pages, ${files.length} (${readdirSync("branch/dist").filter((f) => f.endsWith(".html")).length} on the branch)`);
@@ -220,20 +221,27 @@ if (ENGINE === "chromium") {
     console.log(`  ${file.padEnd(28)}${same ? "the same but for" : "DIFFERS beyond"} ${CHANGES.map(([what], i) => `${what} (${counts[i]})`).join(", ")}`);
     if (!same) broken++;
   }
-  // And drawn, at rest: the pages with no moving part, pixel for pixel.
+  // And drawn, at rest: pixel for pixel. The header fades in, so animations are run to their end; main is also drawn twice
+  // and held against itself, so a picture that is not steady says so instead of counting against the branch.
   const { PNG } = await import("pngjs").then((m) => m.default ?? m);
   const shots = ["/privacy", "/terms", "/help", "/safety", "/community-guidelines", "/delete-account", "/nowhere"].flatMap((path) => [390, 1440].map((width) => ({ path, width })));
   await Promise.all([0, 1, 2].map(async () => {
     for (let shot = shots.shift(); shot; shot = shots.shift()) {
-      const [a, b] = await Promise.all(Object.keys(BUILDS).map(async (build) => {
+      const [a, again, b] = await Promise.all(["main", "main", "branch"].map(async (build) => {
         const page = await open(build, shot.path, { width: shot.width, height: 900 });
-        const png = PNG.sync.read(await page.screenshot({ fullPage: true }));
+        await page.waitForTimeout(1200);
+        const png = PNG.sync.read(await page.screenshot({ fullPage: true, animations: "disabled" }));
         await page.context().close();
         return png;
       }));
-      let off = a.width === b.width && a.height === b.height ? 0 : -1;
-      if (off === 0) for (let i = 0; i < a.data.length; i += 4) if (a.data.readUInt32LE(i) !== b.data.readUInt32LE(i)) off++;
-      console.log(`  drawn ${shot.path} at ${shot.width}: ${off === 0 ? "not one pixel differs" : off < 0 ? "ANOTHER SIZE" : `${off} pixels differ`}`);
+      const apart = (x, y) => {
+        if (x.width !== y.width || x.height !== y.height) return -1;
+        let n = 0;
+        for (let i = 0; i < x.data.length; i += 4) if (x.data.readUInt32LE(i) !== y.data.readUInt32LE(i)) n++;
+        return n;
+      };
+      const [noise, off] = [apart(a, again), apart(a, b)];
+      console.log(`  drawn ${shot.path} at ${shot.width}: ${off === 0 ? "not one pixel differs" : off < 0 ? "ANOTHER SIZE" : `${off} pixels differ`}${noise ? ` (main against itself: ${noise})` : ""}`);
       if (off !== 0) broken++;
     }
   }));
