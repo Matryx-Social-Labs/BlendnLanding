@@ -1,4 +1,4 @@
-// PATHS="/a /b" node keys/same.mjs: each page drawn from two builds, main/dist and branch/dist, at 390 and 1440, in Chromium.
+// PATHS="/a /b" node keys/same.mjs: each page drawn from two builds, main/dist and branch/dist, at 390, 768 and 1440, in Chromium.
 import { mkdirSync, writeFileSync } from "node:fs";
 import * as playwright from "playwright";
 import { fromHere, serve } from "../join/serve.mjs";
@@ -51,7 +51,7 @@ const apart = (x, y) => {
   }
   return { n, left, top, right, bottom, where: `${n} pixels, by at most ${most} of 255, across ${left} to ${right}, down ${top} to ${bottom} of ${x.height}` };
 };
-const shots = PATHS.flatMap((path) => [390, 1440].map((width) => ({ path, width })));
+const shots = PATHS.flatMap((path) => [390, 768, 1440].map((width) => ({ path, width })));
 await Promise.all([0, 1].map(async () => {
   for (let shot = shots.shift(); shot; shot = shots.shift()) {
     const [mains, branches] = [[], []];

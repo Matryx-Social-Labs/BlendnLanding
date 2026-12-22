@@ -325,7 +325,7 @@ if (ENGINE === "chromium") {
     ["long words wrap", 'class="prose prose-gray max-w-none prose-headings', 'class="prose prose-gray max-w-none break-words prose-headings'],
     ["the home page's content can take the focus", '<main id="main" class="space-y-4 sm:space-y-8">', '<main id="main" tabindex="-1" class="space-y-4 focus:outline-none sm:space-y-8">'],
     ["the title's outline is off only while it has the focus", 'class="section-title text-gray-900 outline-none"', 'class="section-title text-gray-900 focus:outline-none"'],
-    ["the footer's handles wrap", 'font-medium text-gray-900">@', 'font-medium text-gray-900 [overflow-wrap:anywhere]">@'],
+    ["the footer's handles wrap", 'font-medium text-gray-900">@', 'font-medium text-gray-900 max-md:[overflow-wrap:anywhere]">@'],
     ["and their round icons keep their shape", '<span class="h-12 w-12 md:h-14', '<span class="h-12 w-12 shrink-0 md:h-14'],
   ];
   console.log(`\nthe built pages, ${files.length} (${readdirSync("branch/dist").filter((f) => f.endsWith(".html")).length} on the branch)`);

@@ -11,7 +11,7 @@ permissions:
 
 env:
   MAIN_SHA: b2593f99fcdfe62ec03885e697b8e2485f309092
-  PR_SHA: 7ccad456565f49949045da49c612becf34916851
+  PR_SHA: ed003eb2d2a910bfdb40bff87363fac268269fcd
 
 jobs:
   keys:
@@ -61,7 +61,7 @@ jobs:
           (cd main && node --test --test-reporter=tap src/lib/keyboard.test.ts > ../red.tap) || true
           (cd branch && node --test --test-reporter=tap src/lib/keyboard.test.ts > ../green.tap) || true
           sed -nE 's/^ *not ok [0-9]+ - //p' red.tap | grep -v 'keyboard.test.ts$' | sort > red.names
-          printf '%s\n' "the home page's skip link leads to something that can take the focus" "the phone menu is a dialog named Menu" "a long address on a policy page wraps instead of widening the page" "the footer's long handles wrap, so large text widens no page" | sort > wanted.names
+          printf '%s\n' "the home page's skip link leads to something that can take the focus" "the phone menu is a dialog named Menu" "a long address on a policy page wraps instead of widening the page" "the footer's long handles wrap on a phone only, so large text widens no page there" | sort > wanted.names
           { echo "the new tests on main's code, expected to fail there:"; sed 's/^/  fails on main: /' red.names; echo "main:   $(grep -cE '^ *ok ' red.tap) pass, $(grep -cE '^ *not ok ' red.tap) fail"; echo "branch: $(grep -cE '^ *ok ' green.tap) pass, $(grep -cE '^ *not ok ' green.tap || true) fail"; } | tee out/red-first.txt
           diff wanted.names red.names
       - if: ${{ !cancelled() && matrix.engine == 'chromium' }}
