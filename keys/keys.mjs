@@ -1,0 +1,244 @@
+// ENGINE=chromium|webkit node keys/keys.mjs: the site by keyboard, main and the branch, each built as the live site is.
+// Each line is one promise, read on both builds. The job fails if the branch breaks one. Nothing is sent anywhere.
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
+import * as playwright from "playwright";
+import { fromHere, serve } from "../join/serve.mjs";
+
+const ENGINE = process.env.ENGINE ?? "chromium";
+const BUILDS = { main: 8601, branch: 8602 };
+mkdirSync("out", { recursive: true });
+const servers = await Promise.all(Object.entries(BUILDS).map(([name, port]) => serve(`${process.cwd()}/${name}/dist`, port)));
+const browser = await playwright[ENGINE].launch(ENGINE === "chromium" ? { channel: "chromium" } : {});
+
+async function open(build, path, { width = 390, height = 844, touch = false } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: width < 600 ? 2 : 1, hasTouch: touch, isMobile: touch, reducedMotion: "reduce", serviceWorkers: "block" });
+  await fromHere(context);
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  await page.goto(`http://127.0.0.1:${BUILDS[build]}${path}`, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(700); // hydrated
+  return page;
+}
+// Who has the focus, whether it is behind the open menu, and whether a ring is drawn round it.
+const focus = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    const s = getComputedStyle(e);
+    const clear = /^(transparent|rgba\(.*, 0\))$/.test(s.outlineColor);
+    const words = (e.getAttribute("aria-label") ?? e.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 28);
+    return { tag: e.tagName.toLowerCase(), id: e.id, words, inMenu: !!e.closest("#mobile-menu"), isBody: e === document.body, isToggle: e.getAttribute("aria-controls") === "mobile-menu", ring: (s.outlineStyle !== "none" && !clear && parseFloat(s.outlineWidth) > 0) || /rgb/.test(s.boxShadow.replace(/rgba\(0, 0, 0, 0\)/g, "")) };
+  });
+const say = (f) => (f.isBody ? "page" : `${f.tag}${f.id ? `#${f.id}` : ""} "${f.words}"`);
+async function tabTo(page, wanted, most = 12) {
+  for (let i = 0; i < most; i++) {
+    await page.keyboard.press("Tab");
+    if (await page.evaluate((s) => document.activeElement.matches(s), wanted)) return true;
+  }
+  return false;
+}
+const TOGGLE = "button[aria-controls=mobile-menu]";
+const openMenu = async (page) => (await page.locator(TOGGLE).focus(), await page.keyboard.press("Enter"), await page.waitForTimeout(450));
+const shut = (page) => page.evaluate(() => document.querySelector("#mobile-menu").getAttribute("aria-hidden") === "true" && !document.querySelector("[inert]") && document.body.style.overflow === "");
+
+const PROMISES = {
+  "1 the menu button shows a ring when Tab reaches it": async (build) => {
+    const page = await open(build, "/");
+    const reached = await tabTo(page, TOGGLE);
+    const f = await focus(page);
+    await page.screenshot({ path: `out/${ENGINE}-ring-390-${build}.png`, clip: { x: 0, y: 0, width: 390, height: 90 } });
+    return [reached && f.ring, `${reached ? "reached" : "not reached"}, ring ${f.ring}`, page];
+  },
+  "1b a finger opening and closing the menu sees no ring": async (build) => {
+    const page = await open(build, "/", { touch: true });
+    await page.locator(TOGGLE).tap();
+    await page.waitForTimeout(450);
+    const opened = await focus(page);
+    await page.screenshot({ path: `out/${ENGINE}-menu-by-finger-390-${build}.png` });
+    await page.locator("#mobile-menu button[aria-label='Close menu']").tap();
+    await page.waitForTimeout(450);
+    const closed = await focus(page);
+    await page.screenshot({ path: `out/${ENGINE}-closed-by-finger-390-${build}.png`, clip: { x: 0, y: 0, width: 390, height: 90 } });
+    return [!opened.ring && !closed.ring, `open: ${say(opened)} ring ${opened.ring}; closed: ${say(closed)} ring ${closed.ring}`, page];
+  },
+  "3 with the menu open, the focus starts in it and Tab never leaves it for the page behind": async (build) => {
+    const page = await open(build, "/");
+    await openMenu(page);
+    const start = await focus(page);
+    await page.screenshot({ path: `out/${ENGINE}-menu-by-keyboard-390-${build}.png` });
+    const behind = new Set();
+    for (const key of ["Tab", "Shift+Tab"]) for (let i = 0; i < 11; i++) {
+      await page.keyboard.press(key);
+      const f = await focus(page);
+      if (!f.inMenu && !f.isBody) behind.add(say(f));
+    }
+    return [start.inMenu && behind.size === 0, `starts on ${say(start)}; behind the menu: ${[...behind].join(", ") || "none"}`, page];
+  },
+  "3b Escape closes the menu, frees the page and gives the button its focus back": async (build) => {
+    const page = await open(build, "/");
+    await openMenu(page);
+    await tabTo(page, "#mobile-menu a", 4);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(450);
+    const f = await focus(page);
+    return [f.isToggle && (await shut(page)), `focus on ${say(f)}, page free ${await shut(page)}`, page];
+  },
+  "3c a section link in the menu closes it, frees the page and goes there": async (build) => {
+    const page = await open(build, "/");
+    await openMenu(page);
+    await page.locator("#mobile-menu a", { hasText: "Features" }).click();
+    await page.waitForTimeout(900);
+    const top = await page.evaluate(() => Math.round(document.getElementById("features").getBoundingClientRect().top));
+    return [(await shut(page)) && top >= 0 && top < 200, `page free ${await shut(page)}, #features ${top}px from the top`, page];
+  },
+  "3d turning the phone with the menu open leaves a page that works": async (build) => {
+    const page = await open(build, "/privacy");
+    await openMenu(page);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(450);
+    const free = await page.evaluate(() => !document.querySelector("[inert]") && document.body.style.overflow === "");
+    return [free, `page free ${free}`, page];
+  },
+  "2 a footer link to another policy page moves the focus to its content, at the top": async (build) => {
+    const seen = [];
+    let page;
+    for (const width of [390, 1440]) {
+      page = await open(build, "/privacy", { width, height: 900 });
+      await page.locator("nav[aria-label=Policies] a", { hasText: "Help" }).focus();
+      await page.keyboard.press("Enter");
+      await page.waitForURL("**/help");
+      await page.waitForTimeout(500);
+      const f = await focus(page);
+      const y = await page.evaluate(() => scrollY);
+      if (width === 1440) await page.screenshot({ path: `out/${ENGINE}-after-page-change-1440-${build}.png` });
+      await page.keyboard.press("Tab");
+      const next = await page.evaluate(() => !!document.activeElement.closest("main"));
+      seen.push({ width, ok: f.id === "main" && !f.ring && y === 0 && next, line: `${width}: ${f.id === "main" ? "main" : say(f)}, ring ${f.ring}, ${y}px down, next Tab in the content ${next}` });
+      if (width === 390) await page.context().close();
+    }
+    return [seen.every((s) => s.ok), seen.map((s) => s.line).join("; "), page];
+  },
+  "2b opening or reloading a page leaves the skip link first": async (build) => {
+    const page = await open(build, "/privacy");
+    const first = async () => (await page.keyboard.press("Tab"), page.evaluate(() => document.activeElement.className));
+    const opened = await first();
+    await page.locator("nav[aria-label=Policies] a", { hasText: "Help" }).click();
+    await page.waitForURL("**/help");
+    await page.waitForTimeout(300);
+    await page.reload({ waitUntil: "load" });
+    await page.waitForTimeout(700);
+    const reloaded = await first();
+    return [[opened, reloaded].every((c) => c === "skip-to-content"), `opened: ${opened || "nothing"}; reloaded: ${reloaded || "nothing"}`, page];
+  },
+  "4 at 200% text every table that scrolls sideways can be reached and scrolled by keyboard": async (build) => {
+    const page = await open(build, "/privacy");
+    await page.addStyleTag({ content: "html { font-size: 200% !important }" });
+    await page.waitForTimeout(400);
+    const boxes = page.locator("main div:has(> table)");
+    const all = await boxes.evaluateAll((list) => list.map((e) => ({ scrolls: e.scrollWidth > e.clientWidth, stop: e.tabIndex === 0 && e.hasAttribute("tabindex") })));
+    const at = all.findIndex((b) => b.scrolls);
+    if (at < 0) return [false, "no table scrolls: the check proves nothing", page];
+    // From the link before the box, by Tab, as a person would come to it.
+    await boxes.nth(at).evaluate((e) => { const mark = document.createElement("button"); mark.id = "before"; mark.textContent = "x"; e.before(mark); mark.focus(); });
+    await page.keyboard.press("Tab");
+    const reached = await boxes.nth(at).evaluate((e) => e === document.activeElement);
+    for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(500);
+    const moved = await boxes.nth(at).evaluate((e) => Math.round(e.scrollLeft));
+    return [reached && moved > 0, `${all.filter((b) => b.scrolls).length} of ${all.length} scroll; reached ${reached}, moved ${moved}px`, page];
+  },
+  "4b a table that fits adds no stop for Tab": async (build) => {
+    const seen = [];
+    let page;
+    for (const width of [390, 1440]) {
+      page = await open(build, "/privacy", { width, height: 900 });
+      seen.push(...(await page.locator("main div:has(> table)").evaluateAll((list) => list.map((e) => ({ scrolls: e.scrollWidth > e.clientWidth, stop: e.hasAttribute("tabindex") })))));
+      if (width === 390) await page.context().close();
+    }
+    return [seen.every((b) => b.scrolls || !b.stop), `${seen.length} boxes, ${seen.filter((b) => b.scrolls).length} scroll, ${seen.filter((b) => b.stop).length} stops`, page];
+  },
+  "5 every footer link under the pointer reads at 4.5 to 1": async (build) => {
+    const lowest = [];
+    let page;
+    for (const width of [390, 1440]) {
+      page = await open(build, "/", { width, height: 900 });
+      const links = page.locator("footer a:not(:has(img)):not(:has(svg))");
+      let worst = { ratio: 99 };
+      for (let i = 0; i < (await links.count()); i++) {
+        await links.nth(i).hover();
+        await page.waitForTimeout(220);
+        const read = await links.nth(i).evaluate((e) => {
+          const rgb = (c) => c.match(/[\d.]+/g).slice(0, 3).map(Number);
+          const light = (c) => rgb(c).map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, k) => s + v * [0.2126, 0.7152, 0.0722][k], 0);
+          const page = getComputedStyle(document.body).backgroundColor;
+          return { words: e.textContent.trim(), colour: getComputedStyle(e).color, ratio: (light(page) + 0.05) / (light(getComputedStyle(e).color) + 0.05) };
+        });
+        if (read.ratio < worst.ratio) worst = read;
+      }
+      await links.filter({ hasText: "Community guidelines" }).hover();
+      await page.waitForTimeout(300);
+      await page.locator("footer").screenshot({ path: `out/${ENGINE}-footer-hover-${width}-${build}.png` });
+      lowest.push(`${width}: ${worst.ratio.toFixed(2)} "${worst.words}" ${worst.colour}`);
+      if (width === 390) await page.context().close();
+    }
+    return [lowest.every((l) => Number(l.match(/: ([\d.]+)/)[1]) >= 4.5), `lowest ${lowest.join("; ")}`, page];
+  },
+};
+
+// The two builds and every promise side by side, four at a time.
+const jobs = Object.entries(PROMISES).flatMap(([name, check]) => Object.keys(BUILDS).map((build) => ({ name, check, build })));
+const results = {};
+await Promise.all([0, 1, 2, 3].map(async () => {
+  for (let job = jobs.shift(); job; job = jobs.shift()) {
+    const [ok, line, page] = await job.check(job.build).catch((error) => [false, `ERROR ${error.message.split("\n")[0]}`, null]);
+    (results[job.name] ??= {})[job.build] = { ok, line };
+    await page?.context().close();
+  }
+}));
+let broken = 0;
+console.log(`${ENGINE} ${browser.version()}`);
+for (const name of Object.keys(PROMISES)) {
+  console.log(`\n${name}`);
+  for (const build of Object.keys(BUILDS)) console.log(`  ${build.padEnd(7)}${results[name][build].ok ? "yes" : "NO "} ${results[name][build].line}`);
+  if (!results[name].branch.ok) broken++;
+}
+
+// Every built page, main and the branch: with only these changes made to main's, the two are the same, byte for byte.
+if (ENGINE === "chromium") {
+  const read = (build, file) => readFileSync(`${build}/dist/${file}`, "utf8").replace(/(\/assets\/[\w.-]+?)-[\w-]{8}\.(js|css)/g, "$1.$2");
+  const files = readdirSync("main/dist").filter((f) => f.endsWith(".html"));
+  const CHANGES = [
+    ["the menu button keeps the browser's ring", ' focus:outline-none rounded-full', " rounded-full"],
+    ["main can take the focus", '<main id="main" class="flex-1', '<main id="main" tabindex="-1" class="outline-none flex-1'],
+    ["footer links under the pointer", "hover:text-pulse-500 transition-colors", "hover:text-pulse-700 transition-colors"],
+  ];
+  console.log(`\nthe built pages, ${files.length} (${readdirSync("branch/dist").filter((f) => f.endsWith(".html")).length} on the branch)`);
+  for (const file of files) {
+    let expected = read("main", file);
+    const counts = CHANGES.map(([, from, to]) => { const n = expected.split(from).length - 1; expected = expected.replaceAll(from, to); return n; });
+    const same = expected === read("branch", file);
+    console.log(`  ${file.padEnd(28)}${same ? "the same but for" : "DIFFERS beyond"} ${CHANGES.map(([what], i) => `${what} (${counts[i]})`).join(", ")}`);
+    if (!same) broken++;
+  }
+  // And drawn, at rest: the pages with no moving part, pixel for pixel.
+  const { PNG } = await import("pngjs").then((m) => m.default ?? m);
+  const shots = ["/privacy", "/terms", "/help", "/safety", "/community-guidelines", "/delete-account", "/nowhere"].flatMap((path) => [390, 1440].map((width) => ({ path, width })));
+  await Promise.all([0, 1, 2].map(async () => {
+    for (let shot = shots.shift(); shot; shot = shots.shift()) {
+      const [a, b] = await Promise.all(Object.keys(BUILDS).map(async (build) => {
+        const page = await open(build, shot.path, { width: shot.width, height: 900 });
+        const png = PNG.sync.read(await page.screenshot({ fullPage: true }));
+        await page.context().close();
+        return png;
+      }));
+      let off = a.width === b.width && a.height === b.height ? 0 : -1;
+      if (off === 0) for (let i = 0; i < a.data.length; i += 4) if (a.data.readUInt32LE(i) !== b.data.readUInt32LE(i)) off++;
+      console.log(`  drawn ${shot.path} at ${shot.width}: ${off === 0 ? "not one pixel differs" : off < 0 ? "ANOTHER SIZE" : `${off} pixels differ`}`);
+      if (off !== 0) broken++;
+    }
+  }));
+}
+console.log(`\n${broken ? `${broken} broken on the branch` : "every promise holds on the branch"}`);
+await browser.close();
+servers.forEach((s) => s.close());
+process.exit(broken ? 1 : 0);
