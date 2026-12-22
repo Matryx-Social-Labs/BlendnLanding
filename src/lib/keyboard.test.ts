@@ -17,17 +17,25 @@ before(async () => {
   await build({ root: ROOT, logLevel: "error", build: { ssr: "src/prerender.tsx", outDir: ssr, emptyOutDir: true } });
   const { PRERENDERED, render } = await import(pathToFileURL(join(ssr, "prerender.js")).href);
   for (const { path } of PRERENDERED) pages.set(path, await render(path));
+  assert.ok(pages.has("/") && pages.has("/privacy"), "the pages are rendered");
 });
 after(() => rmSync(ssr, { recursive: true, force: true }));
 
 test("no link or button hides the browser's focus ring without drawing its own", () => {
   for (const [path, html] of pages)
     for (const [tag, classes] of html.matchAll(/<(?:a|button)\b[^>]*? class="([^"]*)"[^>]*>/g))
-      if (/outline-none/.test(classes)) assert.match(classes, /focus(?:-visible)?:ring-/, `${path}: ${tag}`);
+      if (/outline-none/.test(classes)) assert.match(classes, /focus(?:-visible)?:ring-(?:\d|\[)/, `${path}: ${tag}`);
 });
 
-test("a policy page's <main> can be given the focus, so a page change can start there", () => {
-  for (const [path, html] of pages) if (path !== "/") assert.match(html, /<main id="main" tabindex="-1"/, path);
+test("a policy page's title can be given the focus, so a page change can start there", () => {
+  for (const [path, html] of pages) if (path !== "/") assert.match(html, /<h1 tabindex="-1"/, path);
+});
+
+test("the phone menu is not inside the header, whose blur would hold it to the header's own height", () => {
+  for (const [path, html] of pages) {
+    assert.match(html, /id="mobile-menu"/, path);
+    assert.doesNotMatch(html.match(/<header[\s>][\s\S]*?<\/header>/)?.[0] ?? "", /id="mobile-menu"/, path);
+  }
 });
 
 test("a footer link under the pointer still reads at 4.5 to 1", () => {
@@ -39,12 +47,12 @@ test("a footer link under the pointer still reads at 4.5 to 1", () => {
       return sum + share * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
     }, 0);
   const footer = pages.get("/")!.match(/<footer[\s>][\s\S]*?<\/footer>/)?.[0] ?? "";
-  const steps = new Set([...footer.matchAll(/hover:text-pulse-(\d+)/g)].map((m) => m[1]));
-  assert.ok(steps.size > 0, "the footer's links change colour under the pointer");
-  for (const step of steps) {
-    const hex = palette.match(new RegExp(`"${step}": "(#[0-9a-f]{6})"`))?.[1];
-    assert.ok(hex, `pulse-${step} is in tailwind.config.ts`);
+  const colours = new Set([...footer.matchAll(/hover:text-([^\s"]+)/g)].map((m) => m[1]));
+  assert.ok(colours.size > 0, "the footer's links change colour under the pointer");
+  for (const colour of colours) {
+    const hex = colour.match(/^\[(#[0-9A-Fa-f]{6})\]$/)?.[1] ?? palette.match(new RegExp(`"${colour.replace("pulse-", "")}": "(#[0-9a-f]{6})"`))?.[1];
+    assert.ok(hex, `${colour} is a pulse step or a hex`);
     const ratio = (luminance(PAGE) + 0.05) / (luminance(hex) + 0.05);
-    assert.ok(ratio >= 4.5, `pulse-${step} ${hex} is ${ratio.toFixed(2)} to 1`);
+    assert.ok(ratio >= 4.5, `${colour} ${hex} is ${ratio.toFixed(2)} to 1`);
   }
 });
