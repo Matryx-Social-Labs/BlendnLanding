@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 env:
-  PR_SHA: 55374b735f9dfe5328fb6551f604a3f5aef0e2cd
+  PR_SHA: 6c3d7fa86e0909f3c733442ef54924c433df3918
 
 jobs:
   guard:
@@ -52,3 +52,4 @@ jobs:
           broken "an Android link, and the help page as it was" '/help: Android' $COPY 's#^const ANDROID_BETA_URL: string | null = null;#const ANDROID_BETA_URL: string | null = "https://play.google.com/apps/testing/app.example";#' src/lib/downloads.ts
           broken "the help page without the iPhone beta" '/help: iPhone' $COPY 's/^Join the iPhone beta on TestFlight/Get it on TestFlight/' src/content/help.md
           broken "llms.txt without Android" 'llms.txt: Android' $COPY 's/ Android is coming\.//' public/llms.txt
+          broken "llms.txt without the iPhone beta" 'llms.txt: iPhone' $COPY 's/in beta on iPhone through TestFlight/on iPhone/' public/llms.txt
