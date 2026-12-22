@@ -137,3 +137,30 @@ test("unknown paths get the not-found page prerendered: one <h1>, readable witho
   assert.equal(body.match(/<h1[\s>]/g)?.length, 1);
   assert.match(text(body), /Page not found/);
 });
+
+// The policy pages describe the app in their own words; every other page follows the app: a nickname, Bengaluru first.
+const POLICIES = ["/privacy", "/terms", "/delete-account"];
+const OLD_NAME = /\bmade-up\b|\banonym|\bpseudonym/i;
+
+test("people go by a nickname: no page but the policies, and no llms.txt, says made-up name, anonymous or pseudonym", () => {
+  for (const old of ["under a made-up name", "Anonymous chat", "anonymously", "Respect pseudonyms"]) assert.match(old, OLD_NAME);
+  for (const [path, html] of served) if (!POLICIES.includes(path)) assert.doesNotMatch(text(html), OLD_NAME, path);
+  assert.doesNotMatch(llms, OLD_NAME, "llms.txt");
+});
+
+test("the home page and llms.txt start in Bengaluru, not in India and Canada, and nobody asks about dating", () => {
+  for (const [path, words] of [["/", text(served.get("/")!)], ["llms.txt", llms]]) {
+    assert.match(words, /Bengaluru first/, path);
+    assert.doesNotMatch(words, /India\s+and\s+Canada/, path);
+    assert.doesNotMatch(words, DATING, path);
+  }
+  assert.doesNotMatch(text(served.get("/help")!), DATING, "/help");
+});
+
+test("the not-found page keeps the site's header and footer, and offers home, help and the organizers' site", () => {
+  const page = served.get("*")!;
+  assert.match(page, /<nav [^>]*aria-label="Primary"/);
+  assert.match(page, /<footer[\s>]/);
+  const main = page.match(/<main[\s>][\s\S]*?<\/main>/)?.[0] ?? "";
+  for (const href of ["/", "/help", "https://organizers.blendn.app"]) assert.ok(main.includes(`href="${href}"`), href);
+});
