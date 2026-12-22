@@ -185,9 +185,11 @@ test("iPhone and Android, in one wording: the question is the same on / and /hel
 
 // Both are edited by hand on the day a link is set (downloads.ts): this names the one that still has the old words.
 test("/help and llms.txt say of each platform what its button does", () => {
-  const help = text(served.get("/help")!);
-  assert.equal(help.includes("Join the iPhone beta on TestFlight"), downloadState("ios").state === "beta", "/help: iPhone");
-  for (const [name, words] of [["/help", help], ["llms.txt", llms]]) assert.equal(words.includes("Android is coming"), downloadState("android").state === "soon", `${name}: Android`);
+  const pages = [["/help", text(served.get("/help")!), "Join the iPhone beta on TestFlight"], ["llms.txt", llms, "in beta on iPhone through TestFlight"]];
+  for (const [name, words, beta] of pages) {
+    assert.equal(words.includes(beta), downloadState("ios").state === "beta", `${name}: iPhone`);
+    assert.equal(words.includes("Android is coming"), downloadState("android").state === "soon", `${name}: Android`);
+  }
 });
 
 test("a message request shows the sender's name and photo: /help says it twice, /safety once, and none says only the name", () => {
