@@ -86,12 +86,15 @@ async function pixels(one, two, box) {
           return canvas.getImageData(0, 0, bitmap.width, bitmap.height);
         }),
       );
-      const seen = { all: 0, outside: 0 };
+      const seen = { all: 0, outside: 0, most: 0, left: Infinity, top: Infinity, right: 0, bottom: 0 };
       for (let i = 0; i < a.data.length; i += 4) {
         if (a.data[i] === b.data[i] && a.data[i + 1] === b.data[i + 1] && a.data[i + 2] === b.data[i + 2]) continue;
         const [x, y] = [(i / 4) % a.width, Math.floor(i / 4 / a.width)];
         seen.all++;
-        seen.outside += !(x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height);
+        if (x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height) continue;
+        seen.outside++;
+        seen.most = Math.max(seen.most, ...[0, 1, 2].map((c) => Math.abs(a.data[i + c] - b.data[i + c])));
+        Object.assign(seen, { left: Math.min(seen.left, x), top: Math.min(seen.top, y), right: Math.max(seen.right, x), bottom: Math.max(seen.bottom, y) });
       }
       return seen;
     },
@@ -106,7 +109,7 @@ async function heroes(size) {
   const sha = createHash("sha256").update(readFileSync(shots["column-a"].file)).digest("hex");
   say(`     column A drawn again at ${size.width}: sha256 ${sha}`);
   const same = await pixels(shots.pr, shots["column-a-label"], shots.pr.word);
-  check(same.outside === 0 && same.all > 0, `hero at ${size.width}, the branch against column A with the new label: ${same.all} pixels differ, ${same.outside} of them away from the word "people"`);
+  check(same.outside === 0 && same.all > 0, `hero at ${size.width}, the branch against column A with the new label: ${same.all} pixels differ, ${same.outside} of them away from the word "people"${same.outside ? `, between ${same.left},${same.top} and ${same.right},${same.bottom}, at most ${same.most} of 255 apart` : ""}`);
   const control = await pixels(shots.pr, shots.main, shots.pr.word);
   check(control.outside > 0, `control at ${size.width}: against main, ${control.outside} pixels differ away from that word`);
 }
@@ -192,7 +195,7 @@ async function fits() {
 async function sheet(name, items, dpr = 1) {
   const figures = items.map(([title, file, width]) => `<figure style="width:${width}px"><figcaption>${title}</figcaption><img width="${width}" src="data:image/png;base64,${readFileSync(file).toString("base64")}"></figure>`);
   const page = await browser.newPage({ deviceScaleFactor: dpr, viewport: { width: 400, height: 400 } });
-  await page.setContent(`<style>body{margin:0;padding:30px;background:#d9d6d2;font:600 18px/26px system-ui,sans-serif;color:#111;display:flex;gap:30px;align-items:flex-start;width:max-content}figure{margin:0}figcaption{min-height:56px}img{display:block}</style>${figures.join("")}`);
+  await page.setContent(`<!doctype html><style>body{margin:0;padding:30px;background:#d9d6d2;font:600 18px/26px system-ui,sans-serif;color:#111;display:flex;gap:30px;align-items:flex-start;width:max-content}figure{margin:0}figcaption{min-height:56px}img{display:block}</style>${figures.join("")}`);
   await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode())));
   await page.locator("body").screenshot({ path: `out/${name}.png` });
   await page.close();

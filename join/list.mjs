@@ -1,6 +1,7 @@
 // node join/list.mjs: main against the branch, every file of the two builds and of the pages behind a link, every difference
 // named. The button's label is new everywhere, so main is read with the new label; after that only these may differ:
 const EXPECTED = {
+  "assets/MarkdownPage.js": "the help page's text, one answer",
   "assets/index.css": "styles of the new section",
   "assets/index.js": "the site's script",
   "help.html": "one answer",
@@ -12,6 +13,10 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
+const HELP = [
+  "The iPhone beta is open now on TestFlight, in India and Canada. The Android beta is coming soon.",
+  "Join the iPhone beta on TestFlight, Apple's app for testing new apps. You'll get an early build: things will change between updates, and some of it will break. We're starting in Bengaluru, and Android is coming. Send feedback through TestFlight or to support@blendn.app.",
+];
 const HASHED = /^(assets\/.+)-[A-Za-z0-9_-]{8}(\.(?:js|css))$/;
 const LABEL = ["Join the iOS beta", "Join the iPhone beta"];
 let relabelled = [];
@@ -57,6 +62,11 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
   say(`\n${f}, line by line (a line per tag):`);
   for (const line of diff(f, main.get(f), branch.get(f))) say(`  ${line.length > 700 ? `${line.slice(0, 700)}…` : line}`);
 }
+
+const texts = "assets/MarkdownPage.js";
+const oneAnswer = main.get(texts).includes(HELP[0]) && main.get(texts).replace(...HELP) === branch.get(texts);
+say(`\n${texts}: with the help page's new answer put into main's file, ${oneAnswer ? "the same as the branch's" : "NOT the same as the branch's"}`);
+if (!oneAnswer) failed = true;
 
 const rules = (css) => css.replace(/\}/g, "}\n").split("\n").filter(Boolean);
 const [was, is] = [rules(main.get("assets/index.css")), rules(branch.get("assets/index.css"))];
