@@ -245,6 +245,7 @@ for (const config of CONFIGS)
       check("download", download, all, joinable ? [] : note);
       assert.ok(download.includes(joinable ? ">Join the beta</h2>" : ">Get the app</h2>"), "download: heading");
       const lead = config.ios === "beta" ? says.replace(SAYS.ios.beta, BETA) : says;
+      if (joinable) assert.ok(download.includes('<a href="mailto:support@blendn.app"'), "download: the address for feedback is a link");
       if (joinable) for (const line of JOIN) assert.ok(words(download).includes(line), `download: ${line}`);
       else assert.ok(download.includes(`>${lead}</p>`), `download, from its first word: ${lead}`);
       assert.equal(QR.test(download), joinable, "download: the code for a computer");

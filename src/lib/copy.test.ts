@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { renderSVG } from "uqr";
 import { build } from "vite";
-import { iphoneBetaOnly } from "./downloads.ts";
+import { downloadState, iphoneBetaOnly } from "./downloads.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const PAID = /Blend[’']n\+|Night Pass|matchmaking|Prices didn['’]t load/i;
@@ -181,6 +181,13 @@ test("iPhone and Android, in one wording: the question is the same on / and /hel
   for (const path of ["/", "/help"]) assert.match(text(served.get(path)!), /Is Blend[’']n on iPhone and Android\?/, path);
   for (const [path, html] of served) assert.doesNotMatch(html, /beta is open now/, path);
   assert.doesNotMatch(text(served.get("/help")!), /India\s+and\s+Canada/, "/help");
+});
+
+// Both are edited by hand on the day a link is set (downloads.ts): this names the one that still has the old words.
+test("/help and llms.txt say of each platform what its button does", () => {
+  const help = text(served.get("/help")!);
+  assert.equal(help.includes("Join the iPhone beta on TestFlight"), downloadState("ios").state === "beta", "/help: iPhone");
+  for (const [name, words] of [["/help", help], ["llms.txt", llms]]) assert.equal(words.includes("Android is coming"), downloadState("android").state === "soon", `${name}: Android`);
 });
 
 test("a message request shows the sender's name and photo: /help says it twice, /safety once, and none says only the name", () => {
