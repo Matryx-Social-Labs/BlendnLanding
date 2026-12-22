@@ -4,7 +4,7 @@
 // which is all release day does. The last row replaces nothing: it pins what the site offers today.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build, type Plugin } from "esbuild";
@@ -39,7 +39,7 @@ const GOOGLE = "Coming soon to Google Play";
 const NEITHER = "Coming soon to the App Store and Google Play";
 const NOT_YET = { [APPLE]: "Blend’n is not in the App Store yet.", [GOOGLE]: "Blend’n is not in Google Play yet.", [NEITHER]: "Blend’n is not in the App Store or Google Play yet." };
 
-/** iPhone state, Android state, the buttons in order (the first is the filled one and the header's pill), the note under them. */
+/** iPhone state, Android state, the buttons in order (the first is the header's pill), the note under them. */
 const TABLE: [State, State, Platform[], string | null][] = [
   ["store", "store", ["ios", "android"], null],
   ["store", "beta", ["ios", "android"], GOOGLE],
@@ -106,38 +106,38 @@ type Site = {
   pageHead: (page: { path: string }) => string;
 };
 const ENTRY = `
-  ${["Navbar", "Hero", "FAQ", "Newsletter", "Footer"].map((name) => `export { default as ${name} } from "./src/components/${name}.tsx";`).join("\n")}
-  export { default as FriendInvite } from "./src/pages/FriendInvite.tsx";
-  export { handle as share } from "./api/share.ts";
-  export { handle as crew } from "./api/crew.ts";
-  export { PAGES, pageHead } from "./src/lib/pageMeta.ts";
+  ${["Navbar", "Hero", "FAQ", "Newsletter", "Footer"].map((name) => `export { default as ${name} } from "../../src/components/${name}.tsx";`).join("\n")}
+  export { default as FriendInvite } from "../../src/pages/FriendInvite.tsx";
+  export { handle as share } from "../../api/share.ts";
+  export { handle as crew } from "../../api/crew.ts";
+  export { PAGES, pageHead } from "../../src/lib/pageMeta.ts";
 `;
 
 const alias: Plugin = {
   name: "at-alias",
   setup: (b) => b.onResolve({ filter: /^@\// }, (a) => b.resolve(`./${a.path.slice(2)}`, { resolveDir: join(ROOT, "src"), kind: a.kind })),
 };
-/** Release day, in a build: the four values in downloads.ts, and nothing else. */
-const withUrls = ({ ios, android, url }: Config): Plugin => ({
-  name: "release-day",
-  setup: (b) =>
-    b.onLoad({ filter: /[\\/]src[\\/]lib[\\/]downloads\.ts$/ }, ({ path }) => {
-      const values = {
-        IOS_STORE_URL: ios === "store" ? url.ios : null,
-        ANDROID_STORE_URL: android === "store" ? url.android : null,
-        // A listed platform keeps its beta link in the file, as it will on the day: the store has to win over it.
-        IOS_BETA_URL: ios === "soon" ? null : URLS.ios.beta,
-        ANDROID_BETA_URL: android === "soon" ? null : URLS.android.beta,
-      };
-      let contents = readFileSync(path, "utf8");
-      for (const [name, value] of Object.entries(values)) {
-        const line = new RegExp(`^const ${name}: string \\| null = .*;$`, "m");
-        assert.match(contents, line, name);
-        contents = contents.replace(line, `const ${name}: string | null = ${JSON.stringify(value)};`);
-      }
-      return { contents, loader: "ts" };
-    }),
-});
+/**
+ * Release day, in a build: the four values in downloads.ts, and nothing else. The changed copy is a file, not text handed to
+ * esbuild: Tailwind reads the tests too, and the name of that esbuild option is a class, which would end up in the live CSS.
+ */
+function withUrls({ ios, android, url }: Config, copy: string): Plugin {
+  const values = {
+    IOS_STORE_URL: ios === "store" ? url.ios : null,
+    ANDROID_STORE_URL: android === "store" ? url.android : null,
+    // A listed platform keeps its beta link in the file, as it will on the day: the store has to win over it.
+    IOS_BETA_URL: ios === "soon" ? null : URLS.ios.beta,
+    ANDROID_BETA_URL: android === "soon" ? null : URLS.android.beta,
+  };
+  let source = readFileSync(join(ROOT, "src/lib/downloads.ts"), "utf8");
+  for (const [name, value] of Object.entries(values)) {
+    const line = new RegExp(`^const ${name}: string \\| null = .*;$`, "m");
+    assert.match(source, line, name);
+    source = source.replace(line, `const ${name}: string | null = ${JSON.stringify(value)};`);
+  }
+  writeFileSync(copy, source);
+  return { name: "release-day", setup: (b) => b.onResolve({ filter: /\/downloads(\.ts)?$/ }, () => ({ path: copy })) };
+}
 
 const sites = new Map<string, Site>();
 let out = "";
@@ -147,11 +147,13 @@ before(async () => {
   console.error = (...args) => void (String(args[0]).startsWith("Warning: useLayoutEffect does nothing on the server") || logError(...args));
   // Inside node_modules: the bundles import react and friends, which resolve from there.
   out = mkdtempSync(join(ROOT, "node_modules", ".availability-test-"));
+  const entry = join(out, "entry.ts");
+  writeFileSync(entry, ENTRY);
   await Promise.all(
     CONFIGS.map(async (config, i) => {
       const outfile = join(out, `site-${i}.mjs`);
       await build({
-        stdin: { contents: ENTRY, resolveDir: ROOT, loader: "ts" },
+        entryPoints: [entry],
         outfile,
         bundle: true,
         format: "esm",
@@ -159,7 +161,7 @@ before(async () => {
         jsx: "automatic",
         packages: "external",
         logLevel: "error",
-        plugins: [alias, ...(config.replace ? [withUrls(config)] : [])],
+        plugins: [alias, ...(config.replace ? [withUrls(config, join(out, `downloads-${i}.ts`))] : [])],
       });
       sites.set(config.name, await import(pathToFileURL(outfile).href));
     }),
@@ -186,8 +188,9 @@ const shared = async (site: Site, page: (typeof SHARED)[number], ua: string, env
   (await site[page.handler](new Request(`https://www.blendn.app${page.query}`, { headers: { "user-agent": ua } }), env as NodeJS.ProcessEnv, page.api)).text();
 
 /** Every link to a store or a beta, as "label > address", in page order. Play's install referrer is source.test.ts's. */
+const LINK = /<a [^>]*href="(https:\/\/(?:testflight\.apple\.com|apps\.apple\.com|play\.google\.com)\/[^"]*)"[^>]*>(.*?)<\/a>/g;
 const links = (html: string) =>
-  [...html.matchAll(/<a [^>]*href="(https:\/\/(?:testflight\.apple\.com|apps\.apple\.com|play\.google\.com)\/[^"]*)"[^>]*>(.*?)<\/a>/g)].map(
+  [...html.matchAll(LINK)].map(
     ([, href, label]) => `${label.replace(/<[^>]+>/g, "")} > ${href.replace(/&amp;/g, "&").replace(/&referrer=.*$/, "")}`,
   );
 const notes = (html: string) => html.match(/Coming soon to [^<]+/g) ?? [];
@@ -202,6 +205,8 @@ for (const config of CONFIGS)
       const check = (place: string, html: string, buttons: string[], said = note) => {
         assert.deepEqual(links(html), buttons, `${place}: buttons`);
         assert.deepEqual(notes(html), said, `${place}: note`);
+        // An invite's address holds its token.
+        for (const [link] of html.matchAll(LINK)) assert.match(link, / rel="noopener noreferrer"/, `${place}: sends no Referer`);
         for (const p of ["ios", "android"] as const)
           if (config[p] !== "store") assert.ok(!html.includes(LABEL[p].store), `${place}: no "${LABEL[p].store}" without a listing`);
       };
@@ -214,7 +219,8 @@ for (const config of CONFIGS)
       for (const [place, Section] of [["FAQ", site.FAQ], ["download", site.Newsletter]] as const) {
         const html = browser(Section, UA[visitor]);
         check(place, html, all);
-        assert.ok(html.includes(says), `${place}: ${says}`);
+        // The FAQ's structured data says it too: only the words on the page count here.
+        assert.ok(html.replace(/<script.*?<\/script>/gs, "").includes(says), `${place}: ${says}`);
       }
 
       // A link from the app: production is one page for everyone, staging offers a phone its own platform only (D-054).
@@ -241,7 +247,9 @@ for (const config of CONFIGS)
 
 test("every file that offers the app is in the table above", () => {
   const src = join(ROOT, "src");
-  const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".tsx") && /"@\/(components\/GetTheApp|lib\/downloads)"/.test(readFileSync(join(src, f), "utf8")));
-  // GetTheApp is the buttons themselves, drawn by the others.
-  assert.deepEqual(files.sort(), ["components/FAQ.tsx", "components/Footer.tsx", "components/GetTheApp.tsx", "components/Hero.tsx", "components/Navbar.tsx", "components/Newsletter.tsx", "pages/FriendInvite.tsx"]);
+  const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter(
+    (f) => /(?<!\.test)\.tsx?$/.test(f) && /from ["'][^"']*\/(GetTheApp|downloads)(\.tsx?)?["']/.test(readFileSync(join(src, f), "utf8")),
+  );
+  // GetTheApp is the buttons themselves, drawn by the others; pageMeta and sharePage are the heads and the pages behind a link.
+  assert.deepEqual(files.sort(), ["components/FAQ.tsx", "components/Footer.tsx", "components/GetTheApp.tsx", "components/Hero.tsx", "components/Navbar.tsx", "components/Newsletter.tsx", "lib/pageMeta.ts", "lib/sharePage.ts", "pages/FriendInvite.tsx"]);
 });

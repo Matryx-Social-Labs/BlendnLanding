@@ -1,6 +1,7 @@
 // Where Blend'n can be downloaded. Release day (ops/13c step 3) is one line: set IOS_STORE_URL or ANDROID_STORE_URL,
 // merge, and every button, the FAQ, the share pages and the App Store banner follow. Nothing reads these four
-// values but downloadState (src/lib/downloads.test.ts checks).
+// values but downloadState (src/lib/downloads.test.ts checks). By hand, in the same change: the tests that pin today
+// (availability.test.ts, downloads.test.ts) and the words in content/help.md, content/privacy.md and public/llms.txt.
 const IOS_STORE_URL: string | null = null;
 const ANDROID_STORE_URL: string | null = null;
 const IOS_BETA_URL: string | null = "https://testflight.apple.com/join/V4HRASgg";
