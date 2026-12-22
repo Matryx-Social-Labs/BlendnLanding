@@ -36,7 +36,6 @@ const SAYS = {
 } as const;
 /** The download section while the beta is open on iPhone and Android has no link; in any other state it is the plain buttons. */
 const JOIN = [
-  "Join the beta",
   "You’ll get an early build of Blend’n: things will change from one update to the next, and some of it will break. We’re starting in Bengaluru.",
   "On your iPhone, tap the button. On a computer, point your iPhone’s camera at the code.",
   "You’ll need TestFlight, Apple’s app for testing new apps. Install it first, then tap or scan again to get Blend’n.",
@@ -238,6 +237,7 @@ for (const config of CONFIGS)
       const download = browser(site.Newsletter, UA[visitor]);
       const joinable = config.ios === "beta" && config.android === "soon";
       check("download", download, all, joinable ? [] : note);
+      assert.ok(download.includes(joinable ? ">Join the beta</h2>" : ">Get the app</h2>"), "download: heading");
       for (const line of joinable ? JOIN : [says]) assert.ok(words(download).includes(line), `download: ${line}`);
       assert.equal(QR.test(download), joinable, "download: the code for a computer");
       if (!joinable) for (const line of JOIN) assert.ok(!words(download).includes(line), `download: not "${line}"`);
