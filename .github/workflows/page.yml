@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 env:
-  PR_SHA: 8df845132e6dbda04d0e01cc9acfcadd61a89304
+  PR_SHA: 3edf2e24a99a9af98b0ba40ef33c88dd83652499
 
 jobs:
   look:
