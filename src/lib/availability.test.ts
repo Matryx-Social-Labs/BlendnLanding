@@ -26,10 +26,12 @@ const LABEL = {
   ios: { store: "Download on the App Store", beta: "Join the iPhone beta", soon: "" },
   android: { store: "Get it on Google Play", beta: "Join the Android beta", soon: "" },
 } as const;
+/** The iPhone beta's words. The FAQ answers its question with a yes first; the download section, which asks nothing, starts here. */
+const BETA = "Join the beta through TestFlight, Apple’s app for testing new apps. You’ll get an early build, and things will change between updates.";
 const SAYS = {
   ios: {
     store: "On iPhone, get Blend’n from the App Store.",
-    beta: "On iPhone, yes. Join the beta through TestFlight, Apple’s app for testing new apps. You’ll get an early build, and things will change between updates.",
+    beta: `On iPhone, yes. ${BETA}`,
     soon: "The iPhone app is coming soon.",
   },
   android: { store: "On Android, get it from Google Play.", beta: "On Android, the beta is open now.", soon: "Android is coming." },
@@ -239,9 +241,12 @@ for (const config of CONFIGS)
 
       const download = browser(site.Newsletter, UA[visitor]);
       const joinable = config.ios === "beta" && config.android === "soon";
+      if (config.android !== "soon") assert.ok(!words(download).includes("Android is coming."), "download: Android has a link, so it is not still coming");
       check("download", download, all, joinable ? [] : note);
       assert.ok(download.includes(joinable ? ">Join the beta</h2>" : ">Get the app</h2>"), "download: heading");
-      for (const line of joinable ? JOIN : [says]) assert.ok(words(download).includes(line), `download: ${line}`);
+      const lead = config.ios === "beta" ? says.replace(SAYS.ios.beta, BETA) : says;
+      if (joinable) for (const line of JOIN) assert.ok(words(download).includes(line), `download: ${line}`);
+      else assert.ok(download.includes(`>${lead}</p>`), `download, from its first word: ${lead}`);
       assert.equal(QR.test(download), joinable, "download: the code for a computer");
       if (!joinable) for (const line of JOIN) assert.ok(!words(download).includes(line), `download: not "${line}"`);
 
