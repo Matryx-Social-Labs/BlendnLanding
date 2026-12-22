@@ -12,7 +12,7 @@ permissions:
 
 env:
   MAIN_SHA: 3e85168e4629a98e79ce97232924a2a9c3dc7f20
-  PR_SHA: b8312657c52322fd98b9fdeefcc2e893a7e19a5b
+  PR_SHA: 3ca016eb356efe3052c514c9aaafde514a5c7a60
 
 jobs:
   cards:
@@ -87,13 +87,6 @@ jobs:
             one pr/api/og.ts pr after-alone $card & b=$!
             wait $a; wait $b
           done
-          for way in as-is break-word anywhere; do cp -al pr "try-$way"; node cards/variant.mjs "try-$way" "$way"; done
-          draw try-as-is/api/og.ts pr as-is & a=$!
-          draw try-break-word/api/og.ts pr break-word & b=$!
-          draw try-anywhere/api/og.ts pr anywhere & c=$!
-          wait $a; wait $b; wait $c
-          cp -r cards-out/after-alone cards-out/as-is-alone
-          paste -d '\n' logs/after.txt logs/as-is.txt | grep -E "kannada|hindi|venue:"
 
       - name: Compare
         run: node cards/compare.mjs | tee -a out/cards.txt

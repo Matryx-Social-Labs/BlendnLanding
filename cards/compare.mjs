@@ -21,21 +21,39 @@ for (const name of names.filter((n) => n.endsWith(".txt"))) {
 }
 console.log("status and headers of every answer, the two fallbacks' address included: " + (failed ? "see above" : "the same") + "\n");
 
-/** The blurred copy beside a cover has brightness(0.45). Is the new one that share of the light, and the old one the same share taken in linear light? */
-function strip(name, a, b) {
+/**
+ * The strip beside a cover is the cover itself, 670 px square, with blur(24px) brightness(0.45). Work both out here, once on
+ * the stored values (as a browser does for these two) and once on linear light, and see which one each side drew.
+ */
+async function strip(name, a, b) {
+  const [SIZE, SIGMA] = [670, 24];
   const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  const back = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
-  let [n, before, after, off] = [0, 0, 0, 0];
+  const stored = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+  const kernel = Array.from({ length: 6 * SIGMA + 1 }, (_, i) => Math.exp(-((i - 3 * SIGMA) ** 2) / (2 * SIGMA ** 2)));
+  const total = kernel.reduce((x, y) => x + y);
   const tall = name.includes("tall");
-  for (let i = 60; i < 100; i++) // the middle of the strip, away from its soft edges
-    for (let j = 100; j < 530; j++) {
-      const p = ((tall ? j : i) * 1200 + 285 + (tall ? i : j)) * 4;
-      for (let c = 0; c < 3; c++) {
-        const told = back(0.45 * linear(Math.min(1, b[p + c] / 255 / 0.45))) * 255;
-        [n, before, after, off] = [n + 1, before + a[p + c], after + b[p + c], off + Math.abs(told - a[p + c])];
-      }
-    }
-  console.log(`${name}: strip before ${(before / n).toFixed(1)}, after ${(after / n).toFixed(1)} of 255; "the old one took 0.45 in linear light" is off by ${(off / n).toFixed(1)} on average`);
+  const photo = await sharp(`covers/${tall ? "tall" : "wide"}.jpg`).resize(SIZE, SIZE, { fit: "cover" }).removeAlpha().raw().toBuffer();
+  const blur = (plane, step) => plane.map((_, p) => {
+    const [x, y] = [Math.floor(p / 3) % SIZE, Math.floor(p / 3 / SIZE)];
+    const at = step === 3 ? x : y;
+    let sum = 0;
+    for (let k = -3 * SIGMA; k <= 3 * SIGMA; k++) sum += kernel[k + 3 * SIGMA] * plane[p + (Math.min(SIZE - 1, Math.max(0, at + k)) - at) * step];
+    return sum / total;
+  });
+  const drawn = (to, back) => blur(blur(Float32Array.from(photo, (v) => to(v / 255)), 3), SIZE * 3).map((v) => back(0.45 * v) * 255);
+  const ways = { "stored values": drawn((v) => v, (v) => v), "linear light": drawn(linear, stored) };
+  for (const [side, data] of [["before", a], ["after", b]]) {
+    const off = Object.entries(ways).map(([way, plane]) => {
+      let [n, sum] = [0, 0];
+      for (let i = 60; i < 100; i++) // the middle of the strip, away from its soft edges
+        for (let j = 100; j < 530; j++) {
+          const [x, y] = tall ? [i, j] : [j, i];
+          for (let c = 0; c < 3; c++) (n++), (sum += Math.abs(data[(y * 1200 + 285 + x) * 4 + c] - plane[((y + 20) * SIZE + x + 20) * 3 + c]));
+        }
+      return `${way} ${(sum / n).toFixed(1)}`;
+    });
+    console.log(`${name}, blurred strip ${side}: off, of 255, from the one worked out on ${off.join(", on ")}`);
+  }
 }
 
 await mkdir("out/cards", { recursive: true });
@@ -63,7 +81,7 @@ for (const name of names.filter((n) => n.endsWith(".png"))) {
     for (let p = 0; p < data.length; p += 4) colours.add(data.readUInt32LE(p));
     if (colours.size < 100) (failed = true), console.log(`${files[i]}: only ${colours.size} colours, so nothing much is drawn`);
   }
-  if (name.startsWith("event-cover-") && !name.includes("-png")) strip(name, a.data, b.data);
+  if (name.startsWith("event-cover-") && !name.includes("-png")) await strip(name, a.data, b.data);
   const sizes = files.map((file) => readFileSync(file).length);
   console.log(`${name.replace(".png", "").padEnd(28)} ${String(sizes[0]).padStart(7)} -> ${String(sizes[1]).padStart(7)} bytes; pixels changed at all ${any}, by more than ${SEEN}: ${seen}, largest step ${worst}${seen ? `, inside ${left},${top} to ${right},${bottom}` : ""}`);
   const small = (input) => sharp(input).resize(W, H).png().toBuffer();
@@ -89,14 +107,4 @@ for (const side of alone.map((name) => name.replace("-alone", ""))) {
   console.log(`${side}: of ${names.length} cards with other scripts, drawn differently after other cards than alone: ${wrong.join(", ") || "none"}`);
 }
 
-// The ways tried, side by side.
-const sides = ["before", "after", "as-is", "break-word", "anywhere"].filter((side) => existsSync(`cards-out/${side}`));
-if (sides.length > 2) {
-  const rows = ["venue-long-city", "venue-long-name-and-city", "venue-kannada", "venue-hindi", "event-title-cut-long-place", "event-three-line-title", "event-long-city", "event-long-title-cancelled", "event-kannada-cut"];
-  const parts = [];
-  for (const [r, name] of rows.entries())
-    for (const [i, side] of sides.entries()) parts.push({ input: await sharp(`cards-out/${side}/${name}.png`).extract({ left: 275, top: 60, width: 690, height: 530 }).resize(345, 265).png().toBuffer(), left: 10 + i * 355, top: 40 + r * 275 });
-  const head = Buffer.from(`<svg width="1780" height="30">${sides.map((side, i) => `<text x="${10 + i * 355}" y="21" font-family="DejaVu Sans" font-size="17">${side}</text>`).join("")}</svg>`);
-  await sharp({ create: { width: 10 + sides.length * 355, height: 40 + rows.length * 275, channels: 3, background: "#e9e7e4" } }).composite([{ input: head, left: 0, top: 5 }, ...parts]).png().toFile("out/ways.png");
-}
 process.exitCode = failed ? 1 : 0;
