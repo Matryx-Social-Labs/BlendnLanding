@@ -213,9 +213,6 @@ const HumanoidSection = () => {
                   <h3 className="text-2xl sm:text-3xl md:text-4xl font-display text-white font-bold leading-tight mb-4">
                     Find what’s on, show up, and see who else came.
                   </h3>
-                  <p className="text-white/90 text-base sm:text-lg md:text-xl">
-                    Because scrolling from your couch is out. Showing up and vibing <span className="font-semibold underline decoration-2 underline-offset-4">IRL</span>? That’s the Blend’n way.
-                  </p>
                 </div>
               </div>
             </div>

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const STRAIGHT = /[a-z0-9](?:'|&#39;|&#x27;|&apos;)[a-z]|[a-z]s(?:'|&#39;|&#x27;|&apos;)\s/i;
+const STRAIGHT = /[a-z0-9](?:'|&#39;|&#x27;|&apos;)[a-z]|[a-z]s(?:'|&#39;|&#x27;|&apos;)\s|^(?:'|&#39;|&#x27;|&apos;)(?:s|t|re|ll|ve|d|m)\b/i;
 /** Not here: privacy.md, terms.html and delete-account.md, whose text is not edited with the site's. */
 const DOCUMENTS = ["src/content/help.md", "src/content/safety.md", "src/content/community-guidelines.md", "public/llms.txt", "index.html", "design/og/cards.html"];
 
