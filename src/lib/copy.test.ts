@@ -195,3 +195,43 @@ test("the home page's step 4 names no button the phone beside it lacks", () => {
 test("the home page's Safety section tells of the crew's reveal, as /help and /safety do", () => {
   assert.match(text(served.get("/")!), /They see your name if you choose to show it, or your crew reveals itself in a Mix\./);
 });
+
+// Google Play's Child Safety Standards (support.google.com/googleplay/android-developer/answer/14747720): a public page that
+// loads, names child sexual abuse and exploitation, and names the app or the developer as the store listing does.
+const childSafety = () => {
+  const html = served.get("/child-safety");
+  assert.ok(html, "/child-safety is in the build");
+  return html.match(/<main[\s>][\s\S]*?<\/main>/)?.[0] ?? "";
+};
+
+test("/child-safety prohibits child sexual abuse and exploitation, and its material, in words, and is for adults", () => {
+  const page = text(childSafety());
+  assert.match(page, /Child sexual abuse and exploitation \(CSAE\) is prohibited on Blend’n\. So is child sexual abuse material \(CSAM\)\./);
+  assert.match(page, /Blend’n is for adults, 18 and over\./);
+});
+
+test("/child-safety names the app and the company as the store listing does, and says when it was last updated", () => {
+  const page = text(childSafety());
+  assert.match(page, /App:\s+Blend’n: Meet People at Events\s/);
+  assert.match(page, /Developer:\s+Matryx Social Labs Private Limited\s/);
+  assert.match(page, /Last updated:\s+\d{1,2} [A-Z][a-z]+ \d{4}/);
+});
+
+test("/child-safety says how to report in the app and by email, at the grievance address and no other", () => {
+  const html = childSafety();
+  assert.match(text(html), /Press and hold it → +Report/);
+  assert.match(html, /href="mailto:grievance@blendn\.app"/);
+  assert.deepEqual([...new Set(html.match(/[\w.-]+@[\w-]+\.\w+/g))], ["grievance@blendn.app"]);
+});
+
+test("/child-safety sets no deadline and claims no automatic check", () => {
+  const page = text(childSafety());
+  assert.doesNotMatch(page, /\b(?:minutes?|hours?|days?|within|immediately)\b/i);
+  assert.doesNotMatch(page, /\bscan|\bdetect|\bautomatic|\bAI\b/i);
+});
+
+test("the home page's footer and the sitemap lead to /child-safety", () => {
+  const footer = served.get("/")!.match(/<footer[\s>][\s\S]*?<\/footer>/)?.[0] ?? "";
+  assert.match(footer, /href="\/child-safety"/);
+  assert.match(readFileSync(join(dist, "sitemap.xml"), "utf8"), /<loc>https:\/\/www\.blendn\.app\/child-safety<\/loc>/);
+});

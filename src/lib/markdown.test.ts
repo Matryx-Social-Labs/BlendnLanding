@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import Markdown from "react-markdown";
 import { PLACEHOLDER, parseDoc, REMARK_PLUGINS } from "./markdown.ts";
 
-const PAGES = ["privacy", "community-guidelines", "delete-account"];
+const PAGES = ["privacy", "community-guidelines", "delete-account", "child-safety"];
 const source = (page: string) => readFileSync(new URL(`../content/${page}.md`, import.meta.url), "utf8");
 const render = (markdown: string) => renderToStaticMarkup(createElement(Markdown, { remarkPlugins: REMARK_PLUGINS }, markdown));
 
