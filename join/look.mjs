@@ -7,9 +7,11 @@ import { serve } from "./serve.mjs";
 
 const PHONE = { width: 390, height: 930, dpr: 2, phone: true };
 const TABLET = { width: 768, height: 1024, dpr: 1, phone: false };
+const NARROW = { width: 700, height: 900, dpr: 1, phone: false }; // a half-screen window, or a computer at 200%
+const ON_ITS_SIDE = { width: 844, height: 390, dpr: 2, phone: true };
 const DESKTOP = { width: 1440, height: 900, dpr: 1, phone: false };
-// column-a: the board's patch as it was. column-a-label: the same with the button's new label. long-note: the branch with the other note.
-const BUILDS = ["main", "pr", "column-a", "column-a-label", "long-note"];
+// column-a: the board's patch as it was. column-a-now: the same with the button's new label and the longer note.
+const BUILDS = ["main", "pr", "column-a", "column-a-now"];
 const PORT = 8401;
 const at = (build) => `http://127.0.0.1:${PORT + BUILDS.indexOf(build)}`;
 const NO_POINTER = 'svg:has([id="filter0_d_91_7928"]) { display: none !important; }';
@@ -39,6 +41,16 @@ async function open(build, { width, height, dpr, phone }, path = "/") {
   });
   return { page, requests, close: () => context.close() };
 }
+/** A picture once it no longer changes: a drawing still in motion made one run of two differ from the other. */
+async function still(page, options) {
+  for (let last, i = 0; i < 12; i++) {
+    const shot = await page.screenshot(options);
+    if (last?.equals(shot)) return shot;
+    last = shot;
+    await page.waitForTimeout(500);
+  }
+  throw new Error("the picture never stops changing");
+}
 /** The rows a text falls into on the page. */
 const rows = (page, selector) =>
   page.evaluate((s) => {
@@ -61,7 +73,7 @@ async function hero(build, size) {
   const { page, close } = await open(build, size);
   await page.waitForTimeout(SETTLE_MS);
   const file = `out/hero-${build}-${size.width}.png`;
-  await page.screenshot({ path: file });
+  writeFileSync(file, await still(page));
   const word = await page.evaluate(() => {
     const span = [...document.querySelectorAll("#hero h1 span")].filter((s) => s.textContent === "people").at(-1);
     const { x, y, width, height } = span.getBoundingClientRect();
@@ -108,8 +120,8 @@ async function heroes(size) {
   const shots = Object.fromEntries(await Promise.all(BUILDS.map(async (build) => [build, await hero(build, size)])));
   const sha = createHash("sha256").update(readFileSync(shots["column-a"].file)).digest("hex");
   say(`     column A drawn again at ${size.width}: sha256 ${sha}`);
-  const same = await pixels(shots.pr, shots["column-a-label"], shots.pr.word);
-  check(same.outside === 0 && same.all > 0, `hero at ${size.width}, the branch against column A with the new label: ${same.all} pixels differ, ${same.outside} of them away from the word "people"${same.outside ? `, between ${same.left},${same.top} and ${same.right},${same.bottom}, at most ${same.most} of 255 apart` : ""}`);
+  const same = await pixels(shots.pr, shots["column-a-now"], shots.pr.word);
+  check(same.outside === 0 && same.all > 0, `hero at ${size.width}, the branch against column A with the new label and note: ${same.all} pixels differ, ${same.outside} of them away from the word "people"${same.outside ? `, between ${same.left},${same.top} and ${same.right},${same.bottom}, at most ${same.most} of 255 apart` : ""}`);
   const control = await pixels(shots.pr, shots.main, shots.pr.word);
   check(control.outside > 0, `control at ${size.width}: against main, ${control.outside} pixels differ away from that word`);
 }
@@ -135,8 +147,8 @@ async function download(size) {
   const [, { page, close }] = await Promise.all([part("main", size, "download", DOWNLOAD).then((p) => p.close()), part("pr", size, "download", DOWNLOAD)]);
   say(`     download at ${size.width}: ${await page.evaluate(() => [...document.querySelectorAll("#download h2, #download p, #download a")].map((e) => e.textContent.trim()).join(" | "))}`);
   const code = page.locator('img[src="/iphone-qr.svg"]');
-  check((await code.isVisible()) === size.width >= 768, `the code at ${size.width} is ${size.width >= 768 ? "shown" : "not shown"}`);
-  if (size.width >= 768) {
+  check((await code.isVisible()) === !size.phone, `the code at ${size.width}${size.phone ? ", a phone," : ""} is ${size.phone ? "not shown" : "shown"}`);
+  if (!size.phone) {
     const png = (await code.screenshot()).toString("base64");
     const { data, width, height } = await page.evaluate(async (source) => {
       const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${source}`)).blob());
@@ -176,18 +188,20 @@ async function asked(build, size) {
 async function requests(size) {
   const [main, pr] = await Promise.all([asked("main", size), asked("pr", size)]);
   const [more, fewer] = [[...pr].filter((u) => !main.has(u)), [...main].filter((u) => !pr.has(u))];
-  const wanted = size.width >= 768 ? "/iphone-qr.svg" : "";
+  const wanted = size.phone ? "" : "/iphone-qr.svg";
   check(more.join() === wanted && !fewer.length, `asked for at ${size.width}: ${main.size} files and hosts on main, ${pr.size} on the branch; only on the branch: ${more.join(", ") || "nothing"}; only on main: ${fewer.join(", ") || "nothing"}`);
 }
 
 async function fits() {
-  for (const width of [320, 360, 390, 768, 1024, 1440]) {
+  for (const width of [320, 360, 375, 390, 640, 768, 1024, 1440]) {
     const { page, close } = await open("pr", { width, height: 900, dpr: 1, phone: width < 768 });
     const wide = await page.evaluate(() => {
       const limit = document.documentElement.clientWidth;
       return { page: document.documentElement.scrollWidth - limit, parts: [...document.querySelectorAll("#hero h1, #hero p, #hero a, #download *")].filter((e) => e.getBoundingClientRect().right > limit + 0.5 && getComputedStyle(e).display !== "none").length };
     });
     check(wide.page <= 0 && !wide.parts, `at ${width} nothing is wider than the window`);
+    const note = await rows(page, NOTE);
+    check(note.split(" / ").every((row) => row.split(" ").length > 2), `the note at ${width}: ${note}`);
     await close();
   }
 }
@@ -203,11 +217,11 @@ async function sheet(name, items, dpr = 1) {
 
 try {
   await Promise.all([heroes(PHONE), heroes(DESKTOP)]);
-  await Promise.all([download(PHONE), download(TABLET), download(DESKTOP), faq(PHONE), faq(DESKTOP)]);
-  await Promise.all([requests(PHONE), requests(DESKTOP), fits()]);
-  await sheet("sheet-hero-390", [["Column A, as on the board", "out/hero-column-a-390.png", 390], ["The branch, short note", "out/hero-pr-390.png", 390], ["The branch, longer note", "out/hero-long-note-390.png", 390]], 2);
-  await sheet("sheet-hero-1440", [["Column A, as on the board", "out/hero-column-a-1440.png", 1440], ["The branch, short note", "out/hero-pr-1440.png", 1440], ["The branch, longer note", "out/hero-long-note-1440.png", 1440]]);
-  await sheet("sheet-download", [390, 768, 1440].flatMap((w) => ["main", "pr"].map((b) => [`${b === "pr" ? "The branch" : "Today"}, ${w}`, `out/download-${b}-${w}.png`, w])));
+  await Promise.all([download(PHONE), download(ON_ITS_SIDE), download(NARROW), download(TABLET), download(DESKTOP), faq(PHONE), faq(DESKTOP)]);
+  await Promise.all([requests(PHONE), requests(ON_ITS_SIDE), requests(DESKTOP), fits()]);
+  await sheet("sheet-hero-390", [["Column A, as on the board", "out/hero-column-a-390.png", 390], ["The branch", "out/hero-pr-390.png", 390]], 2);
+  await sheet("sheet-hero-1440", [["Column A, as on the board", "out/hero-column-a-1440.png", 1440], ["The branch", "out/hero-pr-1440.png", 1440]]);
+  await sheet("sheet-download", [390, 700, 768, 1440].flatMap((w) => ["main", "pr"].map((b) => [`${b === "pr" ? "The branch" : "Today"}, ${w}`, `out/download-${b}-${w}.png`, w])));
   await sheet("sheet-faq-help", [390, 1440].flatMap((w) => ["faq", "help"].flatMap((p) => ["main", "pr"].map((b) => [`${b === "pr" ? "The branch" : "Today"}, ${p}, ${w}`, `out/${p}-${b}-${w}.png`, w]))));
 } finally {
   writeFileSync("out/look.txt", report.join("\n") + "\n");

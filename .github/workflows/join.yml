@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 env:
-  MAIN_SHA: 3e85168e4629a98e79ce97232924a2a9c3dc7f20
-  PR_SHA: cffcb480a78ce883def4b0acd7f7250a6d26dbf0
+  MAIN_SHA: d03fb1a73e48b8495575bc87f1b0e1d437587702
+  PR_SHA: 9d50c140004f081681c0f4efc6e1ffbef1c94e4b
 
 jobs:
   build:
@@ -48,22 +48,22 @@ jobs:
           (cd main && npm ci --no-audit --no-fund) & a=$!
           (cd pr && npm ci --no-audit --no-fund) & b=$!
           wait $a; wait $b
-          cp -al main column-a && cp -al main column-a-label && cp -al pr long-note
+          cp -al main column-a && cp -al main column-a-now
           # A file that is linked is written anew, never in place, or main would change with it.
           change() { sed "$2" "$1" > "$1.new"; ! cmp -s "$1" "$1.new"; mv "$1.new" "$1"; }
-          for a in column-a column-a-label; do
+          for a in column-a column-a-now; do
             cp --remove-destination main/src/components/Hero.tsx $a/src/components/Hero.tsx
             (cd $a && patch -p1 --no-backup-if-mismatch) < board/hero-a.patch
           done
-          change column-a-label/src/lib/downloads.ts 's/{ ios: "iOS", android: "Android" }/{ ios: "iPhone", android: "Android" }/'
-          change long-note/src/lib/downloads.ts 's/"Bengaluru first\."/"An early build, Bengaluru first."/'
+          change column-a-now/src/lib/downloads.ts 's/{ ios: "iOS", android: "Android" }/{ ios: "iPhone", android: "Android" }/'
+          change column-a-now/src/components/Hero.tsx 's/>Bengaluru first\. Android/>An early build, Bengaluru first. Android/'
           test -z "$(git -C main status --porcelain)" && test -z "$(git -C pr status --porcelain)"
 
-      - name: Build all five
+      - name: Build all four
         run: |
           one() { (cd "$1" && npm run build) > "out/build-$1.log" 2>&1 && mv "$1/dist" "built/$1"; }
           pids=()
-          for build in main pr column-a column-a-label long-note; do one $build & pids+=("$!:$build"); done
+          for build in main pr column-a column-a-now; do one $build & pids+=("$!:$build"); done
           for p in "${pids[@]}"; do wait "${p%%:*}" || { tail -40 "out/build-${p#*:}.log"; exit 1; }; done
 
       - name: Render the pages the server makes (/e, /v, /c), which no build holds
@@ -90,15 +90,21 @@ jobs:
           retention-days: 3
 
   look:
-    name: ${{ matrix.script }}
+    name: ${{ matrix.name }}
     needs: [build]
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        script: [look, paint]
+        include:
+          - { name: look, script: look, os: ubuntu-latest, engine: chromium, width: 0 }
+          - { name: paint, script: paint, os: ubuntu-latest, engine: chromium, width: 0 }
+          - { name: paint-mac-chromium-390, script: paint, os: macos-latest, engine: chromium, width: 390 }
+          - { name: paint-mac-chromium-1440, script: paint, os: macos-latest, engine: chromium, width: 1440 }
+          - { name: paint-mac-webkit-390, script: paint, os: macos-latest, engine: webkit, width: 390 }
+          - { name: paint-mac-webkit-1440, script: paint, os: macos-latest, engine: webkit, width: 1440 }
     defaults:
       run:
         shell: bash # with pipefail
@@ -115,12 +121,15 @@ jobs:
           path: built
       - run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.66.1 jsqr@1.4.0
-          node node_modules/playwright/cli.js install --with-deps chromium
+          node node_modules/playwright/cli.js install --with-deps ${{ matrix.engine }}
       - run: mkdir -p out && node join/${{ matrix.script }}.mjs | tee out/${{ matrix.script }}-log.txt
+        env:
+          ENGINE: ${{ matrix.engine }}
+          WIDTH: ${{ matrix.width }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: ${{ matrix.script }}
+          name: ${{ matrix.name }}
           path: out
           if-no-files-found: error
           retention-days: 3
