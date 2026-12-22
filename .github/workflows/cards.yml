@@ -12,7 +12,7 @@ permissions:
 
 env:
   MAIN_SHA: 3e85168e4629a98e79ce97232924a2a9c3dc7f20
-  PR_SHA: b417cb7d3bd2dd0a65464468d2507143ae388f0c
+  PR_SHA: b8312657c52322fd98b9fdeefcc2e893a7e19a5b
 
 jobs:
   cards:
@@ -80,13 +80,20 @@ jobs:
           draw deployed/after/og.mjs pr after-deployed & d=$!
           wait $a; wait $b; wait $c; wait $d
           paste -d '\n' logs/before.txt logs/after.txt
-          # Two ways to keep part of a long city on the venue card's one line, tried on copies of the branch.
-          line='lineClamp: 1, fontWeight: 500'
-          try() { cp -al pr "try-$1"; LINE="$line" NEW="$2" perl -0pi -e 's/\Q$ENV{LINE}\E/$ENV{NEW}/ or die "line not found"' "try-$1/src/lib/shareCard.ts"; draw "try-$1/api/og.ts" pr "$1"; }
-          try nowrap 'whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontWeight: 500' & a=$!
-          try break-all 'lineClamp: 1, wordBreak: "break-all", fontWeight: 500' & b=$!
-          wait $a; wait $b
-          cmp main/src/lib/shareCard.ts pr/src/lib/shareCard.ts
+          # Each card with another script, alone in a process of its own.
+          one() { ONLY="$4" node cards/draw.mjs "$1" "$2" covers "cards-out/$3" > "logs/$3-$4.txt" 2>&1 || { cat "logs/$3-$4.txt"; return 1; }; }
+          for card in event-kannada event-kannada-cut event-hindi event-mixed-and-emoji venue-hindi venue-kannada; do
+            one main/api/og.ts main before-alone $card & a=$!
+            one pr/api/og.ts pr after-alone $card & b=$!
+            wait $a; wait $b
+          done
+          for way in as-is break-word anywhere; do cp -al pr "try-$way"; node cards/variant.mjs "try-$way" "$way"; done
+          draw try-as-is/api/og.ts pr as-is & a=$!
+          draw try-break-word/api/og.ts pr break-word & b=$!
+          draw try-anywhere/api/og.ts pr anywhere & c=$!
+          wait $a; wait $b; wait $c
+          cp -r cards-out/after-alone cards-out/as-is-alone
+          paste -d '\n' logs/after.txt logs/as-is.txt | grep -E "kannada|hindi|venue:"
 
       - name: Compare
         run: node cards/compare.mjs | tee -a out/cards.txt

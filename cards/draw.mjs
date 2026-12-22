@@ -42,13 +42,15 @@ const CARDS = [
   ["venue-long-name-and-city", "venue", venue({ name: "The Invented Cultural Centre and Open Air Theatre of the Old Town", typeLabel: "Performing arts", area: null, city: LONG_CITY })],
   ["venue-long-city", "venue", venue({ typeLabel: "Performing arts", area: null, city: CITY })],
   ["venue-one-long-word", "venue", venue({ name: "Thiruvananthapuramkaaranavar" })],
+  ["venue-hindi", "venue", venue({ name: "पुस्तकालय भवन", area: "नई दिल्ली" })],
   ["venue-kannada", "venue", venue({ name: "ಕಲಾ ಮಂದಿರ", area: "ಬೆಂಗಳೂರು" })],
   ["event-not-there", "event", { available: false }, 404],
   ["venue-api-down", "venue", {}, 503],
 ];
 
 await mkdir(out, { recursive: true });
-for (const [name, kind, body, status = 200] of CARDS) {
+// Drawn one after another, as a warm function does; with ONLY, that card alone in a process of its own.
+for (const [name, kind, body, status = 200] of CARDS.filter(([name]) => !process.env.ONLY || name === process.env.ONLY)) {
   const asked = new Set();
   const fetcher = async (input) => {
     const url = new URL(input);

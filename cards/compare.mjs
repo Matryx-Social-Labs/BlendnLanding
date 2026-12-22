@@ -63,7 +63,7 @@ for (const name of names.filter((n) => n.endsWith(".png"))) {
     for (let p = 0; p < data.length; p += 4) colours.add(data.readUInt32LE(p));
     if (colours.size < 100) (failed = true), console.log(`${files[i]}: only ${colours.size} colours, so nothing much is drawn`);
   }
-  if (name.startsWith("event-cover-") && !name.includes("png")) strip(name, a.data, b.data);
+  if (name.startsWith("event-cover-") && !name.includes("-png")) strip(name, a.data, b.data);
   const sizes = files.map((file) => readFileSync(file).length);
   console.log(`${name.replace(".png", "").padEnd(28)} ${String(sizes[0]).padStart(7)} -> ${String(sizes[1]).padStart(7)} bytes; pixels changed at all ${any}, by more than ${SEEN}: ${seen}, largest step ${worst}${seen ? `, inside ${left},${top} to ${right},${bottom}` : ""}`);
   const small = (input) => sharp(input).resize(W, H).png().toBuffer();
@@ -79,17 +79,24 @@ for (let s = 0; s * PER_SHEET < rows.length; s++) {
     .png().toFile(`out/sheet-${s + 1}.png`);
 }
 
-// The venue's one line of type and place, with two ways to keep part of a long city.
-const sides = ["before", "after", "nowrap", "break-all"].filter((side) => existsSync(`cards-out/${side}`));
+// A name in another script brings its own small font. The same card alone in a new process is what it should look like.
+const alone = readdirSync("cards-out").filter((side) => side.endsWith("-alone"));
+for (const side of alone.map((name) => name.replace("-alone", ""))) {
+  const names = readdirSync(`cards-out/${side}-alone`).filter((name) => name.endsWith(".png"));
+  if (names.length < 6) throw new Error(`${side}: only ${names.length} cards drawn alone`);
+  const wrong = names.filter((name) => !readFileSync(`cards-out/${side}/${name}`).equals(readFileSync(`cards-out/${side}-alone/${name}`)));
+  if (side === "after" && wrong.length) failed = true;
+  console.log(`${side}: of ${names.length} cards with other scripts, drawn differently after other cards than alone: ${wrong.join(", ") || "none"}`);
+}
+
+// The ways tried, side by side.
+const sides = ["before", "after", "as-is", "break-word", "anywhere"].filter((side) => existsSync(`cards-out/${side}`));
 if (sides.length > 2) {
+  const rows = ["venue-long-city", "venue-long-name-and-city", "venue-kannada", "venue-hindi", "event-title-cut-long-place", "event-three-line-title", "event-long-city", "event-long-title-cancelled", "event-kannada-cut"];
   const parts = [];
-  for (const [r, name] of names.filter((n) => n.startsWith("venue") && n.endsWith(".png")).entries())
-    for (const [i, side] of sides.entries()) parts.push({ input: await sharp(`cards-out/${side}/${name}`).extract({ left: 285, top: 150, width: 700, height: 400 }).resize(455, 260).png().toBuffer(), left: 15 + i * 465, top: 45 + r * 270 });
-  const head = Buffer.from(`<svg width="1860" height="30">${sides.map((side, i) => `<text x="${15 + i * 465}" y="21" font-family="DejaVu Sans" font-size="17">${side}</text>`).join("")}</svg>`);
-  await sharp({ create: { width: 1875, height: 45 + (parts.length / sides.length) * 270, channels: 3, background: "#e9e7e4" } }).composite([{ input: head, left: 0, top: 8 }, ...parts]).png().toFile("out/one-line.png");
-  for (const side of sides.slice(2)) {
-    const same = names.filter((n) => n.endsWith(".png") && readFileSync(`cards-out/after/${n}`).equals(readFileSync(`cards-out/${side}/${n}`)));
-    console.log(`${side}: differs from the branch as it is in ${names.filter((n) => n.endsWith(".png") && !same.includes(n)).join(", ") || "nothing"}`);
-  }
+  for (const [r, name] of rows.entries())
+    for (const [i, side] of sides.entries()) parts.push({ input: await sharp(`cards-out/${side}/${name}.png`).extract({ left: 275, top: 60, width: 690, height: 530 }).resize(345, 265).png().toBuffer(), left: 10 + i * 355, top: 40 + r * 275 });
+  const head = Buffer.from(`<svg width="1780" height="30">${sides.map((side, i) => `<text x="${10 + i * 355}" y="21" font-family="DejaVu Sans" font-size="17">${side}</text>`).join("")}</svg>`);
+  await sharp({ create: { width: 10 + sides.length * 355, height: 40 + rows.length * 275, channels: 3, background: "#e9e7e4" } }).composite([{ input: head, left: 0, top: 5 }, ...parts]).png().toFile("out/ways.png");
 }
 process.exitCode = failed ? 1 : 0;
