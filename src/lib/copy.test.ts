@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { renderSVG } from "uqr";
 import { build } from "vite";
+import { iphoneBetaOnly } from "./downloads.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const PAID = /Blend[’']n\+|Night Pass|matchmaking|Prices didn['’]t load/i;
@@ -107,7 +108,8 @@ test("the home page leads with the headline and carries the support address", ()
   assert.match(footer, /href="mailto:support@blendn\.app"/);
 });
 
-test("the code beside the iPhone button is that button's link, described, and a file of its own", () => {
+// Only the "Join the beta" section has a code (availability.test.ts: in no other state).
+test("the code beside the iPhone button is that button's link, described, and a file of its own", { skip: !iphoneBetaOnly() }, () => {
   const block = served.get("/")!.match(/<section id="download"[\s\S]*?<\/section>/)?.[0] ?? "";
   const link = block.match(/<a href="(https:\/\/testflight\.apple\.com\/[^"]+)"/)?.[1];
   const [code] = block.match(/<img [^>]*src="\/iphone-qr\.svg"[^>]*>/) ?? [];

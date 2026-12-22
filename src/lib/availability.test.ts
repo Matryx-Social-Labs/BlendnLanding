@@ -227,7 +227,10 @@ for (const config of CONFIGS)
       const hero = browser(site.Hero, UA[visitor]);
       check("hero", hero, all, []);
       const coming = (["ios", "android"] as const).filter((p) => config[p] === "soon").map((p) => SAYS[p].soon);
-      assert.ok(hero.includes(`>${["Bengaluru first.", ...coming].join(" ")}<`), "hero: where it starts, and what is still coming");
+      const states = [config.ios, config.android];
+      const early = states.includes("beta") && !states.includes("store");
+      const starts = early ? "An early build, Bengaluru first." : "Bengaluru first.";
+      assert.ok(hero.includes(`>${[starts, ...coming].join(" ")}<`), "hero: an early build or not, where it starts, and what is still coming");
       check("footer", browser(site.Footer, UA[visitor]), all, []);
       const says = [SAYS.ios[config.ios], SAYS.android[config.android], ...(config.note ? [NOT_YET[config.note]] : [])].join(" ");
       const faq = browser(site.FAQ, UA[visitor]);
