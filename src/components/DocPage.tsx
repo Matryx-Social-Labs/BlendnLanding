@@ -37,7 +37,7 @@ const DocPage: React.FC<DocPageProps> = ({ title, lastUpdated, children }) => {
       <main id="main" className="flex-1 px-4 sm:px-6 pt-28 sm:pt-32 pb-16 sm:pb-24">
         <article className="mx-auto max-w-prose">
           <header className="mb-10 border-b border-gray-200 pb-8">
-            <h1 ref={heading} tabIndex={-1} className="section-title text-gray-900 outline-none">{title}</h1>
+            <h1 ref={heading} tabIndex={-1} className="section-title text-gray-900 focus:outline-none">{title}</h1>
             {lastUpdated ? (
               <p className="mt-3 text-sm text-gray-500">Last updated: {lastUpdated}</p>
             ) : null}

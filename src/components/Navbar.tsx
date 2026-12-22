@@ -81,7 +81,7 @@ const Navbar = () => {
       document.body.style.overflow = '';
       behind.forEach((el) => el?.removeAttribute("inert"));
       section?.setAttribute("tabindex", "-1");
-      section?.classList.add("outline-none");
+      section?.classList.add("focus:outline-none");
       (section ?? opener)?.focus({ preventScroll: true });
     };
   }, [isMenuOpen]);

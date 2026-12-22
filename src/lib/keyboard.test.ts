@@ -56,6 +56,14 @@ test("a long address on a policy page wraps instead of widening the page", () =>
   for (const [path, html] of pages) if (path !== "/") assert.match(html, /<div class="prose [^"]*\bbreak-words\b/, path);
 });
 
+test("the footer's long handles wrap, so large text widens no page", () => {
+  for (const [path, html] of pages) {
+    const handles = [...html.matchAll(/<span class="([^"]*)">@[\w.]+<\/span>/g)];
+    assert.equal(handles.length, 2, path);
+    for (const [, classes] of handles) assert.match(classes, /overflow-wrap:anywhere/, path);
+  }
+});
+
 test("a footer link under the pointer still reads at 4.5 to 1", () => {
   const PAGE = "#FAF7F4"; // --background in src/index.css, 24 38% 97%
   const palette = readFileSync(join(ROOT, "tailwind.config.ts"), "utf8").match(/pulse: \{[^}]*\}/)?.[0] ?? "";

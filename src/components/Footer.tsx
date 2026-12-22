@@ -89,10 +89,10 @@ const Footer = () => {
                 className="inline-flex items-center gap-3 group"
                 title="Blendn on Instagram"
               >
-                <span className="h-12 w-12 md:h-14 md:w-14 rounded-full border border-[#CFC7C2] flex items-center justify-center transition-colors group-hover:border-[#0D0C0C]">
+                <span className="h-12 w-12 shrink-0 md:h-14 md:w-14 rounded-full border border-[#CFC7C2] flex items-center justify-center transition-colors group-hover:border-[#0D0C0C]">
                   <Instagram className="h-7 w-7 md:h-8 md:w-8 text-[#0D0C0C]" strokeWidth={2} />
                 </span>
-                <span className="text-base sm:text-lg md:text-xl font-medium text-gray-900">@blendn.social</span>
+                <span className="text-base sm:text-lg md:text-xl font-medium text-gray-900 [overflow-wrap:anywhere]">@blendn.social</span>
               </a>
               <a
                 href="https://www.instagram.com/matrix.social.labs"
@@ -102,10 +102,10 @@ const Footer = () => {
                 className="inline-flex items-center gap-3 group"
                 title="Matrix Social Labs on Instagram"
               >
-                <span className="h-12 w-12 md:h-14 md:w-14 rounded-full border border-[#CFC7C2] flex items-center justify-center transition-colors group-hover:border-[#0D0C0C]">
+                <span className="h-12 w-12 shrink-0 md:h-14 md:w-14 rounded-full border border-[#CFC7C2] flex items-center justify-center transition-colors group-hover:border-[#0D0C0C]">
                   <Instagram className="h-7 w-7 md:h-8 md:w-8 text-[#0D0C0C]" strokeWidth={2} />
                 </span>
-                <span className="text-base sm:text-lg md:text-xl font-medium text-gray-900">@matrix.social.labs</span>
+                <span className="text-base sm:text-lg md:text-xl font-medium text-gray-900 [overflow-wrap:anywhere]">@matrix.social.labs</span>
               </a>
             </div>
           </div>

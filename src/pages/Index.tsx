@@ -66,7 +66,7 @@ const Index = () => {
   return (
     <div className="min-h-screen app-fade-in" id="top">
       <Navbar />
-      <main id="main" tabIndex={-1} className="space-y-4 outline-none sm:space-y-8"> {/* Reduced space on mobile */}
+      <main id="main" tabIndex={-1} className="space-y-4 focus:outline-none sm:space-y-8"> {/* Reduced space on mobile */}
         <Hero />
         <HumanoidSection />
         <SpecsSection />
