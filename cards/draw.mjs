@@ -1,0 +1,58 @@
+// node draw.mjs <og handler> <checkout> <covers> <out>: the share cards, drawn by that handler from invented API answers.
+// Only the API, the mark and the covers are answered here; the fonts come from the network, as they do live.
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+
+const [module, checkout, covers, out] = process.argv.slice(2);
+const { handle } = await import(resolve(module));
+const ENV = { SHARE_API_ORIGIN: "https://api.example.com", COVER_HOSTS: "covers.example.com" };
+const ID = "3d90533f-24c5-4d98-8a78-b44150a7b7b4";
+
+const event = ({ place, ...more } = {}) => ({
+  available: true,
+  event: {
+    id: ID, title: "An invented evening", description: "Invented for a test.", startsAt: "2027-01-09T13:30:00.000Z", timezone: "Asia/Kolkata", state: "upcoming", indexable: true, minAge: 18,
+    place: { venue: { id: "an-invented-hall", name: "An invented hall" }, area: "Bengaluru", ...place }, ...more,
+  },
+});
+const venue = (more) => ({ available: true, venue: { id: ID, name: "An invented hall", typeLabel: "Concert hall", area: "Indiranagar", city: "Bengaluru", indexable: true, upcoming: [], ...more } });
+const cover = (file) => ({ coverUrl: `https://covers.example.com/events/${file}` });
+const LONG_CITY = "Thiruvananthapuram Metropolitan Region";
+
+/** name, kind, the API's answer, its status */
+const CARDS = [
+  ["event", "event", event()],
+  ["event-three-line-title", "event", event({ title: "An invented evening of poetry, percussion and slow food under the old banyan", place: { area: LONG_CITY } })],
+  ["event-title-cut-long-place", "event", event({ title: "The longest invented evening of poetry, percussion, slow food and stories under the old banyan tree behind the library, until two", place: { venue: { id: "h", name: "The Invented Cultural Centre and Open Air Theatre" }, area: LONG_CITY } })],
+  ["event-kannada", "event", event({ title: "ಕನ್ನಡ ಕವಿತೆಯ ಸಂಜೆ", place: { area: "ಬೆಂಗಳೂರು" } })],
+  ["event-hindi", "event", event({ title: "कविता और संगीत की शाम", place: { area: "दिल्ली" } })],
+  ["event-mixed-and-emoji", "event", event({ title: "Café Zoë & friends: 夜 🎉" })],
+  ["event-cancelled", "event", event({ state: "cancelled" })],
+  ["event-cover-wide", "event", event(cover("wide.jpg"))],
+  ["event-cover-tall", "event", event(cover("tall.jpg"))],
+  ["event-cover-png-cancelled", "event", event({ ...cover("square.png"), state: "cancelled" })],
+  ["venue", "venue", venue()],
+  ["venue-long-name-and-city", "venue", venue({ name: "The Invented Cultural Centre and Open Air Theatre of the Old Town", typeLabel: "Performing arts", area: null, city: LONG_CITY })],
+  ["venue-kannada", "venue", venue({ name: "ಕಲಾ ಮಂದಿರ", area: "ಬೆಂಗಳೂರು" })],
+  ["event-not-there", "event", { available: false }, 404],
+  ["venue-api-down", "venue", {}, 503],
+];
+
+await mkdir(out, { recursive: true });
+for (const [name, kind, body, status = 200] of CARDS) {
+  const fetcher = async (input) => {
+    const url = new URL(input);
+    if (url.hostname === "api.example.com") return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+    if (url.pathname === "/brand/blendn-mark.svg") return new Response(await readFile(join(checkout, "public/brand/blendn-mark.svg")), { headers: { "content-type": "image/svg+xml" } });
+    if (url.hostname === "covers.example.com") return new Response(await readFile(join(covers, url.pathname.replace("/events/", ""))), { headers: { "content-type": url.pathname.endsWith(".png") ? "image/png" : "image/jpeg" } });
+    throw new Error(`not expected: ${url}`);
+  };
+  const started = performance.now();
+  const response = await handle(new Request(`https://www.blendn.app/api/og?kind=${kind}&id=${ID}`), ENV, fetcher);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  const wanted = status === 200 ? 200 : 302;
+  if (response.status !== wanted) throw new Error(`${name}: ${response.status}, not ${wanted}`);
+  await writeFile(join(out, `${name}.txt`), [response.status, ...[...response.headers].map((h) => h.join(": "))].join("\n") + "\n");
+  if (status === 200) await writeFile(join(out, `${name}.png`), bytes);
+  console.log(`${name}: ${response.status}, ${bytes.length} bytes, ${Math.round(performance.now() - started)} ms`);
+}

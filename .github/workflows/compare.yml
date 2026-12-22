@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 env:
-  MAIN_SHA: a65572353f2a8b6864feca5763d12f0d65358ec7
-  PR_SHA: cf3a023967eca9c2b6c8ae937df67874f0949ee1
+  MAIN_SHA: 3e85168e4629a98e79ce97232924a2a9c3dc7f20
+  PR_SHA: b417cb7d3bd2dd0a65464468d2507143ae388f0c
 
 jobs:
   compare:

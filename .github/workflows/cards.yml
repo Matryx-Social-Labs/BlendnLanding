@@ -1,0 +1,99 @@
+name: Share cards before and after
+
+# Lives only on landing-lane/boards, which is never merged. On the runner it draws the share cards with main and with the
+# branch, from invented names, and lays the pictures over each other. No secrets, no deploy.
+on:
+  push:
+    branches: [landing-lane/boards]
+    paths: [.github/workflows/cards.yml, cards/**]
+
+permissions:
+  contents: read
+
+env:
+  MAIN_SHA: 3e85168e4629a98e79ce97232924a2a9c3dc7f20
+  PR_SHA: b417cb7d3bd2dd0a65464468d2507143ae388f0c
+
+jobs:
+  cards:
+    name: main against the branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash # with pipefail
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.MAIN_SHA }}
+          path: main
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.PR_SHA }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Install
+        run: |
+          mkdir -p out library-files
+          test "$(git -C main rev-parse HEAD)" = "$MAIN_SHA"
+          test "$(git -C pr rev-parse HEAD)" = "$PR_SHA"
+          (cd main && npm ci --no-audit --no-fund) > /dev/null & a=$!
+          (cd pr && npm ci --no-audit --no-fund) > /dev/null & b=$!
+          npm install --prefix cards --no-save --no-package-lock --ignore-scripts @vercel/nft > /dev/null & c=$!
+          wait $a; wait $b; wait $c
+          {
+            echo "main   $MAIN_SHA"
+            echo "branch $PR_SHA"
+            echo "node   $(node --version)"
+            for side in main pr; do
+              for package in @vercel/og satori sharp @resvg/resvg-wasm; do
+                jq -r --arg side "$side" '"\($side)  \(.name) \(.version), needs node \(.engines.node // "any")"' "$side/node_modules/$package/package.json"
+              done
+            done
+            echo
+          } | tee out/cards.txt
+          for package in @vercel/og satori sharp; do echo "$package $(jq -r .version pr/node_modules/$package/package.json) published $(npm view "$package" time --json | jq -r --arg v "$(jq -r .version pr/node_modules/$package/package.json)" '.[$v]')"; done
+          for side in main pr; do cp -r "$side/node_modules/@vercel/og/dist" "library-files/$side"; done
+
+      - name: Pack the function as a deploy does
+        run: |
+          node cards/covers.mjs main covers
+          node cards/trace.mjs main deployed/before & a=$!
+          node cards/trace.mjs pr deployed/after & b=$!
+          wait $a; wait $b
+
+      - name: Draw every card, before and after, from the source and from the packed files
+        run: |
+          mkdir -p logs
+          draw() { node cards/draw.mjs "$1" "$2" covers "cards-out/$3" > "logs/$3.txt" 2>&1 || { cat "logs/$3.txt"; return 1; }; }
+          draw main/api/og.ts main before & a=$!
+          draw pr/api/og.ts pr after & b=$!
+          draw deployed/before/og.mjs main before-deployed & c=$!
+          draw deployed/after/og.mjs pr after-deployed & d=$!
+          wait $a; wait $b; wait $c; wait $d
+          paste -d '\n' logs/before.txt logs/after.txt
+
+      - name: Compare
+        run: node cards/compare.mjs | tee -a out/cards.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: cards
+          path: out
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: library-files
+          path: library-files
+          retention-days: 1
