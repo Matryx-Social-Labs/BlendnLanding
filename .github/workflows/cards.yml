@@ -80,6 +80,13 @@ jobs:
           draw deployed/after/og.mjs pr after-deployed & d=$!
           wait $a; wait $b; wait $c; wait $d
           paste -d '\n' logs/before.txt logs/after.txt
+          # Two ways to keep part of a long city on the venue card's one line, tried on copies of the branch.
+          line='lineClamp: 1, fontWeight: 500'
+          try() { cp -al pr "try-$1"; LINE="$line" NEW="$2" perl -0pi -e 's/\Q$ENV{LINE}\E/$ENV{NEW}/ or die "line not found"' "try-$1/src/lib/shareCard.ts"; draw "try-$1/api/og.ts" pr "$1"; }
+          try nowrap 'whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontWeight: 500' & a=$!
+          try break-all 'lineClamp: 1, wordBreak: "break-all", fontWeight: 500' & b=$!
+          wait $a; wait $b
+          cmp main/src/lib/shareCard.ts pr/src/lib/shareCard.ts
 
       - name: Compare
         run: node cards/compare.mjs | tee -a out/cards.txt

@@ -18,6 +18,7 @@ const event = ({ place, ...more } = {}) => ({
 const venue = (more) => ({ available: true, venue: { id: ID, name: "An invented hall", typeLabel: "Concert hall", area: "Indiranagar", city: "Bengaluru", indexable: true, upcoming: [], ...more } });
 const cover = (file) => ({ coverUrl: `https://covers.example.com/events/${file}` });
 const LONG_CITY = "Thiruvananthapuram Metropolitan Region";
+const CITY = "Thiruvananthapuram"; // one long word: it cannot wrap inside itself
 
 /** name, kind, the API's answer, its status */
 const CARDS = [
@@ -28,11 +29,19 @@ const CARDS = [
   ["event-hindi", "event", event({ title: "कविता और संगीत की शाम", place: { area: "दिल्ली" } })],
   ["event-mixed-and-emoji", "event", event({ title: "Café Zoë & friends: 夜 🎉" })],
   ["event-cancelled", "event", event({ state: "cancelled" })],
+  ["event-long-city", "event", event({ place: { area: CITY } })],
+  ["event-three-lines-at-88", "event", event({ title: "Midsummer Marathon Improvisations".slice(0, 32) })],
+  ["event-three-lines-at-88-cancelled", "event", event({ title: "Midsummer Marathon Improvisations".slice(0, 32), state: "cancelled", place: { area: LONG_CITY } })],
+  ["event-long-title-cancelled", "event", event({ title: "An invented evening of poetry, percussion and slow food under the old banyan", state: "cancelled", place: { area: LONG_CITY } })],
+  ["event-one-long-word", "event", event({ title: "Thiruvananthapuramkaaranavar" })],
+  ["event-kannada-cut", "event", event({ title: "ಕನ್ನಡ ಕವಿತೆಯ ಸಂಜೆ ಮತ್ತು ಜಾನಪದ ಸಂಗೀತ ಹಾಗೂ ಊಟ ಹಳೆಯ ಆಲದ ಮರದ ಕೆಳಗೆ ರಾತ್ರಿ ಎರಡರವರೆಗೆ", place: { area: "ಬೆಂಗಳೂರು" } })],
   ["event-cover-wide", "event", event(cover("wide.jpg"))],
   ["event-cover-tall", "event", event(cover("tall.jpg"))],
   ["event-cover-png-cancelled", "event", event({ ...cover("square.png"), state: "cancelled" })],
   ["venue", "venue", venue()],
   ["venue-long-name-and-city", "venue", venue({ name: "The Invented Cultural Centre and Open Air Theatre of the Old Town", typeLabel: "Performing arts", area: null, city: LONG_CITY })],
+  ["venue-long-city", "venue", venue({ typeLabel: "Performing arts", area: null, city: CITY })],
+  ["venue-one-long-word", "venue", venue({ name: "Thiruvananthapuramkaaranavar" })],
   ["venue-kannada", "venue", venue({ name: "ಕಲಾ ಮಂದಿರ", area: "ಬೆಂಗಳೂರು" })],
   ["event-not-there", "event", { available: false }, 404],
   ["venue-api-down", "venue", {}, 503],
@@ -40,8 +49,10 @@ const CARDS = [
 
 await mkdir(out, { recursive: true });
 for (const [name, kind, body, status = 200] of CARDS) {
+  const asked = new Set();
   const fetcher = async (input) => {
     const url = new URL(input);
+    asked.add(url.hostname);
     if (url.hostname === "api.example.com") return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
     if (url.pathname === "/brand/blendn-mark.svg") return new Response(await readFile(join(checkout, "public/brand/blendn-mark.svg")), { headers: { "content-type": "image/svg+xml" } });
     if (url.hostname === "covers.example.com") return new Response(await readFile(join(covers, url.pathname.replace("/events/", ""))), { headers: { "content-type": url.pathname.endsWith(".png") ? "image/png" : "image/jpeg" } });
@@ -52,6 +63,7 @@ for (const [name, kind, body, status = 200] of CARDS) {
   const bytes = Buffer.from(await response.arrayBuffer());
   const wanted = status === 200 ? 200 : 302;
   if (response.status !== wanted) throw new Error(`${name}: ${response.status}, not ${wanted}`);
+  if (Boolean(body.event?.coverUrl) !== asked.has("covers.example.com")) throw new Error(`${name}: the cover was not asked for, or one was that should not be`);
   await writeFile(join(out, `${name}.txt`), [response.status, ...[...response.headers].map((h) => h.join(": "))].join("\n") + "\n");
   if (status === 200) await writeFile(join(out, `${name}.png`), bytes);
   console.log(`${name}: ${response.status}, ${bytes.length} bytes, ${Math.round(performance.now() - started)} ms`);
