@@ -278,6 +278,9 @@ const Navbar = () => {
           isMenuOpen ? "opacity-100 visible pointer-events-auto" : "opacity-0 invisible pointer-events-none"
         )}
         id="mobile-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
         aria-hidden={!isMenuOpen}
       >
         <button

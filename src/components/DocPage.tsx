@@ -42,7 +42,7 @@ const DocPage: React.FC<DocPageProps> = ({ title, lastUpdated, children }) => {
               <p className="mt-3 text-sm text-gray-500">Last updated: {lastUpdated}</p>
             ) : null}
           </header>
-          <div className="prose prose-gray max-w-none prose-headings:font-display prose-headings:tracking-tight prose-headings:scroll-mt-28 prose-a:text-[#C2410C] prose-a:underline-offset-2 hover:prose-a:text-[#9A3412] prose-li:marker:text-pulse-500 prose-th:text-left prose-th:align-bottom prose-td:min-w-[9rem] prose-code:rounded prose-code:bg-gray-100 prose-code:px-1 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none">
+          <div className="prose prose-gray max-w-none break-words prose-headings:font-display prose-headings:tracking-tight prose-headings:scroll-mt-28 prose-a:text-[#C2410C] prose-a:underline-offset-2 hover:prose-a:text-[#9A3412] prose-li:marker:text-pulse-500 prose-th:text-left prose-th:align-bottom prose-td:min-w-[9rem] prose-code:rounded prose-code:bg-gray-100 prose-code:px-1 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none">
             {children}
           </div>
         </article>
