@@ -5,7 +5,7 @@ Last updated: 22 December 2026
 - **App:** Blend’n: Meet People at Events
 - **Developer:** Matryx Social Labs Private Limited
 
-**If a child is in danger, call 112 in India, or your local emergency number.** Blend’n can’t send help.
+**If a child is in danger, call [**112**](tel:112) in India, or your local emergency number.** Blend’n can’t send help.
 
 These standards apply to everyone who uses Blend’n, and to everything on it: profiles, photos, messages, rooms and events.
 
