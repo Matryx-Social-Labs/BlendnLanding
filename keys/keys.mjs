@@ -192,14 +192,29 @@ const PROMISES = {
       const r = await page.evaluate(() => {
         const root = document.documentElement;
         const out = [...document.querySelectorAll("body *")].filter((e) => !e.closest("#mobile-menu, main div:has(> table)") && !e.children.length && e.getBoundingClientRect().right > root.clientWidth + 1);
-        return { over: root.scrollWidth - root.clientWidth, who: [...new Set(out.map((e) => `${e.tagName.toLowerCase()} "${e.textContent.trim().slice(0, 40)}"`))].slice(0, 4) };
+        return { wide: root.scrollWidth, screen: root.clientWidth, over: root.scrollWidth - root.clientWidth, who: [...new Set(out.map((e) => `${e.tagName.toLowerCase()} "${e.textContent.trim().slice(0, 40)}"`))].slice(0, 4) };
       });
-      seen.push({ ok: r.over <= 0, line: `${path} ${r.over > 0 ? `${r.over}px too wide: ${r.who.join(", ")}` : "fits"}` });
+      seen.push({ ok: r.over <= 0, line: `${path} ${r.wide} px on a screen of ${r.screen}${r.over > 0 ? ` (${r.over} too wide: ${r.who.join(", ")})` : ""}` });
       if (path === "/privacy") {
         await page.evaluate(() => { const at = [...document.querySelectorAll("main a[href^='mailto:grievance'], main a[href^='mailto:']")].at(-1); at.scrollIntoView({ behavior: "instant", block: "center" }); });
         await page.waitForTimeout(400);
         await page.screenshot({ path: `out/${ENGINE}-address-200-390-${build}.png` });
+        await page.locator("footer a[href*='matrix.social.labs']").evaluate((e) => e.scrollIntoView({ behavior: "instant", block: "center" }));
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `out/${ENGINE}-footer-200-390-${build}.png` });
       }
+    }
+    return [seen.every((s) => s.ok), seen.map((s) => s.line).join("; "), page];
+  },
+  "8 in high-contrast mode no line stands round the content at rest": async (build) => {
+    const seen = [];
+    let page;
+    for (const [path, what] of [["/", "main"], ["/help", "h1"]]) {
+      await page?.context().close();
+      page = await open(build, path);
+      await page.emulateMedia({ forcedColors: "active" });
+      const style = await page.locator(what).first().evaluate((e) => getComputedStyle(e).outlineStyle);
+      seen.push({ ok: style === "none", line: `${path} ${what}: ${style}` });
     }
     return [seen.every((s) => s.ok), seen.map((s) => s.line).join("; "), page];
   },
@@ -308,7 +323,10 @@ if (ENGINE === "chromium") {
   const CHANGES = [
     ["the menu is a dialog named Menu", ' id="mobile-menu" aria-hidden="true"', ' id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"'],
     ["long words wrap", 'class="prose prose-gray max-w-none prose-headings', 'class="prose prose-gray max-w-none break-words prose-headings'],
-    ["the home page's content can take the focus", '<main id="main" class="space-y-4 sm:space-y-8">', '<main id="main" tabindex="-1" class="space-y-4 outline-none sm:space-y-8">'],
+    ["the home page's content can take the focus", '<main id="main" class="space-y-4 sm:space-y-8">', '<main id="main" tabindex="-1" class="space-y-4 focus:outline-none sm:space-y-8">'],
+    ["the title's outline is off only while it has the focus", 'class="section-title text-gray-900 outline-none"', 'class="section-title text-gray-900 focus:outline-none"'],
+    ["the footer's handles wrap", 'font-medium text-gray-900">@', 'font-medium text-gray-900 [overflow-wrap:anywhere]">@'],
+    ["and their round icons keep their shape", '<span class="h-12 w-12 md:h-14', '<span class="h-12 w-12 shrink-0 md:h-14'],
   ];
   console.log(`\nthe built pages, ${files.length} (${readdirSync("branch/dist").filter((f) => f.endsWith(".html")).length} on the branch)`);
   for (const file of files) {
