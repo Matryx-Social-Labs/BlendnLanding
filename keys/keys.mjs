@@ -267,9 +267,13 @@ if (ENGINE === "chromium") {
   // a page that differs is taken again, both builds, up to four times. It passes only if a picture of each is identical;
   // where the first two differed is printed either way.
   const { PNG } = await import("pngjs").then((m) => m.default ?? m);
-  const take = async (build, shot, stops) => {
+  const BY_HAND = {
+    "the tables' Tab stop": () => document.querySelectorAll("main div:has(> table)").forEach((e) => e.scrollWidth > e.clientWidth && e.setAttribute("tabindex", "0")),
+    "the menu beside the header": () => { const menu = document.getElementById("mobile-menu"); menu.classList.replace("z-[1000]", "z-50"); document.querySelector("body header").after(menu); },
+  };
+  const take = async (build, shot, changes = []) => {
     const page = await open(build, shot.path, { width: shot.width, height: 900 });
-    if (stops) await page.locator("main div:has(> table)").evaluateAll((list) => list.forEach((e) => e.scrollWidth > e.clientWidth && e.setAttribute("tabindex", "0")));
+    for (const change of changes) await page.evaluate(BY_HAND[change]);
     await page.waitForTimeout(1200);
     const png = PNG.sync.read(await page.screenshot({ fullPage: true, animations: "disabled", timeout: 40000 }));
     await page.context().close();
@@ -299,10 +303,14 @@ if (ENGINE === "chromium") {
       const steady = mains.length < 2 || mains.slice(1).every((m) => apart(mains[0], m).n === 0);
       console.log(`  drawn ${shot.path} at ${shot.width}: ${same ? "not one pixel differs" : "DIFFERS"}${first.n ? ` (first pictures: ${first.where}; ${mains.length} taken; main the same as itself each time: ${steady})` : ""}`);
       if (same) continue;
-      // The Tab stop on a wide table is one of the changes. Is it alone the cause? Main again, with only that added by hand.
-      const byHand = await take("main", shot, true);
-      const alone = branches.some((w) => apart(byHand, w).n === 0);
-      console.log(`    main with only the tables' Tab stop added by hand: ${alone ? "the same as the branch, to the pixel" : `still differs, ${apart(byHand, branches[0]).where}`}`);
+      // Which of the listed changes does it? Main again, with only that one made by hand, then with both.
+      let alone = false;
+      for (const changes of [...Object.keys(BY_HAND).map((c) => [c]), Object.keys(BY_HAND)]) {
+        const byHand = await take("main", shot, changes);
+        const nearest = branches.map((w) => apart(byHand, w)).sort((a, b) => a.n - b.n)[0];
+        alone ||= nearest.n === 0;
+        console.log(`    ${shot.path} at ${shot.width}, main with only ${changes.join(" and ")} changed by hand: ${nearest.n === 0 ? "the same as the branch, to the pixel" : `still differs, ${nearest.where}`}`);
+      }
       const { left, top, right, bottom } = first;
       if (first.n > 0) for (const [build, png] of [["main", mains[0]], ["branch", branches[0]]]) {
         const crop = new PNG({ width: right - left + 41, height: bottom - top + 41 });
