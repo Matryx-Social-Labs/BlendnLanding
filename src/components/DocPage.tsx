@@ -1,4 +1,5 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
+import { useNavigationType } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -11,23 +12,29 @@ type DocPageProps = {
 
 /** Layout for the policy pages: the site's navbar and footer around a readable column of prose. */
 const DocPage: React.FC<DocPageProps> = ({ title, lastUpdated, children }) => {
+  const main = useRef<HTMLElement>(null);
+  const arrivedBy = useNavigationType();
+
   useEffect(() => {
     // A link to a section (/privacy#location) lands on it; any other arrival starts at the top,
     // or a footer link would keep the footer's scroll position.
     const section = window.location.hash ? document.getElementById(decodeURIComponent(window.location.hash.slice(1))) : null;
     if (section) section.scrollIntoView({ behavior: "instant" });
     else window.scrollTo({ top: 0, behavior: "instant" });
+    // A link within the site changes the page but leaves the focus on the link, at the bottom of the new page.
+    // Opened, reloaded or gone back to ("POP"), the page is the browser's to start.
+    if (!section && arrivedBy !== "POP") main.current?.focus({ preventScroll: true });
     const previousTitle = document.title;
     document.title = /Blend[’']n/.test(title) ? title : `${title} · Blend’n`;
     return () => {
       document.title = previousTitle;
     };
-  }, [title]);
+  }, [title]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="min-h-screen flex flex-col bg-background" id="top">
       <Navbar />
-      <main id="main" className="flex-1 px-4 sm:px-6 pt-28 sm:pt-32 pb-16 sm:pb-24">
+      <main ref={main} id="main" tabIndex={-1} className="outline-none flex-1 px-4 sm:px-6 pt-28 sm:pt-32 pb-16 sm:pb-24">
         <article className="mx-auto max-w-prose">
           <header className="mb-10 border-b border-gray-200 pb-8">
             <h1 className="section-title text-gray-900">{title}</h1>

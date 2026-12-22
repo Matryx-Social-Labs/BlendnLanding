@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
@@ -50,6 +50,29 @@ const Navbar = () => {
       document.body.style.overflow = '';
     };
   }, []);
+
+  const bar = useRef<HTMLDivElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  // The open menu covers the page, so what is behind it is out of reach of Tab and of a screen reader.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const opener = menuButton.current;
+    const behind = [bar.current, ...document.querySelectorAll(".skip-to-content, #main, #footer")];
+    behind.forEach((el) => el?.setAttribute("inert", ""));
+    closeButton.current?.focus();
+    // From md up the menu is not drawn: a phone turned sideways would keep a page nothing can reach.
+    const wide = window.matchMedia("(min-width: 768px)");
+    const close = () => setIsMenuOpen(false);
+    wide.addEventListener("change", close);
+    return () => {
+      wide.removeEventListener("change", close);
+      document.body.style.overflow = '';
+      behind.forEach((el) => el?.removeAttribute("inert"));
+      opener?.focus({ preventScroll: true });
+    };
+  }, [isMenuOpen]);
 
   // Determine active section for highlighting nav links
   useEffect(() => {
@@ -119,7 +142,7 @@ const Navbar = () => {
         onHome && !isScrolled ? "bg-transparent border-transparent" : "bg-background/90 backdrop-blur border-b border-gray-100"
       )}
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 min-h-[20px] relative">
+      <div ref={bar} className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 min-h-[20px] relative">
         {/* Left: Logo */}
         <div className="flex items-center gap-2">
           <Link
@@ -221,7 +244,8 @@ const Navbar = () => {
           )}
           {/* Mobile menu button - top right on mobile */}
           <button
-            className="md:hidden text-gray-700 p-3 focus:outline-none rounded-full hover:bg-gray-100 active:bg-gray-200 transition"
+            ref={menuButton}
+            className="md:hidden text-gray-700 p-3 rounded-full hover:bg-gray-100 active:bg-gray-200 transition"
             onClick={toggleMenu}
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={isMenuOpen}
@@ -242,6 +266,7 @@ const Navbar = () => {
         aria-hidden={!isMenuOpen}
       >
         <button
+          ref={closeButton}
           className="absolute right-4 top-4 p-2 rounded-full text-gray-700 hover:bg-gray-100 active:bg-gray-200 transition"
           aria-label="Close menu"
           onClick={() => {
