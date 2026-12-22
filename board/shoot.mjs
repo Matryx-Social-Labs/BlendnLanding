@@ -4,8 +4,10 @@ import { spawn } from "node:child_process";
 import { copyFile, readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
+// Tall enough for the whole hero, so the shot is the window itself: a full-page shot starts the header's fade-in again
+// and loses the photo.
 const WIDTHS = [
-  { width: 390, height: 844, dpr: 2, phone: true },
+  { width: 390, height: 930, dpr: 2, phone: true },
   { width: 1440, height: 900, dpr: 1, phone: false },
 ];
 const BUILDS = ["main", "pr", "hero-a", "hero-b"];
@@ -37,13 +39,13 @@ async function open(url) {
     }
 }
 
-async function openHome(browser, port, { width, height, dpr, phone }) {
+async function openHome(port, { width, height, dpr, phone }) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, isMobile: phone, hasTouch: phone, serviceWorkers: "block" });
   // Read only: no page view or beacon leaves the runner.
   await context.route("**/*", (route) => (route.request().method() === "GET" ? route.continue() : route.abort()));
   // The marks are sketched with random strokes: the same strokes every time, or no two shots would be the same file.
   await context.addInitScript(() => {
-    Math.random = () => 0.5;
+    Math.random = () => 0.4242;
   });
   const page = await context.newPage();
   await page.goto(`http://127.0.0.1:${port}/`);
@@ -51,30 +53,31 @@ async function openHome(browser, port, { width, height, dpr, phone }) {
   return page;
 }
 
-/** What the header holds and whether it can be seen, once everything has settled. */
-const header = (page) =>
+/** Links in the header that are there but cannot be seen. */
+const unseen = (page) =>
   page.evaluate(() =>
     [...document.querySelectorAll("header a")]
-      .filter((a) => a.getClientRects().length)
-      .map((a) => `${a.innerText.trim() || a.ariaLabel}: opacity ${getComputedStyle(a).opacity}, ${a.getAnimations().map((x) => `${x.animationName ?? x.transitionProperty} ${x.playState} at ${Math.round(x.currentTime)}`).join(" + ") || "no animation"}`)
-      .join("\n    "),
+      .filter((a) => a.checkVisibility({ visibilityProperty: true }) && !a.closest("#mobile-menu") && getComputedStyle(a).opacity !== "1")
+      .map((a) => a.innerText || a.ariaLabel),
   );
 
 async function shootHero(build, port, size, again = "") {
   const { width, height } = size;
-  const page = await openHome(browser, port, size);
+  const page = await openHome(port, size);
   const seen = await page.evaluate(async () => {
     await document.fonts.ready;
     const hero = document.querySelector("#hero");
-    await Promise.all([...hero.querySelectorAll("img")].map((img) => img.decode()));
-    const box = hero.getBoundingClientRect();
-    return { bottom: Math.ceil(box.bottom + scrollY), fonts: [...document.fonts].map((f) => `${f.family} ${f.weight} ${f.status}`), words: hero.innerText.replace(/\s+/g, " ").trim() };
+    await Promise.all([...hero.querySelectorAll("img")].map((img) => ((img.decoding = "sync"), img.decode())));
+    return { fonts: [...document.fonts].map((f) => `${f.family} ${f.weight} ${f.status}`), words: hero.innerText.replace(/\s+/g, " ").trim() };
   });
   const failed = seen.fonts.filter((font) => font.endsWith("error"));
   if (failed.length || !seen.fonts.some((font) => font.endsWith("loaded"))) throw new Error(`${build} ${width}: fonts ${seen.fonts}`);
   await page.waitForTimeout(SETTLE_MS);
-  await page.screenshot({ path: file(build + again, width), fullPage: true, clip: { x: 0, y: 0, width, height: seen.bottom } });
-  console.log(`${build}${again} at ${width}: ${width}x${seen.bottom}, first screen ends at ${height}. ${seen.words}\n    ${await header(page)}`);
+  const hidden = await unseen(page);
+  const bottom = await page.evaluate(() => Math.round(document.querySelector("#hero").getBoundingClientRect().bottom));
+  if (hidden.length || bottom > height) throw new Error(`${build} ${width}: the hero ends at ${bottom}, not seen in the header: ${hidden}`);
+  await page.screenshot({ path: file(build + again, width) });
+  console.log(`${build}${again} at ${width}: the hero ends at ${bottom} of ${height}. ${seen.words}`);
   await page.context().close();
 }
 
@@ -100,15 +103,6 @@ try {
   }
   // main a second time: what two shots of one build differ by is noise, not the branch.
   for (const size of WIDTHS) await shootHero("main", FIRST_PORT, size, "-again");
-  // The header on a desktop, in both browsers, as the window shows it (no full-page shot).
-  for (const channel of ["chromium", "chromium-headless-shell"]) {
-    const other = await chromium.launch({ channel, args: ARGS });
-    const page = await openHome(other, FIRST_PORT, WIDTHS[1]);
-    await page.waitForTimeout(SETTLE_MS);
-    await page.screenshot({ path: `out/header-${channel}.png`, clip: { x: 0, y: 0, width: 1440, height: 80 } });
-    console.log(`header in ${channel}:\n    ${await header(page)}`);
-    await other.close();
-  }
   for (const size of WIDTHS) await layOut(size);
   await copyFile("board/READ-ME.txt", "out/READ-ME.txt");
 } finally {
