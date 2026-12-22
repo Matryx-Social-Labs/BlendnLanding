@@ -164,3 +164,9 @@ test("the not-found page keeps the site's header and footer, and offers home, he
   const main = page.match(/<main[\s>][\s\S]*?<\/main>/)?.[0] ?? "";
   for (const href of ["/", "/help", "https://organizers.blendn.app"]) assert.ok(main.includes(`href="${href}"`), href);
 });
+
+test("iPhone and Android, in one wording: the question is the same on / and /help, and no page calls the beta open now", () => {
+  for (const path of ["/", "/help"]) assert.match(text(served.get(path)!), /Is Blend[’']n on iPhone and Android\?/, path);
+  for (const [path, html] of served) assert.doesNotMatch(html, /beta is open now/, path);
+  assert.doesNotMatch(text(served.get("/help")!), /India\s+and\s+Canada/, "/help");
+});
