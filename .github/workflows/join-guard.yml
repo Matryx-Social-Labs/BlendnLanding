@@ -1,0 +1,46 @@
+name: The join block, a guard broken on purpose
+
+# Lives only on landing-lane/boards, which is never merged. The table test must go red when the download section says
+# "Android is coming." while an Android link is set. Here it is broken twice on purpose, and the test must name that and nothing else.
+on:
+  push:
+    branches: [landing-lane/boards]
+    paths: [.github/workflows/join-guard.yml]
+
+permissions:
+  contents: read
+
+env:
+  PR_SHA: 27894947f2dca8c42366093acd158cbaaa35202c
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash # with pipefail
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.PR_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: |
+          GUARD='download: Android has a link, so it is not still coming'
+          run() { node --test src/lib/availability.test.ts > "$1.log" 2>&1; }
+          count() { grep -aE "^ℹ (pass|fail)" "$1.log" | tr '\n' ' '; }
+          run whole; echo "as it is: $(count whole)"
+          broken() { # name, file, sed
+            sed -i "$3" "$2"; ! git diff --quiet || { echo "$1: nothing was broken"; exit 1; }
+            git diff -U0 | grep '^[+-][^+-]' | cut -c1-220
+            if run "$1"; then echo "$1: the test did not notice"; exit 1; fi
+            echo "$1: $(count "$1"); failures that name the guard: $(grep -aoF "$GUARD" "$1.log" | sort | uniq -c | awk '{print $1}')"
+            grep -aE '^✖ .*(ms)' "$1.log" | sort -u | cut -c1-140
+            grep -qaF "$GUARD" "$1.log"; git checkout -q -- "$2"
+          }
+          broken "the Android beta's sentence" src/lib/downloads.ts 's/beta: "On Android, the beta is open now\."/beta: "Android is coming."/'
+          broken "the join block with an Android link" src/lib/downloads.ts 's/ios\.state === "beta" \&\& android\.state === "soon"/ios.state === "beta"/'
