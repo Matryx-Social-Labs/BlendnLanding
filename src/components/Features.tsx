@@ -140,10 +140,10 @@ const Features = () => {
             <span>Features</span>
           </div>
           <h2 className="section-title mb-3 sm:mb-4 opacity-0 fade-in-element">
-            Stuff you’ll <Highlighter action="highlight" trigger="visible" color="#f97316" padding={2}>actually</Highlighter> use
+            What’s <Highlighter action="highlight" trigger="visible" color="#f97316" padding={2}>in the app</Highlighter>
           </h2>
           <p className="section-subtitle mx-auto opacity-0 fade-in-element lg:max-w-none lg:whitespace-nowrap">
-            Real-life plans, zero cringe. Built for nights out, festivals, pop-ups, and everything in between.
+            Five things, all for the night you’re out.
           </p>
         </div>
 
@@ -151,34 +151,34 @@ const Features = () => {
           <FeatureCard
             icon={<Sparkles className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
             title="The Pulse"
-            description="Your city tonight: featured picks, what’s on now, and places near you. No doomscroll."
+            description="Your city tonight: featured picks, what’s on now, and places near you."
             index={0}
             className="lg:col-span-2"
           />
           <FeatureCard
             icon={<MapPin className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
             title="Check‑in"
-            description="Tap in when you’re at the event to unlock its room."
+            description="Check in when you’re at the event and its room opens."
             index={1}
             className="lg:col-span-2"
           />
           <FeatureCard
             icon={<EyeOff className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
-            title="Anonymous by default"
-            description={`Made-up names until you choose to reveal. Pick what you’re here for: networking, making friends, or just the event.`}
+            title="A nickname in every room"
+            description="The app gives you one, like Cosmic Panda. The room sees that until you choose to show more."
             index={2}
             className="lg:col-span-2"
           />
           <FeatureCard
             icon={<MessageCircle className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
-            title="Event Chat (No Cringe)"
-            description="Anonymous chat for every event. Ask questions, find the afters, or drop a one‑liner."
+            title="The room chat"
+            description="One chat for everyone who’s checked in. Ask a question, find the afters, or drop a one‑liner."
             index={3}
             className="lg:col-span-2 lg:col-start-2"
           />
           <FeatureCard
             icon={<Users className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
-            title="Crew Linking"
+            title="Crews"
             description={`Come with your friends. Meet theirs.`}
             index={4}
             className="sm:col-span-2 lg:col-span-2"

@@ -27,13 +27,13 @@ const STEPS: Step[] = [
     key: "room",
     screen: "room",
     title: "Talk to the room",
-    body: "Everyone in the room appears under a made-up name. Ask how long the queue is, save someone a seat, find the afters.",
+    body: "Everyone in the room goes by a nickname. Ask how long the queue is, save someone a seat, find the afters.",
   },
   {
     key: "wave",
     screen: "match",
     title: "Wave. Talk if they wave back.",
-    body: "Wave at someone. If they wave back, you can talk one to one, still under your made-up names. You decide if and when to show who you are.",
+    body: "Wave at someone. If they wave back, you can talk one to one, still under your nicknames. When you both tap Swap names, you each see the other’s name and photo.",
   },
 ];
 
@@ -121,10 +121,10 @@ const HowItWorks = () => {
           <span>How it works</span>
         </div>
         <h2 id="how-it-works-title" className="section-title opacity-0 animate-on-scroll">
-          One night, four steps
+          Say hi before you walk&nbsp;over
         </h2>
         <p className="section-subtitle opacity-0 animate-on-scroll">
-          From finding a plan to meeting someone there. Scroll to play it, or try it: the phone is an {LIVE_CAPTION.toLowerCase()}, with invented events and people.
+          One night in four steps, from finding a plan to meeting someone there. Scroll to play it, or try it yourself. The phone is an {LIVE_CAPTION.toLowerCase()}, with invented events and people.
         </p>
 
         <div className="mt-8 lg:mt-4 lg:grid lg:grid-cols-2 lg:gap-16">

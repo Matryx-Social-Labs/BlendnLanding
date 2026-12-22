@@ -139,7 +139,7 @@ const HumanoidSection = () => {
                     One room. You choose why you’re&nbsp;here.
                   </h3>
                   <p className="text-white/90 text-base sm:text-lg md:text-xl">
-                    Everyone who came alone is in the room too. Wave at someone across the room. Nothing happens unless they wave back.
+                    Networking, making friends, or just the event. Wave at someone in the room, and if they wave back, you can talk.
                   </p>
                 </div>
               </div>
@@ -176,12 +176,12 @@ const HumanoidSection = () => {
                 <div className="max-w-2xl">
                  
                   <h3 className="text-2xl sm:text-3xl md:text-4xl font-display text-white font-bold leading-tight mb-4">
-                    Discover, Connect, Vibe
+                    Find a plan, get in, say hi
                   </h3>
                   <ul className="space-y-4 text-white/90 text-base sm:text-lg md:text-xl">
                     <li>Find what’s on near you tonight, events and places (yes, even the ones your friend gatekeeps)</li>
                     <li>Check in when you’re at the event and its room opens</li>
-                    <li>Talk to the room under a made-up name, and one to one when you both wave</li>
+                    <li>Talk to the room under a nickname, and one to one when you both wave</li>
                   </ul>
                 </div>
               </div>
@@ -211,7 +211,7 @@ const HumanoidSection = () => {
               <div className="relative z-10 p-5 sm:p-6 md:p-8 h-full flex items-center">
                 <div className="max-w-2xl">
                   <h3 className="text-2xl sm:text-3xl md:text-4xl font-display text-white font-bold leading-tight mb-4">
-                    Find what’s on, show up, and meet the people who are really there.
+                    Find what’s on, show up, and see who else came.
                   </h3>
                   <p className="text-white/90 text-base sm:text-lg md:text-xl">
                     Because scrolling from your couch is out. Showing up and vibing <span className="font-semibold underline decoration-2 underline-offset-4">IRL</span>? That’s the Blend’n way.

@@ -25,12 +25,15 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Brand + Tagline */}
           <div className="space-y-4">
-            <a href={sectionHref("top")} className="inline-flex items-center gap-3" aria-label="Blend'n home">
-              <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-9 md:h-10 w-auto" loading="lazy" width={141} height={40} />
+            <a href={sectionHref("top")} className="inline-flex items-center gap-3" aria-label="Blend’n home">
+              <img src="/brand/blendn-lockup.svg" alt="Blend’n" className="h-9 md:h-10 w-auto" loading="lazy" width={141} height={40} />
             </a>
             <p className="text-gray-600 text-sm leading-relaxed max-w-sm">
-              Blend'n is a free app for nights out, for adults 18 and over in India
-              and Canada. Made by Matrix Social Labs.
+              Blend’n is a free app for nights out, for adults 18 and over. Bengaluru first. Made by{" "}
+              <a href="https://www.matrixsociallabs.com/" className="text-gray-900 underline underline-offset-2 hover:text-pulse-500 transition-colors">
+                Matrix Social Labs
+              </a>
+              .
             </p>
             <p className="text-gray-600 text-sm">
               Questions?{" "}

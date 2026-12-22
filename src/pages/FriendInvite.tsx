@@ -23,9 +23,9 @@ import { offerFor } from "@/lib/downloads";
  */
 
 const STEPS = [
-  { icon: Link2, title: "A friend sent you this", body: "Their own link. It's the only way anyone reaches them on Blend'n." },
-  { icon: UserPlus, title: "Open it in the app", body: "You'll see who sent it, and can ask to be friends. They say yes." },
-  { icon: ShieldCheck, title: "Nobody can look you up", body: "There's no search. Friends find each other through links like this one." },
+  { icon: Link2, title: "A friend sent you this", body: "It’s their own link, made in the app." },
+  { icon: UserPlus, title: "Open it in the app", body: "You’ll see who sent it, and can ask to be friends. They say yes." },
+  { icon: ShieldCheck, title: "Nobody can look you up", body: "There’s no search. Friends find each other through links like this one." },
 ];
 
 const FriendInvite: React.FC = () => {
@@ -45,8 +45,8 @@ const FriendInvite: React.FC = () => {
       <div className="absolute -top-[10%] -right-[5%] w-1/2 h-[70%] bg-pulse-gradient opacity-20 blur-3xl rounded-full" />
 
       <div className="relative mx-auto flex max-w-3xl flex-col items-center text-center">
-        <Link to="/" aria-label="Blend'n home">
-          <img src="/brand/blendn-lockup.svg" alt="Blend'n" className="h-11 w-auto" width={155} height={44} />
+        <Link to="/" aria-label="Blend’n home">
+          <img src="/brand/blendn-lockup.svg" alt="Blend’n" className="h-11 w-auto" width={155} height={44} />
         </Link>
 
         <div className="pulse-chip mt-10 opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
@@ -60,7 +60,7 @@ const FriendInvite: React.FC = () => {
           className="section-title mt-4 max-w-xl text-3xl sm:text-5xl leading-tight opacity-0 animate-fade-in"
           style={{ animationDelay: "0.3s" }}
         >
-          You&apos;ve been invited to Blend&apos;n
+          You’ve been invited to Blend’n
         </h1>
 
         <p

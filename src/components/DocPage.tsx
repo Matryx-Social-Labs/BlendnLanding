@@ -18,7 +18,7 @@ const DocPage: React.FC<DocPageProps> = ({ title, lastUpdated, children }) => {
     if (section) section.scrollIntoView({ behavior: "instant" });
     else window.scrollTo({ top: 0, behavior: "instant" });
     const previousTitle = document.title;
-    document.title = title.includes("Blend'n") ? title : `${title} · Blend'n`;
+    document.title = /Blend[’']n/.test(title) ? title : `${title} · Blend’n`;
     return () => {
       document.title = previousTitle;
     };

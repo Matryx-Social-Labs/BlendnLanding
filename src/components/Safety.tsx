@@ -5,11 +5,11 @@ import HeldBackSlot from "@/components/HeldBackSlot";
 
 // Each line is backed by the app or by /safety; keep them in step with src/content/safety.md.
 const SAFETY_POINTS = [
-  { title: "Strictly 18+", body: "We ask for your date of birth when you sign up and refuse anyone younger." },
-  { title: "A made-up name in every room", body: "People see a made-up name, not who you are. You choose if and when to show your real name and photo." },
-  { title: "Only people who are there", body: "You check in at the event to get into its room, so the people talking are the people in the room." },
+  { title: "Strictly 18+", body: "We ask for your date of birth when you join, and refuse anyone under 18. If you think someone in a room is younger, write to support@blendn.app." },
+  { title: "A nickname in every room", body: "People in the room see a nickname, a blurred photo, your field of work and the interests you share. They see your name if you choose to show it." },
+  { title: "You check in to get in", body: "A room opens to you once you’ve checked in at the event, so everyone in it came." },
   { title: "Checked automatically", body: "Messages, posts and photos are checked automatically for safety, including by OpenAI." },
-  { title: "Report or block anyone", body: "Our team reads every report, and we never tell people who reported them." },
+  { title: "Report or block anyone", body: "You can do both from their card in the room, and we never tell people who reported them." },
 ];
 
 const Safety = () => (
@@ -22,10 +22,10 @@ const Safety = () => (
             <span>Safety</span>
           </div>
           <h2 id="safety-title" className="section-title opacity-0 animate-on-scroll">
-            Anonymous, not lawless
+            Every room has rules
           </h2>
           <p className="section-subtitle opacity-0 animate-on-scroll">
-            Rooms are full of people you haven’t met yet, so the rules come with the room.
+            Rooms are full of people you haven’t met yet, so these five rules come with the room.
           </p>
           <ul className="mt-8 space-y-5">
             {SAFETY_POINTS.map((point, index) => (
@@ -56,7 +56,7 @@ const Safety = () => (
             <HeldBackSlot />
           </div>
           <figcaption className="mt-4 text-center text-sm text-gray-700">
-            What you see when a message you send is held back. Nobody else sees it.
+            What you see when a message you send is held back. Nobody else in the room sees it.
           </figcaption>
         </figure>
       </div>

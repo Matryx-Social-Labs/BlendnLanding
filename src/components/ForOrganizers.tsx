@@ -15,10 +15,19 @@ const ForOrganizers = () => (
             Organizers and venues have their own site, with what Blend’n does for the people who put the night on.
           </p>
         </div>
-        <a href={ORGANIZERS_URL} className="cta-primary shrink-0 self-start md:self-auto">
-          Blend’n for organizers
-          <ArrowUpRight className="cta-arrow ml-2 w-4 h-4" aria-hidden="true" />
-        </a>
+        <div className="shrink-0 md:max-w-60">
+          <a href={ORGANIZERS_URL} className="cta-primary">
+            Blend’n for organizers
+            <ArrowUpRight className="cta-arrow ml-2 w-4 h-4" aria-hidden="true" />
+          </a>
+          <p className="mt-3 text-sm text-gray-700">
+            For organizers and venues in India. Hosting somewhere else?{" "}
+            <a href="mailto:support@blendn.app" className="text-gray-900 underline underline-offset-2">
+              Write to us
+            </a>
+            .
+          </p>
+        </div>
       </div>
     </div>
   </section>
