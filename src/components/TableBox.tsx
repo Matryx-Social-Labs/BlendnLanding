@@ -15,7 +15,11 @@ const TableBox: React.FC<React.ComponentProps<"table">> = (props) => {
   }, []);
 
   return (
-    <div ref={box} tabIndex={scrolls ? 0 : undefined} className="-mx-4 overflow-x-auto px-4 outline-offset-[-2px] sm:mx-0 sm:px-0">
+    <div
+      ref={box}
+      {...(scrolls && { tabIndex: 0, role: "group", "aria-label": "Scrollable table" })}
+      className="-mx-4 overflow-x-auto px-4 outline-offset-[-2px] sm:mx-0 sm:px-0"
+    >
       <table {...props} />
     </div>
   );

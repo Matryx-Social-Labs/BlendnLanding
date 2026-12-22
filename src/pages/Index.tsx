@@ -45,8 +45,8 @@ const Index = () => {
   }, []);
 
   useEffect(() => {
-    // This helps ensure smooth scrolling for the anchor links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    // This helps ensure smooth scrolling for the anchor links. The skip link stands outside #top: the browser moves the focus for it.
+    document.querySelectorAll('#top a[href^="#"]').forEach(anchor => {
       anchor.addEventListener('click', function (e) {
         e.preventDefault();
         
@@ -66,7 +66,7 @@ const Index = () => {
   return (
     <div className="min-h-screen app-fade-in" id="top">
       <Navbar />
-      <main id="main" className="space-y-4 sm:space-y-8"> {/* Reduced space on mobile */}
+      <main id="main" tabIndex={-1} className="space-y-4 focus:outline-none sm:space-y-8"> {/* Reduced space on mobile */}
         <Hero />
         <HumanoidSection />
         <SpecsSection />
