@@ -248,7 +248,7 @@ for (const config of CONFIGS)
 test("every file that offers the app is in the table above", () => {
   const src = join(ROOT, "src");
   const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter(
-    (f) => /(?<!\.test)\.tsx?$/.test(f) && /from ["'][^"']*\/(GetTheApp|downloads)(\.tsx?)?["']/.test(readFileSync(join(src, f), "utf8")),
+    (f) => /(?<!\.test|\.d)\.tsx?$/.test(f) && /["'][^"'\s]*\/(GetTheApp|downloads)(\.tsx?)?["']/.test(readFileSync(join(src, f), "utf8")),
   );
   // GetTheApp is the buttons themselves, drawn by the others; pageMeta and sharePage are the heads and the pages behind a link.
   assert.deepEqual(files.sort(), ["components/FAQ.tsx", "components/Footer.tsx", "components/GetTheApp.tsx", "components/Hero.tsx", "components/Navbar.tsx", "components/Newsletter.tsx", "lib/pageMeta.ts", "lib/sharePage.ts", "pages/FriendInvite.tsx"]);
