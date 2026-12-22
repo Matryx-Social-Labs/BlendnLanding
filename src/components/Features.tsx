@@ -66,7 +66,7 @@ const FeatureCard = ({ icon, title, description, index, className }: FeatureCard
       onMouseLeave={() => setMousePosition(null)}
       className={cn(
         "group relative opacity-0 overflow-hidden rounded-2xl border border-gray-200 bg-white/80 backdrop-blur-sm",
-        "shadow-elegant transition-all duration-300 hover:-translate-y-1 hover:shadow-elegant-hover",
+        "shadow-elegant transition-all duration-300 hover:shadow-elegant-hover motion-reduce:opacity-100",
         className
       )}
       style={{ animationDelay: `${index * 60}ms` }}

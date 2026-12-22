@@ -338,29 +338,27 @@
   transition: background-color var(--dur-base) ease, color var(--dur-base) ease, border-color var(--dur-base) ease;
 }
 
-/* Reduced motion: fewer and gentler. Things still fade in; nothing travels. */
-@keyframes reduced-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
+/* Reduced motion: nothing moves and nothing fades, a jump is a jump, and titles and feature cards do not wait to be scrolled to.
+   The deck in "What is Blend’n?" still changes its card by scroll, at once. */
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in,
-  .animate-fade-in-left,
-  .animate-fade-in-right,
-  .animate-card-enter {
-    animation: reduced-fade 200ms linear forwards !important;
+  html {
+    scroll-behavior: auto;
   }
-  .showcase-screen,
-  .showcase-screen[data-pos="before"] {
-    transform: none;
-    transition: opacity 200ms linear;
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
   }
-  .humanoid-card {
-    transition: opacity 200ms linear !important;
+  .animate-on-scroll,
+  .fade-in-element {
+    opacity: 1;
   }
   .cta-primary:active,
-  .button-secondary:active {
+  .button-secondary:active,
+  .cta-primary:hover .cta-arrow {
     transform: none;
   }
 }
