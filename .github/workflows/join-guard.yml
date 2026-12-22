@@ -34,13 +34,13 @@ jobs:
           run() { node --test src/lib/availability.test.ts > "$1.log" 2>&1; }
           count() { grep -aE "^ℹ (pass|fail)" "$1.log" | tr '\n' ' '; }
           run whole; echo "as it is: $(count whole)"
-          broken() { # name, file, sed
-            sed -i "$3" "$2"; ! git diff --quiet || { echo "$1: nothing was broken"; exit 1; }
+          broken() { # name, sed: in the model, and in the rows of the test that pin its words
+            sed -i "$2" src/lib/downloads.ts src/lib/availability.test.ts; ! git diff --quiet || { echo "$1: nothing was broken"; exit 1; }
             git diff -U0 | grep '^[+-][^+-]' | cut -c1-220
             if run "$1"; then echo "$1: the test did not notice"; exit 1; fi
             echo "$1: $(count "$1"); failures that name the guard: $(grep -aoF "$GUARD" "$1.log" | sort | uniq -c | awk '{print $1}')"
             grep -aE '^✖ .*(ms)' "$1.log" | sort -u | cut -c1-140
-            grep -qaF "$GUARD" "$1.log"; git checkout -q -- "$2"
+            grep -qaF "$GUARD" "$1.log"; git checkout -q -- src
           }
-          broken "the Android beta's sentence" src/lib/downloads.ts 's/beta: "On Android, the beta is open now\."/beta: "Android is coming."/'
-          broken "the join block with an Android link" src/lib/downloads.ts 's/ios\.state === "beta" \&\& android\.state === "soon"/ios.state === "beta"/'
+          broken "the Android beta's sentence and the row that pins it" 's/beta: "On Android, the beta is open now\."/beta: "Android is coming."/'
+          broken "the join block with an Android link" 's/ios\.state === "beta" \&\& android\.state === "soon"/ios.state === "beta"/'
