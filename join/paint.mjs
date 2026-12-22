@@ -8,12 +8,11 @@ import { writeFileSync } from "node:fs";
 import * as engines from "playwright";
 
 const ENGINE = process.env.ENGINE ?? "chromium";
-const ONLY = Number(process.env.WIDTH ?? 0); // 0: every width
 
 const WIDTHS = [
   { width: 390, height: 930, dpr: 2, phone: true },
   { width: 1440, height: 900, dpr: 1, phone: false },
-].filter(({ width }) => !ONLY || width === ONLY);
+];
 const HIGHLIGHTED = { main: "people", pr: "people" };
 const DRAWINGS = 40;
 const MARGIN = 30; // CSS pixels around the headline
@@ -40,11 +39,15 @@ async function measure(build, port, { width, height, dpr, phone }) {
   });
   const page = await context.newPage();
   const scale = await context.newPage(); // only lays the two pictures over each other
-  let [touching, worst, cut, control] = [0, 0, 0, 0];
+  let [touching, worst, cut, control, painted] = [0, 0, 0, 0, 0];
   for (let n = 0; n < DRAWINGS; n++) {
     await page.goto(`http://127.0.0.1:${port}/?drawing=${(n + 0.4242) / DRAWINGS}`);
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForFunction(() => document.querySelectorAll("#hero h1 svg path").length > 1);
+    // The highlight's own strokes: they come later than the underline's, and one run's pictures were taken before them.
+    await page.waitForFunction((word) => {
+      const mark = [...document.querySelectorAll("#hero h1 span")].filter((span) => span.textContent === word).at(-1);
+      return mark?.parentElement.querySelector("svg path");
+    }, HIGHLIGHTED[build]);
     await page.waitForTimeout(300);
     if (!n) writeFileSync(`out/hero-${build}-${process.platform}-${ENGINE}-${width}.png`, await page.screenshot());
     await page.addStyleTag({ content: CSS });
@@ -95,9 +98,10 @@ async function measure(build, port, { width, height, dpr, phone }) {
     if (!seen.letters || !seen.paint) throw new Error(`${build} ${width}: nothing to measure, ${JSON.stringify(seen)}`);
     touching += seen.both > 0;
     worst = Math.max(worst, seen.both);
+    painted += seen.paint / DRAWINGS;
   }
   await context.close();
-  return { build, width, touching, worst, cut, control };
+  return { build, width, touching, worst, cut, control, painted: Math.round(painted) };
 }
 /** In the page: how many pixels of two pictures differ. */
 async function different(pictures) {
@@ -121,8 +125,14 @@ try {
       await new Promise((done) => setTimeout(done, 250));
     }
   const results = await Promise.all(names.flatMap((build, i) => WIDTHS.map((size) => measure(build, PORT + i, size))));
-  for (const { build, width, touching, worst, cut, control } of results)
-    console.log(`${process.platform}, ${ENGINE}, ${build} at ${width}: the paint touches another word's letter in ${touching} of ${DRAWINGS} drawings, at worst ${worst} pixels; pixels of the word cut off: ${cut} (${control} if the word itself were cut as the paint is)`);
+  for (const { build, width, touching, worst, cut, control, painted } of results)
+    console.log(`${process.platform}, ${ENGINE}, ${build} at ${width}: the paint touches another word's letter in ${touching} of ${DRAWINGS} drawings, at worst ${worst} pixels; pixels of the word cut off: ${cut} (${control} if the word itself were cut as the paint is); ${painted} pixels of paint on average`);
+  // The cut takes a rim off the paint. Much less paint than on main would mean the engine hides the highlight.
+  for (const { build, width, painted } of results.filter(({ build }) => build === "pr")) {
+    const whole = results.find((r) => r.build === "main" && r.width === width).painted;
+    console.log(`${build} at ${width}: ${Math.round((100 * painted) / whole)} percent of main's paint is left`);
+    if (painted < 0.8 * whole) process.exitCode = 1;
+  }
   if (results.some(({ build, touching, cut }) => build === "pr" && (touching || cut))) process.exitCode = 1;
   if (!results.some(({ touching }) => touching)) console.log("no drawing of any build touches a letter: nothing here shows that a touch would be seen");
 } finally {
