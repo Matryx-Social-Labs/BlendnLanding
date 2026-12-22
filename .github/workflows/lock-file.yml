@@ -1,7 +1,7 @@
 name: Lock file
 
-# Lives only on landing-lane/boards, which is never merged. npm on the runner brings one package of main's package.json and
-# lock file to its current version, and the result is an artifact. No secrets, no deploy, nothing is pushed.
+# Lives only on landing-lane/boards, which is never merged. npm on the runner adds one build-time package to main's package.json
+# and lock file, and the result is an artifact. No secrets, no deploy, nothing is pushed.
 on:
   push:
     branches: [landing-lane/boards]
@@ -32,7 +32,7 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "$MAIN_SHA"
           cp package-lock.json "$RUNNER_TEMP/before.json"
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund @vercel/og@1
+          npm install --save-dev --package-lock-only --ignore-scripts --no-audit --no-fund uqr@0.1.3
           mkdir out && cp package.json package-lock.json out/
           list() { jq -r '.packages | to_entries[] | select(.key != "") | "\(.key | sub("^node_modules/"; "")) \(.value.version)"' "$1" | sort; }
           {
@@ -40,7 +40,7 @@ jobs:
             echo "left (<) and came in (>):"
             diff <(list "$RUNNER_TEMP/before.json") <(list package-lock.json) | grep '^[<>]' || true
           } | tee out/packages.txt
-          jq -r '.packages | to_entries[] | select(.key | test("node_modules/(@vercel/og|satori|sharp)$")) | "\(.key) \(.value.version) needs node \(.value.engines.node // "any")"' package-lock.json | tee -a out/packages.txt
+          jq -r '.packages | to_entries[] | select(.key | test("node_modules/uqr$")) | "\(.key) \(.value.version) needs node \(.value.engines.node // "any")"' package-lock.json | tee -a out/packages.txt
           git diff --stat
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
