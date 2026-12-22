@@ -33,7 +33,7 @@ const STEPS: Step[] = [
     key: "wave",
     screen: "match",
     title: "Wave. Talk if they wave back.",
-    body: "Wave at someone. If they wave back, you can talk one to one, still under your nicknames. When you both tap Swap names, you each see the other’s name and photo.",
+    body: "Wave at someone. If they wave back, you can talk one to one, still under your nicknames. You decide if and when to show who you are.",
   },
 ];
 
