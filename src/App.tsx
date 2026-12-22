@@ -65,6 +65,7 @@ const App = ({ router = inBrowser }: AppProps) => {
             <Route path="/delete-account" element={<MarkdownPage page="delete-account" />} />
             <Route path="/help" element={<MarkdownPage page="help" />} />
             <Route path="/safety" element={<MarkdownPage page="safety" />} />
+            <Route path="/child-safety" element={<MarkdownPage page="child-safety" />} />
             <Route path="/terms" element={<TermsPage />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

@@ -10,6 +10,7 @@ const POLICIES = [
   { to: "/privacy", label: "Privacy" },
   { to: "/help", label: "Help" },
   { to: "/safety", label: "Safety" },
+  { to: "/child-safety", label: "Child safety" },
   { to: "/community-guidelines", label: "Community guidelines" },
   { to: "/delete-account", label: "Delete account" },
 ];
