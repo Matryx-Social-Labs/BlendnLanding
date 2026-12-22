@@ -17,7 +17,7 @@ Price: free.
 - Wave, and talk if they wave back: you can talk one to one, still under your nicknames. When you both tap Swap names, you each see the other’s name and photo.
 
 ## Safety
-- Strictly 18+. We ask for a date of birth when you join, and refuse anyone younger.
+- Strictly 18+. Date of birth is asked at sign-up and anyone younger is refused.
 - Messages, posts and photos are checked automatically for safety, including by OpenAI.
 - Report or block anyone.
 - Emergencies: 112 in India, 911 in Canada. Blend’n can’t send help.
