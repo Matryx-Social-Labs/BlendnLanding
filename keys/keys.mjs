@@ -1,6 +1,6 @@
 // ENGINE=chromium|webkit node keys/keys.mjs: the site by keyboard, main and the branch, each built as the live site is.
 // Each line is one promise, read on both builds. The job fails if the branch breaks one. Nothing is sent anywhere.
-import { mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import * as playwright from "playwright";
 import { fromHere, serve } from "../join/serve.mjs";
 
@@ -180,6 +180,7 @@ const PROMISES = {
     await boxes.nth(at).evaluate((e) => { const mark = document.createElement("button"); mark.id = "before"; mark.textContent = "x"; e.before(mark); mark.focus(); });
     await page.keyboard.press(TAB);
     const reached = await boxes.nth(at).evaluate((e) => e === document.activeElement);
+    await page.waitForTimeout(900); // the page glides to it
     await page.screenshot({ path: `out/${ENGINE}-table-ring-390-${build}.png` });
     for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
     await page.waitForTimeout(500);
@@ -266,8 +267,9 @@ if (ENGINE === "chromium") {
   // a page that differs is taken again, both builds, up to four times. It passes only if a picture of each is identical;
   // where the first two differed is printed either way.
   const { PNG } = await import("pngjs").then((m) => m.default ?? m);
-  const take = async (build, shot) => {
+  const take = async (build, shot, stops) => {
     const page = await open(build, shot.path, { width: shot.width, height: 900 });
+    if (stops) await page.locator("main div:has(> table)").evaluateAll((list) => list.forEach((e) => e.scrollWidth > e.clientWidth && e.setAttribute("tabindex", "0")));
     await page.waitForTimeout(1200);
     const png = PNG.sync.read(await page.screenshot({ fullPage: true, animations: "disabled", timeout: 40000 }));
     await page.context().close();
@@ -275,12 +277,13 @@ if (ENGINE === "chromium") {
   };
   const apart = (x, y) => {
     if (x.width !== y.width || x.height !== y.height) return { n: -1, where: `${x.width}x${x.height} and ${y.width}x${y.height}` };
-    let n = 0, [left, top, right, bottom] = [Infinity, Infinity, 0, 0];
+    let n = 0, most = 0, [left, top, right, bottom] = [Infinity, Infinity, 0, 0];
     for (let i = 0; i < x.data.length; i += 4) if (x.data.readUInt32LE(i) !== y.data.readUInt32LE(i)) {
       const at = i / 4, [px, py] = [at % x.width, Math.floor(at / x.width)];
-      n++; left = Math.min(left, px); right = Math.max(right, px); top = Math.min(top, py); bottom = Math.max(bottom, py);
+      n++; for (let c = 0; c < 4; c++) most = Math.max(most, Math.abs(x.data[i + c] - y.data[i + c]));
+      left = Math.min(left, px); right = Math.max(right, px); top = Math.min(top, py); bottom = Math.max(bottom, py);
     }
-    return { n, where: `${n} pixels, across ${left} to ${right}, down ${top} to ${bottom} of ${x.height}` };
+    return { n, left, top, right, bottom, where: `${n} pixels, by at most ${most} of 255, across ${left} to ${right}, down ${top} to ${bottom} of ${x.height}` };
   };
   const shots = ["/privacy", "/terms", "/help", "/safety", "/community-guidelines", "/delete-account", "/nowhere"].flatMap((path) => [390, 1440].map((width) => ({ path, width })));
   await Promise.all([0, 1].map(async () => {
@@ -295,7 +298,18 @@ if (ENGINE === "chromium") {
       }
       const steady = mains.length < 2 || mains.slice(1).every((m) => apart(mains[0], m).n === 0);
       console.log(`  drawn ${shot.path} at ${shot.width}: ${same ? "not one pixel differs" : "DIFFERS"}${first.n ? ` (first pictures: ${first.where}; ${mains.length} taken; main the same as itself each time: ${steady})` : ""}`);
-      if (!same) broken++;
+      if (same) continue;
+      // The Tab stop on a wide table is one of the changes. Is it alone the cause? Main again, with only that added by hand.
+      const byHand = await take("main", shot, true);
+      const alone = branches.some((w) => apart(byHand, w).n === 0);
+      console.log(`    main with only the tables' Tab stop added by hand: ${alone ? "the same as the branch, to the pixel" : `still differs, ${apart(byHand, branches[0]).where}`}`);
+      const { left, top, right, bottom } = first;
+      if (first.n > 0) for (const [build, png] of [["main", mains[0]], ["branch", branches[0]]]) {
+        const crop = new PNG({ width: right - left + 41, height: bottom - top + 41 });
+        PNG.bitblt(png, crop, Math.max(0, left - 20), Math.max(0, top - 20), Math.min(crop.width, png.width - Math.max(0, left - 20)), Math.min(crop.height, png.height - Math.max(0, top - 20)), 0, 0);
+        writeFileSync(`out/differs${shot.path.replace("/", "-")}-${shot.width}-${build}.png`, PNG.sync.write(crop));
+      }
+      if (!alone) broken++;
     }
   }));
 }
