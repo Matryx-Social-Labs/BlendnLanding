@@ -43,7 +43,7 @@ export const PAGES: PageMeta[] = [
     ogTitle: "Meet the people at the event you’re already at.",
     ogDescription:
       "A free app for meeting people at events, starting in Bengaluru. Check in, see who else is there, and talk to the room under a nickname.",
-    card: { headline: "Meet the people at the event you’re already at.", subline: "Free, for adults 18 and over. Bengaluru first." },
+    card: { headline: "Meet the people at the event you’re already\u00a0at.", subline: "Free, for adults 18 and over. Bengaluru first." },
     image: DEFAULT_IMAGE,
     noindex: false,
     url: `${SITE}/`,
