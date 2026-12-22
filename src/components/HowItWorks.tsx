@@ -167,7 +167,8 @@ const HowItWorks = () => {
                       </button>
                     </div>
                   ) : (
-                    <div className="mb-5 w-full max-w-[220px] mx-auto aspect-[426/898] lg:hidden" aria-hidden="true" />
+                    // The room of the Replay button too (44px, and mt-3 above it): a section link scrolls past while the phone loads.
+                    <div className="mb-[calc(2rem+44px)] w-full max-w-[220px] mx-auto aspect-[426/898] lg:hidden" aria-hidden="true" />
                   )}
                   <div className="flex items-start gap-4">
                     <span
