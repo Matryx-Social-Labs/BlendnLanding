@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import React, { Suspense, lazy, startTransition, useEffect, useState, type ReactNode } from "react";
+import React, { Suspense, lazy, useEffect, type ReactNode } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import EnvBanner from "./components/EnvBanner";
@@ -12,11 +12,9 @@ const queryClient = new QueryClient();
 // The policy pages and their Markdown renderer load only when one is opened, not with the home page.
 const MarkdownPage = lazy(() => import("./components/MarkdownPage"));
 const TermsPage = lazy(() => import("./components/TermsPage"));
-// So do the other pages and the desktop cursor (it brings framer-motion):
-// a phone opening the home page downloads neither.
+// So do the other pages: someone opening the home page downloads neither.
 const NotFound = lazy(() => import("./pages/NotFound"));
 const FriendInvite = lazy(() => import("./pages/FriendInvite"));
-const SmoothCursor = lazy(() => import("@/components/ui/smooth-cursor").then((m) => ({ default: m.SmoothCursor })));
 
 type AppProps = {
   /** Wraps the routes in a router. The browser's by default; the prerender passes a StaticRouter for each path. */
@@ -26,19 +24,7 @@ type AppProps = {
 const inBrowser = (routes: ReactNode) => <BrowserRouter>{routes}</BrowserRouter>;
 
 const App = ({ router = inBrowser }: AppProps) => {
-  const [enableCursor, setEnableCursor] = useState(false);
-
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    const hasFinePointer = window.matchMedia("(pointer: fine)").matches;
-    const hasHover = window.matchMedia("(hover: hover)").matches;
-    // A transition: an urgent update here would reach a prerendered policy page before its lazy
-    // chunk has hydrated, and React would throw that page's HTML away (error #421) and render it again.
-    startTransition(() => setEnableCursor(hasFinePointer && hasHover && !prefersReducedMotion));
-    
     // Initialize Vercel Analytics
     inject({ beforeSend: redactInviteToken });
   }, []);
@@ -46,11 +32,6 @@ const App = ({ router = inBrowser }: AppProps) => {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        {enableCursor && (
-          <Suspense fallback={null}>
-            <SmoothCursor />
-          </Suspense>
-        )}
         <Toaster />
         <EnvBanner />
 

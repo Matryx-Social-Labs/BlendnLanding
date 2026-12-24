@@ -133,10 +133,8 @@ const Navbar = () => {
   }, [onHome]);
 
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
+    // Smooth or a jump: html's scroll-behavior decides (src/index.css), so reduced motion is kept.
+    window.scrollTo({ top: 0 });
     
     // Close mobile menu if open
     if (isMenuOpen) {
