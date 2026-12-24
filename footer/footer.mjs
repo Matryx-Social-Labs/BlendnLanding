@@ -37,9 +37,13 @@ async function look(browser, name, path, screen) {
       const under = p.nextElementSibling?.getBoundingClientRect() ?? p.parentElement.nextElementSibling.getBoundingClientRect();
       const covered = [...words.getClientRects()].filter((r) => { const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !e || !p.contains(e); }).length;
       const html = document.documentElement;
+      const row = parseFloat(getComputedStyle(p).lineHeight);
+      const name = p.querySelector('a[href="https://www.matrixsociallabs.com/"]');
+      const link = name.getBoundingClientRect();
+      const pieces = name.getClientRects().length;
       return {
         words: p.textContent.replace(/\s+/g, " ").trim(), agent: navigator.userAgent,
-        line: `paragraph ${Math.round(box.width)} by ${Math.round(box.height)} at ${Math.round(box.x)},${Math.round(box.y)}, ${Math.round(box.height / parseFloat(getComputedStyle(p).lineHeight))} rows, its words end at ${Math.round(right)}; ${Math.round(under.top - box.bottom)} px to the next block; pieces covered by something else: ${covered}; screen ${innerWidth} wide; page scroll width ${html.scrollWidth} against client width ${html.clientWidth}`,
+        line: `paragraph ${Math.round(box.width)} by ${Math.round(box.height)} at ${Math.round(box.x)},${Math.round(box.y)}, ${Math.round(box.height / row)} rows, its words end at ${Math.round(right)}; ${Math.round(under.top - box.bottom)} px to the next block; pieces covered by something else: ${covered}; "${name.textContent}" is ${pieces === 1 && link.height <= row ? "on ONE row" : "BROKEN over rows"}: ${pieces} piece${pieces > 1 ? "s" : ""}, ${Math.round(link.width)} by ${Math.round(link.height)} at ${Math.round(link.x)},${Math.round(link.y)}, one row is ${Math.round(row)} high; screen ${innerWidth} wide; page scroll width ${html.scrollWidth} against client width ${html.clientWidth}`,
       };
     });
     await page.screenshot({ path: `out/${name}.png` });
