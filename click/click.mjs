@@ -1,11 +1,11 @@
-// The site's own links, clicked, here on the preview of pull request 57 at 62f7ac49: home, a policy page by its footer link, back,
+// The live site's own links, clicked: home, a policy page by its footer link, back,
 // forward, home by the logo, then a made-up address. Reads only: every request that is not a GET is stopped, nothing is typed, no
 // visit is counted. Never ends red.
 import { appendFileSync, mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 
-const SITE = "https://blendn-landing-jwgtgwaoz-matrixsociallabs-projects.vercel.app";
-const WANT = "index-BhngnCpw.js"; // a preview has no version.txt: the name of its own script
+const SITE = "https://www.blendn.app";
+const WANT = "1d2c5d2978eb717f7743207a3c7c35841136b309";
 const NOWHERE = "/no-such-page-click";
 const SETTLE_MS = 1200;
 const LIMIT_MS = 15_000;
@@ -14,15 +14,15 @@ const say = (line) => { console.log(line); appendFileSync("out/report.txt", `${l
 const first = (error) => String(error.message).split("\n")[0];
 const short = (url) => url.split(/[?#]/)[0].replace(SITE, "").replace(/\/\/[^/]*staging[^/]*/, "//(the API)");
 const listed = (all) => (all.length ? `${all.length}: ${[...new Set(all)].join(" | ")}` : "0");
-const version = () => fetch(`${SITE}/`, { cache: "no-store", signal: AbortSignal.timeout(10_000) }).then((r) => r.text()).then((t) => t.match(/index-[\w-]+\.js/)?.[0]).catch(first);
+const version = () => fetch(`${SITE}/version.txt`, { cache: "no-store", signal: AbortSignal.timeout(10_000) }).then((r) => r.text()).then((t) => t.trim()).catch(first);
 
 const before = await version();
-say(`script before: ${before}${before === WANT ? "" : " (NOT the one expected)"}`);
+say(`version.txt before: ${before}${before === WANT ? "" : " (NOT the merge)"}`);
 const browser = await chromium.launch({ channel: "chromium" });
 for (const [width, height, phone] of [[390, 844, true], [1440, 900, false]]) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone, serviceWorkers: "block" });
   let stopped = 0;
-  await context.route("**/*", (route) => (route.request().method() === "GET" ? route.continue() : (stopped++, route.abort())));
+  await context.route("**/*", (route) => (route.request().method() === "GET" && !/\/_vercel\/|insights/.test(route.request().url()) ? route.continue() : (stopped++, route.abort())));
   const page = await context.newPage();
   page.setDefaultTimeout(LIMIT_MS);
   let step = "";
@@ -80,8 +80,8 @@ for (const [width, height, phone] of [[390, 844, true], [1440, 900, false]]) {
   say(`  requests the page let go when it was left ${listed(left)}`);
   say(`  apart, the analytics script ${listed(analytics)}`);
   say(`  apart, what the made-up address should give ${listed(expected)}`);
-  say(`  sending requests stopped by this job ${stopped}`);
+  say(`  sending and analytics requests stopped by this job ${stopped}`);
   await context.close();
 }
 await browser.close();
-say(`\nscript after: ${await version()}`);
+say(`\nversion.txt after: ${await version()}`);

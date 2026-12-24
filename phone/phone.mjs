@@ -1,11 +1,12 @@
-// The phone in "How it works" on a pull request's preview, each step at two widths, beside the company site's pictures of the same
+// The phone in "How it works" on the live site, each step at two widths, beside the company site's pictures of the same
 // screens (drawn from the company's own live phone, held at the same moment). Reads only: every request that is not a GET is
 // stopped, nothing is typed, no visit is counted. A reading that failed is named. Never ends red.
 import { createHash } from "node:crypto";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 
-const SITE = "https://blendn-landing-jwgtgwaoz-matrixsociallabs-projects.vercel.app"; // pull request 57 at 62f7ac49
+const SITE = "https://www.blendn.app";
+const WANT = "1d2c5d2978eb717f7743207a3c7c35841136b309";
 const COMPANY = "https://www.matrixsociallabs.com";
 const SIZES = {
   390: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true },
@@ -85,6 +86,16 @@ const ids = (page) => page.evaluate(() => {
   const twice = [...count].filter(([, all]) => all.length > 1).map(([id, all]) => `${id} x${all.length}`);
   return `${faces.length} faces, ids asked for ${asked.length} (such as ${asked.slice(0, 2).map(([, id]) => id).join(" and ") || "none"}), missing from their own drawing ${missing.length}${missing.length ? ` (${missing.slice(0, 4).join(", ")})` : ""}; ids that stand twice on the page: ${twice.join(", ") || "none"}`;
 });
+/** The cover's file, as the event's card (step 1) and the pass (step 2) draw it: is it asked for, and does it open? */
+const covers = (page) => page.evaluate(async () => {
+  const drawn = [...document.querySelectorAll("#how-it-works *")].filter((el) => getComputedStyle(el).backgroundImage.includes("terrace-sessions") || (el.currentSrc ?? "").includes("terrace-sessions"));
+  if (!drawn.length) throw new Error("no element draws the cover");
+  const url = drawn.map((el) => getComputedStyle(el).backgroundImage.match(/url\("([^"]*terrace-sessions[^"]*)"\)/)?.[1] ?? el.currentSrc)[0];
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  return `drawn by ${drawn.length} elements, ${new URL(url).pathname}, ${img.naturalWidth}x${img.naturalHeight}`;
+});
 const face = async (page, step, narrow, name) => {
   const box = await page.evaluate(([i, own]) => {
     const all = [...document.querySelectorAll(`#how-it-works ${own ? `li[data-step="${i}"] ` : ""}g[clip-path]`)].map((g) => g.closest("svg"));
@@ -101,7 +112,7 @@ const pictures = {};
 const easel = await (await browser.newContext({ viewport: { width: 1260, height: 930 } })).newPage();
 async function beside(png, still, name) {
   await easel.setContent(`<body style="margin:10px;display:flex;gap:10px;font:14px sans-serif">
-    <figure style="margin:0"><figcaption>preview of the pull request, ${name}</figcaption><img id="a" width="402" height="874" src="${data(png, "image/png")}"></figure>
+    <figure style="margin:0"><figcaption>the live site, ${name}</figcaption><img id="a" width="402" height="874" src="${data(png, "image/png")}"></figure>
     <figure style="margin:0"><figcaption>company site, ${still}</figcaption><img id="b" width="402" height="874" src="${pictures[still]}"></figure>
     <figure style="margin:0"><figcaption>where they differ</figcaption><canvas id="c" width="402" height="874"></canvas></figure>`);
   const words = await easel.evaluate(async () => {
@@ -158,6 +169,7 @@ async function wide() {
       });
     }
     await attempt("1440, the ids", () => ids(page));
+    await attempt("1440, the cover", () => covers(page));
     return "all seen";
   });
   report("1440", said);
@@ -181,6 +193,7 @@ async function narrow() {
       });
     }
     await attempt("390, the ids", () => ids(page));
+    await attempt("390, the cover", () => covers(page));
     return "all seen";
   });
   report("390", said);
@@ -232,6 +245,8 @@ async function company(size) {
   report(`company home, ${size}`, said);
 }
 
+const version = () => fetch(`${SITE}/version.txt`, { cache: "no-store" }).then((r) => r.text()).then((t) => t.trim().slice(0, 60)).then((v) => `${v}${v === WANT ? "" : " (NOT the merge)"}`).catch(first);
+say(`live site, version.txt before ${await version()}`);
 say(`company site, version.txt ${await fetch(`${COMPANY}/version.txt`, { cache: "no-store" }).then((r) => r.text()).then((t) => t.trim().slice(0, 60)).catch(first)}`);
 for (const still of ["pulse", "check-in", "room", "roster", "waved", "chat"]) {
   await attempt(`company picture ${still}`, async () => {
@@ -246,3 +261,4 @@ await Promise.all([wide(), narrow(), narrowMoments(), company(390), company(1440
 say("\nside by side");
 for (const [name, png, still] of shots.sort(([a], [b]) => a.localeCompare(b))) await attempt(`${name} and ${still}`, () => beside(png, still, name));
 await browser.close();
+say(`\nlive site, version.txt after ${await version()}`);
