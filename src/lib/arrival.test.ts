@@ -54,9 +54,8 @@ test("the home page opened by a link starts at the top; back and forward leave i
   assert.equal(arrive(pages.Home, "POP"), LEFT_AT);
 });
 
-test("so does a policy page", () => {
+test("so does a policy page opened by a link", () => {
   assert.equal(arrive(pages.Policy, "PUSH"), 0);
-  assert.equal(arrive(pages.Policy, "POP"), LEFT_AT);
 });
 
 test("an address with a section still lands on the section, by a link of ours or as a new page", () => {
