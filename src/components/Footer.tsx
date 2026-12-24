@@ -30,7 +30,7 @@ const Footer = () => {
             </a>
             <p className="text-gray-600 text-sm leading-relaxed max-w-sm">
               Blend’n is a free app for meeting people at events, for adults 18 and over. Bengaluru first. Made by{" "}
-              <a href="https://www.matrixsociallabs.com/" className="text-gray-900 underline underline-offset-2 hover:text-pulse-700 transition-colors">
+              <a href="https://www.matrixsociallabs.com/" className="whitespace-nowrap text-gray-900 underline underline-offset-2 hover:text-pulse-700 transition-colors">
                 Matrix Social Labs
               </a>
               .

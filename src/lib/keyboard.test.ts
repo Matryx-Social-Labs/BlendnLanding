@@ -70,6 +70,14 @@ test("the footer's long handles wrap on a phone only, so large text widens no pa
   }
 });
 
+test("the company's name in the footer stays on one row", () => {
+  for (const [path, html] of pages) {
+    const links = html.match(/<a\b[^>]*href="https:\/\/www\.matrixsociallabs\.com\/"[^>]*>/g) ?? [];
+    assert.equal(links.length, 1, path);
+    assert.match(links[0], /[" ]whitespace-nowrap[" ]/, path);
+  }
+});
+
 test("a footer link under the pointer still reads at 4.5 to 1", () => {
   const PAGE = "#FAF7F4"; // --background in src/index.css, 24 38% 97%
   const palette = readFileSync(join(ROOT, "tailwind.config.ts"), "utf8").match(/pulse: \{[^}]*\}/)?.[0] ?? "";
