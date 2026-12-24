@@ -58,8 +58,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, webkit]
-        what: [tap, link, link-wide, stop]
+        engine: [webkit]
+        what: [link-tablet, scroll-tablet, stop]
     defaults:
       run:
         shell: bash # with pipefail

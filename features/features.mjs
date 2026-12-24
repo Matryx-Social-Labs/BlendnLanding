@@ -4,6 +4,8 @@
 //   link, link-wide   the header's section link, clicked once the header has settled
 //   walk   jumps faster than the page is drawn, to the end and back to the top
 //   stop   the same jumps, but the page comes to rest with the heading in the middle of the screen
+//   link-tablet, scroll-tablet   the link by a tap and a slow scroll at 768 on a tablet's page. In WebKit a plain window of 768 has
+//          a scroll bar of 8 px and so the layout under 768, with the phone's menu and no link in the header.
 //   tap    why a tap on that link never landed in WebKit: the same link, four ways
 // It reports what it finds. It ends red only if a reading could not be taken. Nothing is sent anywhere.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -47,13 +49,14 @@ const read = (page) => page.evaluate(() => [...document.querySelectorAll("#featu
   return { section: e.closest("#features") ? "Features" : "Safety", card: e.matches(".group"), words: e.textContent.trim().slice(0, 22), opacity: Number(opacity), animation: animationName, inView: part >= 0.1, sliver: part > 0 && part < 0.1 };
 }));
 const HEADING = "#features h2", LAST = "#safety figure";
-/** A visitor's wheel: about 100 px, a pause, again, until the middle of the piece is in the middle of the screen. */
+const TABLETS = PART.endsWith("-tablet");
+/** A visitor's scroll: about 100 px, a pause, again, until the middle of the piece is in the middle of the screen. By the wheel, or on a tablet's page, which takes none in WebKit, by script. */
 async function scrollTo(page, selector) {
-  await page.mouse.move(12, 400);
+  if (!TABLETS) await page.mouse.move(12, 400);
   for (let i = 0; i < 250; i++) {
     const below = await page.locator(selector).first().evaluate((e) => { const { top, height } = e.getBoundingClientRect(); return top + height / 2 - innerHeight / 2; });
     if (below <= 0) return;
-    await page.mouse.wheel(0, 100);
+    await (TABLETS ? page.evaluate(() => scrollBy({ top: 100, behavior: "instant" })) : page.mouse.wheel(0, 100));
     await page.waitForTimeout(120);
   }
   throw new Error(`${selector} never came to the middle of the screen`);
@@ -99,7 +102,7 @@ const WAYS = {
     const at = await settled(link);
     notes.push(`the link ${say(at)}`);
     if (!at.on || at.meets !== "the link") throw new Error("a finding about the page: the settled link is covered or off the screen");
-    await link.click();
+    await (TABLETS ? link.tap() : link.click());
     await page.waitForTimeout(300); await rest(page); await page.waitForTimeout(2000);
     notes.push(`the section comes to rest ${await page.evaluate(() => Math.round(document.getElementById("features").getBoundingClientRect().top))} px from the top`);
     const first = await read(page);
@@ -119,26 +122,44 @@ const WAYS = {
     await picture(page, name);
     return { "after the walk, back at the top": first, "come back to the heading": second };
   },
-  async stop(page, name) {
+  async stop(page, name, notes) {
     const goal = () => page.locator(HEADING).evaluate((e) => { const { top, height } = e.getBoundingClientRect(); return Math.round(scrollY + top + height / 2 - innerHeight / 2); });
     const near = await goal(); // asked once, so the walk goes as fast as the one above
     for (let y = 0; y < near; y += 350) { await jumpTo(page, y); await page.waitForTimeout(160); }
     await jumpTo(page, await goal());
     await page.evaluate(() => { window.stopped = performance.now(); });
-    await page.waitForTimeout(2000); // no scrolling
-    const first = await read(page);
+    // Two readings at rest and one after a scroll of 1 px. No picture before the last: taking one makes the browser draw a frame.
+    const readings = {};
+    const take = async (when) => {
+      const at = await page.evaluate(() => { const since = window.drawn.filter(([t]) => t > stopped); return { ms: Math.round(performance.now() - stopped), frames: since.length, first: since.length ? Math.round(since[0][0] - stopped) : null }; });
+      readings[when] = await read(page);
+      notes.push(`${when}: ${at.ms} ms after the stop, ${at.frames} frames drawn since${at.frames ? `, the first after ${at.first} ms` : ""}`);
+    };
+    await page.waitForTimeout(2000); await take("2 s at rest");
+    await page.waitForTimeout(3000); await take("5 s at rest");
+    await page.evaluate(() => scrollBy({ top: 1, behavior: "instant" }));
+    await page.waitForTimeout(2000); await take("after a scroll of 1 px");
     await picture(page, name);
-    return { "at rest, heading mid-screen": first };
+    const hidden = Object.values(readings).map((pieces) => pieces.filter((p) => p.card && p.inView && !shows(p)).map((p) => p.words));
+    notes.push(hidden[0].length ? `CARDS HIDDEN AT 2 S: ${hidden[0].length}; of them showing at 5 s: ${hidden[0].filter((w) => !hidden[1].includes(w)).length}; still hidden then and showing after 1 px: ${hidden[1].filter((w) => !hidden[2].includes(w)).length}; hidden to the end: ${hidden[2].length}` : `no card hidden at 2 s${hidden[1].length || hidden[2].length ? `, BUT ${hidden[1].length} at 5 s and ${hidden[2].length} after 1 px` : ", nor later"}`);
+    return readings;
   },
 };
-Object.assign(WAYS, { wide: WAYS.scroll, "link-wide": WAYS.link });
+Object.assign(WAYS, { wide: WAYS.scroll, "link-wide": WAYS.link, "link-tablet": WAYS.link, "scroll-tablet": WAYS.scroll });
 const engine = `${ENGINE} ${browser.version()}${ENGINE === "webkit" ? " (the runner's WebKit on Linux, not Safari on a Mac, an iPad or an iPhone)" : ""}`;
 const shows = (p) => p.opacity > 0.99;
 const words = (list) => list.map((p) => `"${p.words}" opacity ${p.opacity} animation ${p.animation}`).join(", ");
 
+/** What the page itself says of the layout it is in, before anything is done to it. */
+const layoutOf = (page) => page.evaluate(() => {
+  const nav = document.querySelector("header nav[aria-label=Primary]").getBoundingClientRect();
+  return `inner width ${innerWidth} px, ${document.documentElement.clientWidth} px for the page; the header's Primary nav is ${nav.width > 0 && nav.height > 0 ? `drawn (${Math.round(nav.width)} px wide)` : "NOT DRAWN"}`;
+});
+
 async function readings() {
   const [widths, times, device, side] = {
     scroll: [[768], 5, TOUCH, 1], wide: [[820, 1023], 1, TOUCH, 1], link: [[768], 5, COMPUTER, 1], "link-wide": [[820, 1023], 3, COMPUTER, 1],
+    "link-tablet": [[768], 5, TABLET, 1], "scroll-tablet": [[768], 5, TABLET, 1],
     walk: [[768], 5, TABLET, 3], stop: [[768], 5, TABLET, 3], // three pages at a time, as when the walk hid them
   }[PART];
   const turns = widths.flatMap((width) => Array.from({ length: times }, (_, i) => i + 1).flatMap((i) => Object.keys(BUILDS).map((build) => ({ build, width, i }))));
@@ -153,6 +174,8 @@ async function readings() {
         const notes = [];
         try {
           page = await open(build, width, device);
+          const layout = await layoutOf(page);
+          notes.push(`layout: ${layout}`);
           const pieces = await WAYS[PART](page, `${PART}-${width}-${i}-${build}`, notes);
           const drawn = await page.evaluate(() => {
             let gap = [0, 0, 0];
@@ -161,7 +184,7 @@ async function readings() {
             const { top, height } = document.getElementById("features").getBoundingClientRect();
             return { inView: walked.filter(([, , part]) => part >= 0.1).length, gap: gap.map(Math.round), high: document.documentElement.scrollHeight, from: Math.round(top + scrollY), to: Math.round(top + scrollY + height) };
           });
-          done = { ...turn, readings: pieces, drawn, notes, errors };
+          done = { ...turn, readings: pieces, layout, drawn, notes, errors };
         } catch (error) {
           errors.push([...notes, error.message].join("\n"));
         }
@@ -191,6 +214,7 @@ async function readings() {
       const got = mine.filter((r) => r.readings);
       const failed = mine.reduce((n, r) => n + r.errors.length, 0);
       if (got.length < mine.length) console.log(`  ${width} ${build.padEnd(6)} NOT MEASURED: ${mine.length - got.length} of ${mine.length} runs gave no reading`);
+      for (const layout of new Set(got.map((r) => r.layout))) console.log(`  ${width} ${build.padEnd(6)} measured in: ${layout} (${got.filter((r) => r.layout === layout).length} of ${mine.length} runs)`);
       if (failed) console.log(`  ${width} ${build.padEnd(6)} attempts that errored, NOT MEASURED: ${failed}`);
       for (const when of got.length ? whens : []) {
         const count = (ok) => got.filter((r) => ok(r.readings[when])).length;
