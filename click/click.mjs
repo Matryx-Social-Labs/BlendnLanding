@@ -1,9 +1,10 @@
-// Where a page opens: the same walk on the live site ("before") and on a pull request's preview ("after"), at two widths.
+// Where a page opens on the live site, and whether the brush behind "people" is there after forward: the same walk twice ("one", "two"), at two widths.
 // Reads only: every request that is not a GET is stopped, nothing is typed, no visit is counted. Never ends red.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 
-const SITES = { before: "https://www.blendn.app", after: "https://blendn-landing-npi5iswgb-matrixsociallabs-projects.vercel.app" };
+const LIVE = "https://www.blendn.app", WANT = "e55579e4b60905d0d81a02cb39a9c0560fff6004";
+const WALKS = ["one", "two"], ROUNDS = 4, LATER_MS = 3000;
 const NOWHERE = "/no-such-page-click";
 const FAR = 3000;
 const SETTLE_MS = 1200;
@@ -55,42 +56,34 @@ async function walk(when, site, [width, height, phone]) {
   };
   const down = async () => { await mark(); await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), FAR); await page.waitForTimeout(300); };
   const farDownPrivacy = async () => { await page.goto(`${site}/privacy`, { waitUntil: "load" }); await at("/privacy", PRIVACY); await down(); return at("/privacy", PRIVACY); };
-  let section = "";
+  // rough-notation draws the brush as an svg beside the word: how many strokes it has, and how many are still being drawn.
+  const brush = () => page.evaluate(() => {
+    const word = [...document.querySelectorAll("h1 span.relative")].find((span) => span.textContent.trim() === "people");
+    const strokes = [...(word?.querySelectorAll("svg path") ?? [])];
+    const open = strokes.filter((path) => Math.abs(parseFloat(getComputedStyle(path).strokeDashoffset) || 0) > 0.5).length;
+    return `brush ${!word ? "NOT MEASURED, the word was not found" : strokes.length === 0 ? "MISSING, 0 strokes" : `${strokes.length} strokes, ${open} not yet drawn to the end`}`;
+  });
   const steps = [
-    ["home opened", async () => { const r = await page.goto(`${site}/`, { waitUntil: "load" }); const seen = await at("/", HOME); await mark(); return `answer ${r.status()}, ${seen}`; }],
-    ["footer link Privacy", async () => { await press(page.locator('footer a[href="/privacy"]')); return at("/privacy", PRIVACY); }],
-    ["back", async () => { await page.goBack(); return at("/", HOME); }],
-    ["forward", async () => { await page.goForward(); return at("/privacy", PRIVACY); }],
     ["far down Privacy", farDownPrivacy],
-    ["THE LOGO FROM THERE", async () => { await logo(); return at("/", HOME); }],
-    ["back to Privacy, left far down", async () => { await page.goBack(); return at("/privacy", PRIVACY); }],
-    ["forward to the home page", async () => { await page.goForward(); return at("/", HOME); }],
+    ["THE LOGO FROM THERE", async () => { await logo(); return `${await at("/", HOME)}; ${await brush()}`; }],
+    ...Array.from({ length: ROUNDS }, (_, n) => [
+      [`back to Privacy, ${n + 1}`, async () => { await page.goBack(); return at("/privacy", PRIVACY); }],
+      [`FORWARD TO THE HOME PAGE, ${n + 1}`, async () => { await page.goForward(); return `${await at("/", HOME)}; ${await brush()}`; }],
+      [`the same ${LATER_MS} ms later, ${n + 1}`, async () => { await page.waitForTimeout(LATER_MS); return brush(); }],
+    ]).flat(),
     ["far down Privacy again", farDownPrivacy],
     ["header link How it works", async () => { await inHeader("How it works"); return at("/#how-it-works", HOME, "how-it-works"); }],
-    ["back to Privacy from that new document", async () => { await page.goBack(); return at("/privacy", PRIVACY); }],
-    ["footer link Features", async () => { await press(page.locator('footer a[href="/#features"]')); return at("/#features", HOME, "features"); }],
-    ["the address /#faq", async () => { await page.goto("about:blank"); await page.goto(`${site}/#faq`, { waitUntil: "load" }); return at("/#faq", HOME, "faq"); }],
-    ["a section inside a policy", async () => {
-      await page.goto(`${site}/privacy`, { waitUntil: "load" });
-      section = await page.evaluate(() => document.querySelectorAll("main h2[id]")[3]?.id);
-      if (!section) throw new Error("no section with an id found");
-      await page.goto("about:blank");
-      await page.goto(`${site}/privacy#${section}`, { waitUntil: "load" });
-      return at(`/privacy#${section}`, PRIVACY, section);
-    }],
-    ["Privacy reloaded far down", async () => { await farDownPrivacy(); await page.reload({ waitUntil: "load" }); return at("/privacy", PRIVACY); }],
-    ["the logo on the home page, far down", async () => { await page.goto(`${site}/`, { waitUntil: "load" }); await at("/", HOME); await down(); await logo(); return at("/", HOME); }],
-    ["made-up address", async () => { const r = await page.goto(site + NOWHERE, { waitUntil: "load" }); return `answer ${r.status()}, ${await at(NOWHERE, /Page not found/)}`; }],
   ];
   const seen = {};
+  const picture = (i) => `${width}-${when}-${String(i + 1).padStart(2, "0")}.png`;
   for (const [i, [name, run]] of steps.entries()) {
     step = name;
     try {
-      seen[name] = await run();
+      seen[name] = `${await run()} [${picture(i)}]`;
     } catch (error) {
       seen[name] = `NOT MEASURED, ${first(error)}; the page is at ${short(page.url())}`;
     }
-    await page.screenshot({ path: `out/${width}-${when}-${String(i + 1).padStart(2, "0")}.png`, timeout: LIMIT_MS }).catch((error) => say(`  ${name}: no picture, ${first(error)}`));
+    await page.screenshot({ path: `out/${picture(i)}`, timeout: LIMIT_MS }).catch((error) => say(`  ${name}: no picture, ${first(error)}`));
   }
   say(`  page errors ${listed(errors)}`);
   say(`  failed requests ${listed(failed)}`);
@@ -101,12 +94,13 @@ async function walk(when, site, [width, height, phone]) {
 }
 
 const report = [];
-const version = await fetch(`${SITES.before}/version.txt`, { cache: "no-store", signal: AbortSignal.timeout(10_000) }).then((r) => r.text()).then((t) => t.trim()).catch(first);
-report.push(`before: ${SITES.before} at ${version}`, `after: ${SITES.after}`);
+const version = () => fetch(`${LIVE}/version.txt`, { cache: "no-store", signal: AbortSignal.timeout(10_000) }).then((r) => r.text()).then((t) => t.trim().slice(0, 60)).then((v) => `${v}${v === WANT ? "" : " (NOT the merge)"}`).catch(first);
+report.push(`${LIVE}, version.txt before ${await version()}`);
 await Promise.all([[390, 844, true], [1440, 900, false]].map(async (size) => {
-  const [before, after] = await Promise.all(Object.entries(SITES).map(([when, site]) => walk(when, site, size)));
-  report.push(`\n${size[0]} by ${size[1]}`, ...Object.keys(before.seen).flatMap((name) => [`  ${name}`, `    before: ${before.seen[name]}`, `    after:  ${after.seen[name]}`]), "  before", ...before.lines.map((l) => `  ${l}`), "  after", ...after.lines.map((l) => `  ${l}`));
+  const [one, two] = await Promise.all(WALKS.map((when) => walk(when, LIVE, size)));
+  report.push(`\n${size[0]} by ${size[1]}`, ...Object.keys(one.seen).flatMap((name) => [`  ${name}`, `    one: ${one.seen[name]}`, `    two: ${two.seen[name]}`]), "  one", ...one.lines.map((l) => `  ${l}`), "  two", ...two.lines.map((l) => `  ${l}`));
 })).catch((error) => report.push(`NOT MEASURED, ${first(error)}`));
 await browser.close();
+report.push(`\nversion.txt after ${await version()}`);
 writeFileSync("out/report.txt", `${report.join("\n")}\n`);
 console.log(report.join("\n"));

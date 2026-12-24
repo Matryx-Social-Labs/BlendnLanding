@@ -1,11 +1,12 @@
-// The phone in "How it works" on a pull request's preview, each step at two widths, beside the company site's pictures of the same
+// The phone in "How it works" on the live site, each step at two widths, beside the company site's pictures of the same
 // screens (drawn from the company's own live phone, held at the same moment). Reads only: every request that is not a GET is
 // stopped, nothing is typed, no visit is counted. A reading that failed is named. Never ends red.
 import { createHash } from "node:crypto";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 
-const SITE = "https://blendn-landing-npi5iswgb-matrixsociallabs-projects.vercel.app";
+const SITE = "https://www.blendn.app";
+const WANT = "e55579e4b60905d0d81a02cb39a9c0560fff6004";
 const COMPANY = "https://www.matrixsociallabs.com";
 const SIZES = {
   390: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true },
@@ -111,7 +112,7 @@ const pictures = {};
 const easel = await (await browser.newContext({ viewport: { width: 1260, height: 930 } })).newPage();
 async function beside(png, still, name) {
   await easel.setContent(`<body style="margin:10px;display:flex;gap:10px;font:14px sans-serif">
-    <figure style="margin:0"><figcaption>the preview, ${name}</figcaption><img id="a" width="402" height="874" src="${data(png, "image/png")}"></figure>
+    <figure style="margin:0"><figcaption>the live site, ${name}</figcaption><img id="a" width="402" height="874" src="${data(png, "image/png")}"></figure>
     <figure style="margin:0"><figcaption>company site, ${still}</figcaption><img id="b" width="402" height="874" src="${pictures[still]}"></figure>
     <figure style="margin:0"><figcaption>where they differ</figcaption><canvas id="c" width="402" height="874"></canvas></figure>`);
   const words = await easel.evaluate(async () => {
@@ -244,7 +245,8 @@ async function company(size) {
   report(`company home, ${size}`, said);
 }
 
-say(`the preview ${SITE}`);
+const version = () => fetch(`${SITE}/version.txt`, { cache: "no-store" }).then((r) => r.text()).then((t) => t.trim().slice(0, 60)).then((v) => `${v}${v === WANT ? "" : " (NOT the merge)"}`).catch(first);
+say(`live site, version.txt before ${await version()}`);
 say(`company site, version.txt ${await fetch(`${COMPANY}/version.txt`, { cache: "no-store" }).then((r) => r.text()).then((t) => t.trim().slice(0, 60)).catch(first)}`);
 for (const still of ["pulse", "check-in", "room", "roster", "waved", "chat"]) {
   await attempt(`company picture ${still}`, async () => {
@@ -259,3 +261,4 @@ await Promise.all([wide(), narrow(), narrowMoments(), company(390), company(1440
 say("\nside by side");
 for (const [name, png, still] of shots.sort(([a], [b]) => a.localeCompare(b))) await attempt(`${name} and ${still}`, () => beside(png, still, name));
 await browser.close();
+say(`\nlive site, version.txt after ${await version()}`);
