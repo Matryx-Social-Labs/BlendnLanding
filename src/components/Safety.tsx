@@ -5,7 +5,7 @@ import HeldBackSlot from "@/components/HeldBackSlot";
 
 // Each line is backed by the app or by /safety; keep them in step with src/content/safety.md.
 const SAFETY_POINTS = [
-  { title: "Strictly 18+", body: "We ask for your date of birth when you join, and refuse anyone under 18. If you think someone in a room is younger, write to support@blendn.app." },
+  { title: "Strictly 18+", body: <>We ask for your date of birth when you join, and refuse anyone under 18. If you think someone in a room is younger, write to <a href="mailto:support@blendn.app" className="text-gray-900 underline underline-offset-2 hover:text-pulse-700 transition-colors">support@blendn.app</a>.</> },
   { title: "A nickname in every room", body: "People in the room see a nickname, a blurred photo, your field of work and the interests you share. They see your name if you choose to show it, or your crew reveals itself in a Mix." },
   { title: "You check in to get in", body: "A room opens to you once you’ve checked in at the event, so everyone in it came." },
   { title: "Checked automatically", body: "Messages, posts and photos are checked automatically for safety, including by OpenAI." },

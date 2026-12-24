@@ -290,6 +290,18 @@ test("the home page's footer and the sitemap lead to /child-safety", () => {
   assert.match(readFileSync(join(dist, "sitemap.xml"), "utf8"), /<loc>https:\/\/www\.blendn\.app\/child-safety<\/loc>/);
 });
 
+test("the home page's Safety section gives the support address as a link, as /safety does, in the same sentence", () => {
+  const safety = served.get("/")!.match(/<section id="safety"[\s\S]*?<\/section>/)?.[0] ?? "";
+  const link = safety.match(/write to <a href="mailto:support@blendn\.app"[^>]*>support@blendn\.app<\/a>\./)?.[0] ?? assert.fail("no link");
+  assert.equal(link.replace(/<[^>]+>/g, ""), "write to support@blendn.app.");
+});
+
+test("the heading of In short has its full colour wherever it is on the screen: it does not light up by scroll", () => {
+  const heading = served.get("/")!.match(/<section[^>]*id="specifications"[\s\S]*?(<h2[\s\S]*?<\/h2>)/)?.[1] ?? "";
+  assert.match(text(heading), /Blend’n gets you to hello\./);
+  assert.doesNotMatch(heading, /text-reveal/);
+});
+
 // Blend'n in one line has one wording, in two lengths. Whatever describes it uses one of them, so no other grows beside them.
 // (/privacy says what the app is in its own words, with no "free": policy text, held by its checksum above.)
 const LONG_LINE = "Blend’n is a free app for meeting people at events, starting in Bengaluru.";
