@@ -9,7 +9,7 @@ const SAFETY_POINTS = [
   { title: "A nickname in every room", body: "People in the room see a nickname, a blurred photo, your field of work and the interests you share. They see your name if you choose to show it, or your crew reveals itself in a Mix." },
   { title: "You check in to get in", body: "A room opens to you once you’ve checked in at the event, so everyone in it came." },
   { title: "Checked automatically", body: "Messages, posts and photos are checked automatically for safety, including by OpenAI." },
-  { title: "Report or block anyone", body: "You can do both from their card in the room, and we never tell people who reported them." },
+  { title: "Report or block anyone", body: "You can report or block someone on Blend’n from their card in the room, and we never tell people who reported them." },
 ];
 
 const Safety = () => (

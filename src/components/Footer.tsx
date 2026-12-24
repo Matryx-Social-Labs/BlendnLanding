@@ -30,7 +30,7 @@ const Footer = () => {
               <img src="/brand/blendn-lockup.svg" alt="Blend’n" className="h-9 md:h-10 w-auto" loading="lazy" width={141} height={40} />
             </a>
             <p className="text-gray-600 text-sm leading-relaxed max-w-sm">
-              Blend’n is a free app for nights out, for adults 18 and over. Bengaluru first. Made by{" "}
+              Blend’n is a free app for meeting people at events, for adults 18 and over. Bengaluru first. Made by{" "}
               <a href="https://www.matrixsociallabs.com/" className="text-gray-900 underline underline-offset-2 hover:text-pulse-700 transition-colors">
                 Matrix Social Labs
               </a>

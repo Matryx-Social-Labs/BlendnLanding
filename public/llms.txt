@@ -1,6 +1,6 @@
 # Blend’n
 
-> Blend’n is a free app for meeting the people at the event you’re at, starting in Bengaluru, India. It is strictly for adults 18 and over.
+> Blend’n is a free app for meeting people at events, starting in Bengaluru. It is strictly for adults 18 and over.
 > You find events and places near you, check in when you get there, and talk to the other people in the room under a nickname.
 > Wave at someone, and you can talk one to one if they wave back.
 
@@ -24,10 +24,10 @@ Price: free.
 - Grievances (India): grievance@blendn.app. Privacy: privacy@blendn.app. Everything else: support@blendn.app.
 
 ## Pages
-- Help: https://www.blendn.app/help
-- Safety: https://www.blendn.app/safety
-- Community guidelines: https://www.blendn.app/community-guidelines
-- Privacy: https://www.blendn.app/privacy
-- Terms: https://www.blendn.app/terms
-- Delete your account: https://www.blendn.app/delete-account
-- For organizers and venues: https://organizers.blendn.app/
+- [Help center](https://www.blendn.app/help): checking in, rooms, waves, friends, crews and your account, and how to reach us.
+- [Safety](https://www.blendn.app/safety): how to report or block someone, tips for meeting in person, and emergency numbers.
+- [Community guidelines](https://www.blendn.app/community-guidelines): the rules for rooms, check-ins, messages and photos, and how moderation works.
+- [Privacy policy](https://www.blendn.app/privacy): what Blend’n collects, who can see it, and what you can do about it.
+- [Terms of use](https://www.blendn.app/terms): your account, what you post, how we moderate, and how disputes are resolved.
+- [Delete your account](https://www.blendn.app/delete-account): how to do it in the app or by email.
+- [Blend’n for organizers](https://organizers.blendn.app/): the site for people who host events or run a venue.
