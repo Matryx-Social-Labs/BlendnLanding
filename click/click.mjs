@@ -55,6 +55,14 @@ for (const [width, height, phone] of [[390, 844, true], [1440, 900, false]]) {
     ["back", async () => { await page.goBack(); return at("/", HOME); }],
     ["forward", async () => { await page.goForward(); return at("/privacy", /Privacy/i); }],
     ["the logo", async () => { await press(page.locator('header a[aria-label="Blend’n home"]')); return at("/", HOME); }],
+    ["far down Privacy", async () => {
+      await page.goto(`${SITE}/privacy`, { waitUntil: "load" });
+      await at("/privacy", /Privacy/i);
+      await mark();
+      await page.evaluate(() => scrollTo({ top: 3000, behavior: "instant" }));
+      return at("/privacy", /Privacy/i);
+    }],
+    ["the logo from there", async () => { await press(page.locator('header a[aria-label="Blend’n home"]')); return at("/", HOME); }],
     ["made-up address", async () => { const r = await page.goto(SITE + NOWHERE, { waitUntil: "load" }); return `answer ${r.status()}, ${await at(NOWHERE, /Page not found/)}`; }],
   ];
   say(`\n${width} by ${height}`);
