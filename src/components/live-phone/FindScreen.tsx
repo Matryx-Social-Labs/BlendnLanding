@@ -16,7 +16,7 @@ import { MAP_THEME } from './app-source/mapTheme'
 import { TABS } from './app-source/chat'
 import { PLACES, placesFor, type Segment } from './demoData'
 import { bezier, COLOR, font, ICON, SIZE, SPACE, span, spring } from './ds'
-import { Badge, DiscMark, Monogram, plate } from './parts'
+import { Badge, DiscMark, Initial, plate } from './parts'
 
 const LiveMap = lazy(() => import('./LiveMap'))
 
@@ -176,7 +176,7 @@ export function FindScreen({ progress, reduced, near }: { progress: MotionValue<
             {placesFor('events')
               .slice(0, 2)
               .map((p) => (
-                <span key={p.id} className="lp-feature-card" style={{ background: plate(p.plate) }}>
+                <span key={p.id} className="lp-feature-card" style={{ background: plate(p.plate, p.cover) }}>
                   <span className="lp-tag" style={font('label', COLOR.textPrimary)}>
                     {p.category}
                   </span>
@@ -225,7 +225,7 @@ function PlaceCard({
       aria-label={interactive ? place.title : undefined}
       aria-hidden={interactive ? undefined : true}
     >
-      <span className="lp-card-plate" style={{ background: plate(place.plate) }} />
+      <span className="lp-card-plate" style={{ background: plate(place.plate, place.cover) }} />
       <span className="lp-card-text">
         <span style={font('label', place.live ? COLOR.live : look.crown)}>{place.live ? (place.kind === 'event' ? 'Live now' : place.line) : place.category}</span>
         <span className="lp-card-title" style={font('heading', COLOR.textPrimary)}>
@@ -251,8 +251,8 @@ function TabBar() {
     return (
       <span key={key} className={`lp-tab${on ? ' is-on' : ''}`}>
         {key === 'me' ? (
-          // The design's Me: your photo (TabBar's `mePhoto`), here an invented monogram. The generic glyph is SCRUM-787.
-          <Monogram initial="A" palette={6} size={ICON.nav} ring={on ? COLOR.textPrimary : undefined} />
+          // The design's Me: your photo (TabBar's `mePhoto`), here an invented initial. The generic glyph is SCRUM-787.
+          <Initial name="A" size={ICON.nav} ring={on ? COLOR.textPrimary : undefined} />
         ) : (
           <Icon size={ICON.nav} strokeWidth={on ? ICON.strokeActive : ICON.stroke} color={on ? COLOR.textPrimary : COLOR.textSecondary} />
         )}

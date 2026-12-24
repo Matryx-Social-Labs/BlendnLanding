@@ -25,6 +25,8 @@ const STEP = 0.16
 const LENGTH = 0.12
 /** The toast comes in with the held message and stays to the step's end (its dwell, on a scroll). */
 const TOAST_AFTER = FIRST + (SCRIPT.length - 1) * STEP + LENGTH * 0.6
+/** The card is gone, as after "Got it", over the 12 pt it stands under the top bar: it is never cut by it. */
+const CARD_OUT = 12
 /** #12 send: the new bubble starts at the composer's field and travels 56 pt over 300 ms. */
 const SEND = { from: 56, ms: 300 }
 
@@ -39,6 +41,7 @@ const clock = () => new Date().toLocaleTimeString('en-US', { hour: 'numeric', mi
 export function RoomScreen({ progress, reduced, onSend }: { progress: MotionValue<number>; reduced: boolean; onSend?: (held: boolean) => void }) {
   const list = useRef<HTMLDivElement>(null)
   const column = useRef<HTMLDivElement>(null)
+  const card = useRef<HTMLDivElement>(null)
   const toast = useRef<HTMLDivElement>(null)
   const items = useRef<(HTMLDivElement | null)[]>([])
   const bottoms = useRef<number[]>([])
@@ -78,6 +81,7 @@ export function RoomScreen({ progress, reduced, onSend }: { progress: MotionValu
     if (sent.length) bottom = Math.max(bottom, lastSent)
     const y = Math.min(0, view - bottom) + shift.get()
     col.style.transform = `translateY(${y}px)`
+    if (card.current) card.current.style.opacity = String(1 - span(bottom - view, 0, CARD_OUT))
     if (toast.current) {
       const show = sent.length ? (sent[sent.length - 1].held ? 1 : 0) : reduced ? 1 : span(p, TOAST_AFTER, TOAST_AFTER + 0.05)
       toast.current.style.opacity = String(show)
@@ -130,7 +134,7 @@ export function RoomScreen({ progress, reduced, onSend }: { progress: MotionValu
       <div className="lp-room-list" ref={list} aria-hidden="true">
         <div className="lp-room-column" ref={column}>
           <div ref={(el) => void (items.current[0] = el)} className="lp-room-head">
-            <div className="lp-banner">
+            <div className="lp-banner" ref={card}>
               <Shield size={ICON.control} strokeWidth={ICON.stroke} color={COLOR.textPrimary} />
               <p style={font('meta', COLOR.textPrimary)}>{GUIDELINES_LINE}</p>
               <p style={font('meta', COLOR.textPrimary)}>
@@ -160,7 +164,7 @@ export function RoomScreen({ progress, reduced, onSend }: { progress: MotionValu
 
       <div className="lp-glass lp-room-bar" aria-hidden="true">
         <ChevronLeft size={ICON.nav} strokeWidth={ICON.stroke} color={COLOR.textPrimary} />
-        <span className="lp-room-thumb" style={{ background: plate(ROOM.plate) }} />
+        <span className="lp-room-thumb" style={{ background: plate(ROOM.plate, ROOM.cover) }} />
         <span className="lp-room-title" style={font('bodyStrong', COLOR.textPrimary)}>
           {ROOM.title}
         </span>

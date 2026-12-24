@@ -27,7 +27,12 @@ export type DemoPlace = {
   where: string
   when: string
   plate: keyof typeof VENUE_PLATES
+  /** The event's photograph, over its plate. */
+  cover?: string
 }
+
+/** Terrace Sessions' cover: whose photograph it is and its licence are in public/live-phone/CREDITS.md. */
+export const JAZZ_COVER = '/live-phone/terrace-sessions.webp'
 
 /** Where the map opens before its fix: central Bengaluru (HomeMap's DEFAULT_CENTRE), nudged onto Lavelle Road. */
 export const CENTRE: [number, number] = [77.5972, 12.9705]
@@ -45,6 +50,7 @@ export const PLACES: DemoPlace[] = [
     where: 'Lantern Yard, Lavelle Road',
     when: 'Live now · till 11:30 PM',
     plate: 'liveMusic',
+    cover: JAZZ_COVER,
   },
   {
     id: 'e2',
@@ -155,7 +161,7 @@ export const PLACES: DemoPlace[] = [
 export const placesFor = (segment: Segment) => PLACES.filter((p) => (segment === 'events' ? p.kind === 'event' : p.kind === 'venue'))
 
 /** The room in step 3: an invented event. */
-export const ROOM = { title: 'Terrace Sessions: Live Jazz', plate: 'liveMusic' as const, date: '17 Oct' }
+export const ROOM = { title: 'Terrace Sessions: Live Jazz', plate: 'liveMusic' as const, cover: JAZZ_COVER, date: '17 Oct' }
 
 /** What the room says, in order; `you` is the sender's own held-back message. Pseudonyms are drawn from the app's word lists. */
 export const SCRIPT: { from: string; text: string; time: string; you?: boolean; held?: boolean }[] = [

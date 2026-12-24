@@ -1,33 +1,42 @@
 /*
- * Small pieces drawn the app's way: the creature disc (ds/Creature), the
- * monogram (ds/DiscMark), the venue plate, and the CSS device frame.
+ * Small pieces drawn the app's way: the face and the initial on their disc
+ * (ds/Creature), the monogram (ds/DiscMark), the venue plate, and the CSS
+ * device frame.
  */
-import { memo, type ReactNode } from 'react'
+import { memo, useId, type ReactNode } from 'react'
 
-import { creatureFor, CREATURE_GLYPHS, CREATURE_MASS_DX, CREATURE_PALETTES, SECOND_HALF } from './app-source/creatures'
+import { creatureFor, CREATURE_HUES, faceMarkup, GLOW_CORE, INITIAL_SCALE } from './app-source/creatures'
 import { MONOGRAM_BOX, MONOGRAM_OPTICAL_ASPECT, MONOGRAM_OPTICAL_BOX, MONOGRAM_PATH } from './app-source/monogram'
-import { GRADIENT, ICON, VENUE_PLATES } from './ds'
-import { PALETTE_GLYPH } from './app-source/tokens'
+import { GRADIENT, VENUE_PLATES } from './ds'
 
-/** A pseudonym's disc: two colours split at 135°, the creature in white at half the disc (ds/Creature). */
-export const Creature = memo(function Creature({ pseudonym, size = 32 }: { pseudonym: string; size?: number }) {
-  const { glyph, palette } = creatureFor(pseudonym)
-  const [a, b] = CREATURE_PALETTES[palette]
+/** A hue's disc with its glow, and the app's own face markup clipped to it (ds/Creature's Face). */
+function Face({ hue, size, body }: { hue: number; size: number; body: string }) {
+  const id = useId()
+  const { fill, edge } = CREATURE_HUES[hue]
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" style={{ display: 'block', flex: 'none' }}>
-      <circle cx={24} cy={24} r={24} fill={a} />
-      <path d={SECOND_HALF} fill={b} transform="rotate(-45 24 24)" />
-      <path
-        d={CREATURE_GLYPHS[glyph]}
-        transform={`translate(${12 + CREATURE_MASS_DX[glyph]} 12)`}
-        fill="none"
-        stroke={PALETTE_GLYPH.creature}
-        strokeWidth={ICON.stroke}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ display: 'block', flex: 'none' }}>
+      <defs>
+        <radialGradient id={`${id}g`} cx={12} cy={15} r={13} gradientUnits="userSpaceOnUse">
+          <stop offset={0} stopColor={edge} stopOpacity={GLOW_CORE} />
+          <stop offset={1} stopColor={fill} stopOpacity={0} />
+        </radialGradient>
+        <clipPath id={`${id}c`}>
+          <circle cx={12} cy={12} r={12} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${id}c)`}>
+        <circle cx={12} cy={12} r={12} fill={fill} />
+        <circle cx={12} cy={12} r={12} fill={`url(#${id}g)`} />
+        <g dangerouslySetInnerHTML={{ __html: body }} />
+      </g>
     </svg>
   )
+}
+
+/** A pseudonym's face, held still: the noun is the animal, the adjective its mood, the hash its hue (ds/Creature). */
+export const Creature = memo(function Creature({ pseudonym, size = 32 }: { pseudonym: string; size?: number }) {
+  const { species, mood, hue } = creatureFor(pseudonym)
+  return <Face hue={hue} size={size} body={faceMarkup(species, mood, hue)} />
 })
 
 /** The Blend'n monogram in the brand gradient, laid out on its optical box (ds/DiscMark). */
@@ -49,32 +58,33 @@ export function DiscMark({ height, fill }: { height: number; fill?: string }) {
   )
 }
 
-/** A venue's plate (VENUE_PLATES): the two colours at 135°, where the app would show a photo we may not use. */
-export function plate(kind: keyof typeof VENUE_PLATES): string {
+/** A venue's plate (VENUE_PLATES): the two colours at 135°. An event's cover lies over it, as in the app, once it loads. */
+export function plate(kind: keyof typeof VENUE_PLATES, cover?: string): string {
   const [a, b] = VENUE_PLATES[kind]
-  return `linear-gradient(135deg, ${a}, ${b})`
+  return `${cover ? `url(${cover}) center / cover, ` : ''}linear-gradient(135deg, ${a}, ${b})`
 }
 
 /**
- * A person's own avatar where the design draws a photo (the Me tab, a revealed
- * face). Invented: a monogram on two of the app's creature palette colours,
- * never a photograph of anybody.
+ * A named person with no photo (the Me tab, a revealed face): their initial on
+ * the disc their name's hue gives (ds/Creature's Initial). Invented, never a
+ * photograph of anybody.
  */
-export function Monogram({ initial, palette = 0, size = 24, ring }: { initial: string; palette?: number; size?: number; ring?: string }) {
-  const [a, b] = CREATURE_PALETTES[((palette % 8) + 8) % 8]
+export function Initial({ name, size = 24, ring }: { name: string; size?: number; ring?: string }) {
+  const { hue } = creatureFor(name)
   return (
     <span
       aria-hidden="true"
-      className="lp-monogram"
+      className="lp-initial"
       style={{
         width: size,
         height: size,
-        background: `linear-gradient(135deg, ${a} 50%, ${b} 50%)`,
-        fontSize: Math.round(size * 0.46),
+        color: CREATURE_HUES[hue].glyph,
+        fontSize: Math.round(size * INITIAL_SCALE),
         boxShadow: ring ? `0 0 0 1.5px ${ring}` : undefined,
       }}
     >
-      {initial}
+      <Face hue={hue} size={size} body="" />
+      <span>{name[0]}</span>
     </span>
   )
 }
