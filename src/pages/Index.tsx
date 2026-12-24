@@ -1,5 +1,6 @@
 
 import React, { useEffect } from "react";
+import { useNavigationType } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import HumanoidSection from "@/components/HumanoidSection";
@@ -22,6 +23,8 @@ const scrollToSection = (id: string, behavior: ScrollBehavior) => {
 };
 
 const Index = () => {
+  const arrivedBy = useNavigationType();
+
   // Initialize intersection observer to detect when elements enter viewport
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -58,10 +61,12 @@ const Index = () => {
     });
 
     // Arriving from another page at /#faq: the browser looked for #faq before
-    // React had rendered it, so go there now.
+    // React had rendered it, so go there now. Opened by a link within the site, the page starts at the top,
+    // or it would keep the scroll position of the page before; back and forward ("POP") are the browser's to place.
     const arrivingAt = window.location.hash.substring(1);
     if (arrivingAt) scrollToSection(arrivingAt, 'instant');
-  }, []);
+    else if (arrivedBy !== "POP") window.scrollTo({ top: 0, behavior: "instant" });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="min-h-screen app-fade-in" id="top">
