@@ -16,11 +16,11 @@ const DocPage: React.FC<DocPageProps> = ({ title, lastUpdated, children }) => {
   const arrivedBy = useNavigationType();
 
   useEffect(() => {
-    // A link to a section (/privacy#location) lands on it; any other arrival starts at the top,
-    // or a footer link would keep the footer's scroll position.
+    // A link to a section (/privacy#location) lands on it; any other link starts at the top,
+    // or a footer link would keep the footer's scroll position. Back and forward keep the browser's place.
     const section = window.location.hash ? document.getElementById(decodeURIComponent(window.location.hash.slice(1))) : null;
     if (section) section.scrollIntoView({ behavior: "instant" });
-    else window.scrollTo({ top: 0, behavior: "instant" });
+    else if (arrivedBy !== "POP") window.scrollTo({ top: 0, behavior: "instant" });
     // A link within the site changes the page but leaves the focus on the link, at the bottom of the new page.
     // Opened, reloaded or gone back to ("POP"), the page is the browser's to start.
     if (!section && arrivedBy !== "POP") heading.current?.focus({ preventScroll: true });
