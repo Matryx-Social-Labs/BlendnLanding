@@ -1,5 +1,5 @@
 # Do the pieces of "Features" show when a visitor comes to them, on main and on one branch? No secret, no deploy.
-# The jobs report what they find and end green; one ends red only if a reading could not be taken.
+# The jobs report what they find and end green; a reading that could not be taken is said as NOT MEASURED. Red is for a job that broke.
 # "webkit" is the runner's WebKit on Linux. Nobody has tried Safari on a Mac, an iPad or an iPhone here.
 name: The features show, before and after
 

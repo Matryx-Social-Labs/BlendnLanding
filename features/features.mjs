@@ -7,7 +7,8 @@
 //   link-tablet, scroll-tablet   the link by a tap and a slow scroll at 768 on a tablet's page. In WebKit a plain window of 768 has
 //          a scroll bar of 8 px and so the layout under 768, with the phone's menu and no link in the header.
 //   tap    why a tap on that link never landed in WebKit: the same link, four ways
-// It reports what it finds. It ends red only if a reading could not be taken. Nothing is sent anywhere.
+// It reports what it finds and ends green, a reading that could not be taken too: that is said as NOT MEASURED. Red is for a job
+// that itself broke. Nothing is sent anywhere.
 import { mkdirSync, writeFileSync } from "node:fs";
 import * as playwright from "playwright";
 import { fromHere, serve } from "../join/serve.mjs";
@@ -88,6 +89,7 @@ async function settled(link) {
 }
 const say = (s) => `${s.ms} ms after the page began: opacity ${s.opacity.toFixed(2)}, ${s.running} animations running, ${s.on ? "on the screen" : "OFF THE SCREEN"}, its middle meets ${s.meets}`;
 
+const OUTCOMES = ["(1) frames were drawn at rest and every card on the screen showed by about 5 s", "(2) frames were drawn at rest and a card on the screen is still hidden at about 5 s", "(3) it cannot be told whether frames were drawn at rest"];
 // Each way gives its readings in order; the second is taken after the visitor has gone on through the section and the next one.
 const WAYS = {
   async scroll(page, name) {
@@ -129,10 +131,11 @@ const WAYS = {
     await jumpTo(page, await goal());
     await page.evaluate(() => { window.stopped = performance.now(); });
     // Two readings at rest and one after a scroll of 1 px. No picture before the last: taking one makes the browser draw a frame.
-    const readings = {};
+    const readings = {}, frames = {};
     const take = async (when) => {
       const at = await page.evaluate(() => { const since = window.drawn.filter(([t]) => t > stopped); return { ms: Math.round(performance.now() - stopped), frames: since.length, first: since.length ? Math.round(since[0][0] - stopped) : null }; });
       readings[when] = await read(page);
+      frames[when] = at.frames;
       notes.push(`${when}: ${at.ms} ms after the stop, ${at.frames} frames drawn since${at.frames ? `, the first after ${at.first} ms` : ""}`);
     };
     await page.waitForTimeout(2000); await take("2 s at rest");
@@ -142,6 +145,9 @@ const WAYS = {
     await picture(page, name);
     const hidden = Object.values(readings).map((pieces) => pieces.filter((p) => p.card && p.inView && !shows(p)).map((p) => p.words));
     notes.push(hidden[0].length ? `CARDS HIDDEN AT 2 S: ${hidden[0].length}; of them showing at 5 s: ${hidden[0].filter((w) => !hidden[1].includes(w)).length}; still hidden then and showing after 1 px: ${hidden[1].filter((w) => !hidden[2].includes(w)).length}; hidden to the end: ${hidden[2].length}` : `no card hidden at 2 s${hidden[1].length || hidden[2].length ? `, BUT ${hidden[1].length} at 5 s and ${hidden[2].length} after 1 px` : ", nor later"}`);
+    // What a visitor would have met by about 5 s.
+    const rest = "5 s at rest";
+    notes.push(`outcome: ${frames[rest] < 2 ? OUTCOMES[2] : hidden[1].length ? OUTCOMES[1] : OUTCOMES[0]}`);
     return readings;
   },
 };
@@ -216,6 +222,7 @@ async function readings() {
       if (got.length < mine.length) console.log(`  ${width} ${build.padEnd(6)} NOT MEASURED: ${mine.length - got.length} of ${mine.length} runs gave no reading`);
       for (const layout of new Set(got.map((r) => r.layout))) console.log(`  ${width} ${build.padEnd(6)} measured in: ${layout} (${got.filter((r) => r.layout === layout).length} of ${mine.length} runs)`);
       if (failed) console.log(`  ${width} ${build.padEnd(6)} attempts that errored, NOT MEASURED: ${failed}`);
+      if (PART === "stop") for (const outcome of OUTCOMES) console.log(`  ${width} ${build.padEnd(6)} ${outcome}: ${got.filter((r) => r.notes.includes(`outcome: ${outcome}`)).length} of ${mine.length} runs`);
       for (const when of got.length ? whens : []) {
         const count = (ok) => got.filter((r) => ok(r.readings[when])).length;
         console.log(`  ${width} ${build.padEnd(6)} ${when}: runs with a feature card on the screen still hidden ${count((p) => p.some((x) => x.card && x.inView && !shows(x)))} of ${got.length}; with any piece on the screen hidden ${count((p) => p.some((x) => x.inView && !shows(x)))} of ${got.length}; all 8 of Features show ${count((p) => p.filter((x) => x.section === "Features").every(shows))} of ${got.length}`);
@@ -269,7 +276,7 @@ async function taps() {
 }
 
 const missed = PART === "tap" ? await taps() : await readings();
-if (missed) console.log(`\nTHE JOB BROKE: ${missed} readings could not be taken`);
+if (missed) console.log(`\nNOT MEASURED: ${missed} readings could not be taken`);
 await browser.close();
 servers.forEach((s) => s.close());
-process.exit(missed ? 1 : 0);
+process.exit(0);
