@@ -7,12 +7,13 @@
  *
  *   npm run sync                       # client + admin at origin/dev
  *   CLIENT_REF=origin/main npm run sync
+ *   ONLY=faces CLIENT_REF=<sha> npm run sync:live-phone   # the anonymous faces alone
  *
  * Reads with `git show <ref>:<path>`, so no checkout is touched. Every
  * extraction fails loudly when its anchor moves.
  */
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -97,17 +98,32 @@ files['mapStyleEmber.ts'] =
   files['mapLit.ts'] = header(c('lib/mapLit.ts')) + src
 }
 
-// 7. Pseudonym hashing, verbatim.
-files['pseudonymAvatar.ts'] = header(c('lib/pseudonymAvatar.ts')) + client('lib/pseudonymAvatar.ts')
+// 7. The seed rules (which species and hue a pseudonym gets), verbatim.
+files['creatureSeed.ts'] = header(c('lib/creatureSeed.ts')) + client('lib/creatureSeed.ts')
 
-// 8. The creature set: the tables and `creatureFor`, without the React Native component.
+// 8. The faces: their colours, the kits, `creatureFor` and `faceMarkup`, without the React Native components.
 {
   const src = client('components/ds/Creature.tsx')
-  const body = between(src, '/*\n * The creature set', "/** The lower half of the disc", 'creature tables')
-  const half = literal(src, /const SECOND_HALF = '([^']+)'/, 'SECOND_HALF')
+  const tokens = client('lib/design/tokens.ts')
+  const hues = between(tokens, 'export const CREATURE_HUES', '] as const', 'CREATURE_HUES') + '] as const\n'
+  const art = between(tokens, 'export const CREATURE_ART', '} as const', 'CREATURE_ART') + '} as const\n'
+  const body = between(src, 'type Hue = {', '// Parsed once per distinct markup', 'the faces')
+  const glow = literal(src, /const GLOW_CORE = ([\d.]+)/, 'GLOW_CORE')
+  const initial = literal(src, /const INITIAL_SCALE = ([\d.]+)/, 'INITIAL_SCALE')
   files['creatures.ts'] =
-    header(c('components/ds/Creature.tsx')) +
-    `import { CREATURE_PALETTES } from './tokens'\nimport { castIndex, fnv1a, nounOf } from './pseudonymAvatar'\n\n${body}\n/** The lower half of the disc; turned -45° it is the 135° split's second colour. */\nexport const SECOND_HALF = '${half}'\n\nexport { CREATURE_PALETTES }\n`
+    header(`${c('components/ds/Creature.tsx')}, lib/design/tokens.ts`) +
+    `import { castIndex, fnv1a, nounOf } from './creatureSeed'\n\n${hues}\n${art}\n${body}/** The glow's strength at its core. */\nexport const GLOW_CORE = ${glow}\n\n/** A named person's initial, as a share of the disc's height. */\nexport const INITIAL_SCALE = ${initial}\n`
+}
+
+// The faces alone, from a newer build than the rest: a full sync takes that build's words too (SCRUM-1353).
+if (process.env.ONLY === 'faces') {
+  const names = ['creatureSeed.ts', 'creatures.ts']
+  const source = JSON.parse(readFileSync(join(OUT, 'SOURCE.json'), 'utf8'))
+  const overrides = { ...source.overrides, ...Object.fromEntries(names.map((name) => [name, { ref: CLIENT_REF, sha: clientSha }])) }
+  for (const name of names) writeFileSync(join(OUT, name), files[name])
+  writeFileSync(join(OUT, 'SOURCE.json'), JSON.stringify({ ...source, overrides }, null, 2) + '\n')
+  console.log(`synced the faces from blendn@${clientSha} into ${OUT}`)
+  process.exit()
 }
 
 // 9. The monogram.
