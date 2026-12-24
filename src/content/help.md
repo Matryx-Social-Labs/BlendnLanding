@@ -1,6 +1,6 @@
 # Help center
 
-Last updated: 22 December 2026
+Last updated: 24 December 2026
 
 Quick links: [Safety](/safety) · [Community guidelines](/community-guidelines) · [Privacy](/privacy) · [Terms](/terms) · [Delete your account](/delete-account). Contact: **support@blendn.app**
 
@@ -8,11 +8,11 @@ Quick links: [Safety](/safety) · [Community guidelines](/community-guidelines) 
 
 ### What is Blend’n?
 
-Blend’n is a free app for nights out, starting in Bengaluru. It shows you what’s on near you: events, and places like bars, cafés and breweries. When you get to an event, you check in, and you can talk to the other people in its room under a nickname. The room sees that nickname until you choose to show more.
+Blend’n is a free app for meeting people at events, starting in Bengaluru. It shows you what’s on near you: events, and places like bars, cafés and breweries. When you get to an event, you check in, and you can talk to the other people in its room under a nickname. The room sees that nickname until you choose to show more.
 
 ### What do people use Blend’n for?
 
-Finding something to do tonight, and maybe meeting someone there. When you check in you say why you’re out, whether that’s networking, making friends, or just the event. You only talk one to one with someone when you both want to.
+People use Blend’n to find something to do tonight, and maybe meet someone there. When you check in you say why you’re out, whether that’s networking, making friends, or just the event. You only talk one to one with someone when you both want to.
 
 ### How does Blend’n know I’m at the event?
 

@@ -18,7 +18,7 @@ const FAQS: { id: string; question: string; answer: string }[] = [
     id: "why",
     question: "What do people use Blend’n for?",
     answer:
-      "Finding something to do tonight, and maybe meeting someone there. When you check in you say why you’re out, whether that’s networking, making friends, or just the event.",
+      "People use Blend’n to find something to do tonight, and maybe meet someone there. When you check in you say why you’re out, whether that’s networking, making friends, or just the event.",
   },
   {
     id: "where",
