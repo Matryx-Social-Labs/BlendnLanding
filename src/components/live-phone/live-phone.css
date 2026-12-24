@@ -1372,3 +1372,61 @@
 .lp-bare .lp-screen {
   border-radius: 0;
 }
+
+/* ---------------------------------------------------------------- photos -- */
+
+.lp-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lp-person {
+  position: relative;
+  flex: none;
+  display: block;
+  border-radius: var(--r-capsule);
+  overflow: visible;
+}
+
+.lp-person img {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-capsule);
+  object-fit: cover;
+  display: block;
+  background: var(--c-surfaceRaised);
+}
+
+.lp-person-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  border-radius: var(--r-capsule);
+  box-shadow: 0 0 0 1.5px var(--c-ink);
+}
+
+/* Covers sit in these boxes: positioned and clipped. */
+.lp-feature-card,
+.lp-card-plate,
+.lp-room-thumb,
+.lp-pass-thumb {
+  position: relative;
+  overflow: hidden;
+}
+
+.lp-feature-card .lp-tag {
+  position: relative;
+  z-index: 1;
+}
+
+.lp-opener-faces .lp-person img {
+  box-shadow: 0 0 0 2px var(--c-surface);
+}
+
+.lp-me.is-on .lp-person img {
+  box-shadow: 0 0 0 1.5px var(--c-textPrimary);
+}

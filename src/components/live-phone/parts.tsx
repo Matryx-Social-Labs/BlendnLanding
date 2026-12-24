@@ -1,12 +1,12 @@
 /*
  * Small pieces drawn the app's way: the creature disc (ds/Creature), the
- * monogram (ds/DiscMark), the venue plate, and the CSS device frame.
+ * monogram (ds/DiscMark), the badge, and the CSS device frame.
  */
 import { memo, type ReactNode } from 'react'
 
 import { creatureFor, CREATURE_GLYPHS, CREATURE_MASS_DX, CREATURE_PALETTES, SECOND_HALF } from './app-source/creatures'
 import { MONOGRAM_BOX, MONOGRAM_OPTICAL_ASPECT, MONOGRAM_OPTICAL_BOX, MONOGRAM_PATH } from './app-source/monogram'
-import { GRADIENT, ICON, VENUE_PLATES } from './ds'
+import { GRADIENT, ICON } from './ds'
 import { PALETTE_GLYPH } from './app-source/tokens'
 
 /** A pseudonym's disc: two colours split at 135°, the creature in white at half the disc (ds/Creature). */
@@ -46,36 +46,6 @@ export function DiscMark({ height, fill }: { height: number; fill?: string }) {
       </defs>
       <path d={MONOGRAM_PATH} fill={fill ?? 'url(#lp-mark)'} />
     </svg>
-  )
-}
-
-/** A venue's plate (VENUE_PLATES): the two colours at 135°, where the app would show a photo we may not use. */
-export function plate(kind: keyof typeof VENUE_PLATES): string {
-  const [a, b] = VENUE_PLATES[kind]
-  return `linear-gradient(135deg, ${a}, ${b})`
-}
-
-/**
- * A person's own avatar where the design draws a photo (the Me tab, a revealed
- * face). Invented: a monogram on two of the app's creature palette colours,
- * never a photograph of anybody.
- */
-export function Monogram({ initial, palette = 0, size = 24, ring }: { initial: string; palette?: number; size?: number; ring?: string }) {
-  const [a, b] = CREATURE_PALETTES[((palette % 8) + 8) % 8]
-  return (
-    <span
-      aria-hidden="true"
-      className="lp-monogram"
-      style={{
-        width: size,
-        height: size,
-        background: `linear-gradient(135deg, ${a} 50%, ${b} 50%)`,
-        fontSize: Math.round(size * 0.46),
-        boxShadow: ring ? `0 0 0 1.5px ${ring}` : undefined,
-      }}
-    >
-      {initial}
-    </span>
   )
 }
 

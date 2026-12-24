@@ -8,7 +8,7 @@
  * for a live event, "Fri · 8 PM" for a later one, a venue's bucket
  * ("10–19 live"; nothing below 5).
  */
-import type { VENUE_PLATES } from './ds'
+import type { CoverKey } from './photos'
 
 export type Segment = 'events' | 'places'
 
@@ -26,7 +26,7 @@ export type DemoPlace = {
   category: string
   where: string
   when: string
-  plate: keyof typeof VENUE_PLATES
+  cover: CoverKey
 }
 
 /** Where the map opens before its fix: central Bengaluru (HomeMap's DEFAULT_CENTRE), nudged onto Lavelle Road. */
@@ -44,7 +44,7 @@ export const PLACES: DemoPlace[] = [
     category: 'Live music',
     where: 'Lantern Yard, Lavelle Road',
     when: 'Live now · till 11:30 PM',
-    plate: 'liveMusic',
+    cover: 'jazz',
   },
   {
     id: 'e2',
@@ -57,7 +57,7 @@ export const PLACES: DemoPlace[] = [
     category: 'Games',
     where: 'The Long Table, St Mark’s Road',
     when: 'Live now · till 10 PM',
-    plate: 'cafe',
+    cover: 'boardgames',
   },
   {
     id: 'e3',
@@ -70,7 +70,7 @@ export const PLACES: DemoPlace[] = [
     category: 'Comedy',
     where: 'Third Floor Club, Vittal Mallya Road',
     when: 'Fri · 8 PM',
-    plate: 'club',
+    cover: 'comedy',
   },
   {
     id: 'e4',
@@ -83,7 +83,7 @@ export const PLACES: DemoPlace[] = [
     category: 'DJ sets',
     where: 'Copper Room, Church Street',
     when: 'Sat · 9 PM',
-    plate: 'bar',
+    cover: 'vinyl',
   },
   {
     id: 'e5',
@@ -96,7 +96,7 @@ export const PLACES: DemoPlace[] = [
     category: 'Screenings',
     where: 'Monsoon Courtyard, Kasturba Road',
     when: 'Sun · 6 PM',
-    plate: 'gardenBar',
+    cover: 'film',
   },
   {
     id: 'v1',
@@ -109,7 +109,7 @@ export const PLACES: DemoPlace[] = [
     category: 'Brewery',
     where: 'Lavelle Road',
     when: 'Open till 1 AM',
-    plate: 'brewery',
+    cover: 'brewery',
   },
   {
     id: 'v2',
@@ -122,7 +122,7 @@ export const PLACES: DemoPlace[] = [
     category: 'Café',
     where: 'Kasturba Road',
     when: 'Open till 11 PM',
-    plate: 'cafe',
+    cover: 'cafe',
   },
   {
     id: 'v3',
@@ -135,7 +135,7 @@ export const PLACES: DemoPlace[] = [
     category: 'Bar',
     where: 'Vittal Mallya Road',
     when: 'Open till 1 AM',
-    plate: 'bar',
+    cover: 'listeningbar',
   },
   {
     id: 'v4',
@@ -148,14 +148,14 @@ export const PLACES: DemoPlace[] = [
     category: 'Garden bar',
     where: 'St Mark’s Road',
     when: 'Open till midnight',
-    plate: 'gardenBar',
+    cover: 'longtable',
   },
 ]
 
 export const placesFor = (segment: Segment) => PLACES.filter((p) => (segment === 'events' ? p.kind === 'event' : p.kind === 'venue'))
 
 /** The room in step 3: an invented event. */
-export const ROOM = { title: 'Terrace Sessions: Live Jazz', plate: 'liveMusic' as const, date: '17 Oct' }
+export const ROOM = { title: 'Terrace Sessions: Live Jazz', cover: 'jazz' as const, date: '17 Oct' }
 
 /** What the room says, in order; `you` is the sender's own held-back message. Pseudonyms are drawn from the app's word lists. */
 export const SCRIPT: { from: string; text: string; time: string; you?: boolean; held?: boolean }[] = [
