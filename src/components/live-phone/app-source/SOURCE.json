@@ -14,7 +14,7 @@
     "mapTheme.ts",
     "mapStyleEmber.ts",
     "mapLit.ts",
-    "pseudonymAvatar.ts",
+    "creatureSeed.ts",
     "creatures.ts",
     "monogram.ts",
     "chat.ts",
@@ -27,6 +27,14 @@
       "ref": "origin/dev",
       "sha": "8986013c",
       "note": "three strings hand-applied from 8986013c, see copy.ts header; the full re-sync is a follow-up (SCRUM-1353)"
+    },
+    "creatureSeed.ts": {
+      "ref": "f333c0ab",
+      "sha": "f333c0ab"
+    },
+    "creatures.ts": {
+      "ref": "f333c0ab",
+      "sha": "f333c0ab"
     }
   }
 }

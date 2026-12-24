@@ -14,6 +14,7 @@ import { ChevronDown, ChevronRight, Fingerprint } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { PASS } from './app-source/copy'
+import { JAZZ_COVER } from './demoData'
 import { COLOR, DURATION, font, GRADIENT, ICON, span, springCurve } from './ds'
 import { plate } from './parts'
 
@@ -80,7 +81,7 @@ export function CheckInScreen({ progress, reduced }: { progress: MotionValue<num
         </p>
         <motion.div className="lp-eventstack" style={{ opacity: cardIn, y: cardY }}>
           <span className="lp-eventcard lp-eventcard-back" />
-          <span className="lp-eventcard" style={{ background: plate('liveMusic') }}>
+          <span className="lp-eventcard" style={{ background: plate('liveMusic', JAZZ_COVER) }}>
             <span className="lp-eventcard-chips">
               <span className="lp-chip-pill" style={font('meta', COLOR.textPrimary)}>
                 <i className="lp-live-dot" /> Live
@@ -105,7 +106,7 @@ export function CheckInScreen({ progress, reduced }: { progress: MotionValue<num
 
       <div className="lp-pass">
         <div className="lp-pass-head" aria-hidden="true">
-          <span className="lp-pass-thumb" style={{ background: plate('liveMusic') }} />
+          <span className="lp-pass-thumb" style={{ background: plate('liveMusic', JAZZ_COVER) }} />
           <span className="lp-pass-text">
             <span style={font('label', COLOR.textSecondary)}>{PASS.here}</span>
             <span className="lp-ellipsis" style={font('title', COLOR.textPrimary)}>

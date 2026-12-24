@@ -61,7 +61,7 @@ export default defineConfig({
     __BETA_PATH__: JSON.stringify(betaPathFrom(process.env, IS_PRODUCTION_SITE)),
   },
   server: {
-    host: "::",
+    host: "localhost",
     port: 8080,
   },
   plugins: [react(), pageHeads()],
