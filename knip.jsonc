@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // Mind the spelling: knip only warns about a name it does not know, and then does not check it.
+  "include": ["files", "dependencies"],
+  // What the site ships. knip finds the ways in by itself: index.html, the build script in package.json, and api/ through vercel.json.
+  // It leaves the tests out by itself too. scripts/ is not judged: its files are run by name, from package.json or by hand.
+  "project": ["{api,src}/**/*!"],
+  // The shadcn/ui kit came whole and most of it is not used, so its folder is not judged, except the parts the site uses. Add a part here when you start to use it.
+  "ignoreFiles": ["src/components/ui/**", "!src/components/ui/{accordion,button,sonner,toast,toaster,tooltip}.tsx"]
+}

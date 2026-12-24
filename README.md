@@ -11,6 +11,13 @@ npm run lint
 npm run build
 ```
 
+CI also runs `npm run check:dead-code`. It fails on a code or CSS file in `src/` that the site does not use, and on a package under
+`dependencies` that the site does not use. A file in `api/` has its own address, so it counts as used unless its name starts with `_`.
+It does not look at unused exports, `scripts/`, `devDependencies`, or the parts of `src/components/ui` that `knip.jsonc` does not name.
+Delete what it names; a package that only a build config, a script or a test uses belongs in `devDependencies`. If it is wrong, say so
+in `knip.jsonc`, with the reason. The leftovers from before this check are in `.knip-suppressions.production.json`: after deleting or
+using one, run `npx --no-install knip --production --prune-suppressions` and lower the number in `src/lib/leftovers.test.ts`.
+
 ## Deploys
 
 `.github/workflows/ci.yml` deploys with the Vercel CLI: every pull request gets a preview

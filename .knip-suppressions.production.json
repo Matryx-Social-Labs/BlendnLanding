@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "suppressions": {
+    "package.json": {
+      "dependencies": {
+        "@radix-ui/react-alert-dialog": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-aspect-ratio": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-avatar": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-checkbox": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-collapsible": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-context-menu": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-dialog": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-dropdown-menu": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-hover-card": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-label": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-menubar": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-navigation-menu": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-popover": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-progress": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-radio-group": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-scroll-area": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-select": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-separator": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-slider": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-switch": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-tabs": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-toggle": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "@radix-ui/react-toggle-group": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "cmdk": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "date-fns": {"reason":"no file imports it; react-day-picker, also in this list, asks for it"},
+        "embla-carousel-react": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "input-otp": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "lottie-react": {"reason":"no file imports it"},
+        "react-day-picker": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "react-resizable-panels": {"reason":"only parts of src/components/ui that no page uses import it"},
+        "tailwindcss-animate": {"reason":"used: tailwind.config.ts loads it when the site is built; knip does not count a build config as a use here"},
+        "vaul": {"reason":"only parts of src/components/ui that no page uses import it"}
+      }
+    },
+    "src/components/live-phone/app-source/anonymousNames.ts": {
+      "files": {
+        "src/components/live-phone/app-source/anonymousNames.ts": {"reason":"written by scripts/sync-live-phone.mjs, so deleting it means changing that script too; nothing imports it"}
+      }
+    },
+    "src/components/magicui/animated-gradient-text.tsx": {
+      "files": {
+        "src/components/magicui/animated-gradient-text.tsx": {"reason":"no file imports it"}
+      }
+    },
+    "src/components/magicui/animated-shiny-text.tsx": {
+      "files": {
+        "src/components/magicui/animated-shiny-text.tsx": {"reason":"no file imports it"}
+      }
+    },
+    "src/hooks/use-mobile.tsx": {
+      "files": {
+        "src/hooks/use-mobile.tsx": {"reason":"only src/components/ui/sidebar.tsx imports it, and no page uses the sidebar"}
+      }
+    }
+  }
+}
