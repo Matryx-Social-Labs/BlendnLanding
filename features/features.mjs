@@ -1,5 +1,11 @@
-// ENGINE=chromium|webkit PART=scroll|link|walk|wide node features/features.mjs: do the pieces of "Features" show, with motion on,
-// on main and on the motion branch, by turns? It reports what it finds and ends green. Nothing is sent anywhere.
+// ENGINE=chromium|webkit PART=... node features/features.mjs: do the pieces of "Features" show, with motion on,
+// on main and on the motion branch, by turns? "webkit" is the runner's WebKit on Linux: nobody has tried Safari on a device here.
+//   scroll, wide   a visitor's wheel, at 768 and at 820 and 1023
+//   link, link-wide   the header's section link, clicked once the header has settled
+//   walk   jumps faster than the page is drawn, to the end and back to the top
+//   stop   the same jumps, but the page comes to rest with the heading in the middle of the screen
+//   tap    why a tap on that link never landed in WebKit: the same link, four ways
+// It reports what it finds. It ends red only if a reading could not be taken. Nothing is sent anywhere.
 import { mkdirSync, writeFileSync } from "node:fs";
 import * as playwright from "playwright";
 import { fromHere, serve } from "../join/serve.mjs";
@@ -9,10 +15,12 @@ const BUILDS = { main: 8801, motion: 8802 };
 mkdirSync("out", { recursive: true });
 const servers = await Promise.all(Object.entries(BUILDS).map(([name, port]) => serve(`${process.cwd()}/built/${name}/dist`, port)));
 const browser = await playwright[ENGINE].launch(ENGINE === "chromium" ? { channel: "chromium" } : {});
+const COMPUTER = { hasTouch: false, isMobile: false };
+const TOUCH = { hasTouch: true, isMobile: false }; // the wheel readings: isMobile takes no mouse wheel in WebKit
+const TABLET = { hasTouch: true, isMobile: true };
 
-/** isMobile takes no mouse wheel in Safari's engine, so only the fast walk, which is to be as it was, has it. */
-async function open(build, width, isMobile) {
-  const context = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile, serviceWorkers: "block", reducedMotion: "no-preference" });
+async function open(build, width, device) {
+  const context = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 2, ...device, serviceWorkers: "block", reducedMotion: "no-preference" });
   await fromHere(context);
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
@@ -20,7 +28,7 @@ async function open(build, width, isMobile) {
   await page.waitForTimeout(700); // hydrated
   // Every frame drawn: when, where the page is, and how much of the section is on the screen. An observer looks once a frame.
   await page.evaluate(() => {
-    window.drawn = [];
+    window.drawn = []; window.stopped = Infinity;
     const section = document.getElementById("features");
     const look = () => {
       const { top, bottom, height } = section.getBoundingClientRect();
@@ -35,7 +43,8 @@ async function open(build, width, isMobile) {
 const read = (page) => page.evaluate(() => [...document.querySelectorAll("#features .fade-in-element, #features .group.relative, #safety .animate-on-scroll")].map((e) => {
   const { top, bottom, height } = e.getBoundingClientRect();
   const { opacity, animationName } = getComputedStyle(e);
-  return { section: e.closest("#features") ? "Features" : "Safety", words: e.textContent.trim().slice(0, 22), opacity: Number(opacity), animation: animationName, inView: (Math.min(bottom, innerHeight) - Math.max(top, 0)) / height >= 0.1 };
+  const part = (Math.min(bottom, innerHeight) - Math.max(top, 0)) / height;
+  return { section: e.closest("#features") ? "Features" : "Safety", card: e.matches(".group"), words: e.textContent.trim().slice(0, 22), opacity: Number(opacity), animation: animationName, inView: part >= 0.1, sliver: part > 0 && part < 0.1 };
 }));
 const HEADING = "#features h2", LAST = "#safety figure";
 /** A visitor's wheel: about 100 px, a pause, again, until the middle of the piece is in the middle of the screen. */
@@ -57,6 +66,25 @@ const rest = (page) => page.evaluate(() => new Promise((done) => {
 const jumpTo = (page, y) => page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y);
 const picture = (page, name) => page.screenshot({ path: `out/${ENGINE}-${name}.png` });
 
+const linkOf = (page) => page.locator("header nav[aria-label=Primary] a", { hasText: "Features" });
+/** The link as it is now: does it still fade or move, and what would a finger or a mouse meet at its middle? */
+const look = (link) => link.evaluate((e) => {
+  const { left, top, width, height } = e.getBoundingClientRect();
+  const [x, y] = [left + width / 2, top + height / 2];
+  const there = document.elementFromPoint(x, y);
+  return { ms: Math.round(performance.now()), opacity: Number(getComputedStyle(e).opacity), running: e.getAnimations().filter((a) => a.playState !== "finished").length,
+    on: x > 0 && y > 0 && x < innerWidth && y < innerHeight, meets: there === e || e.contains(there) ? "the link" : there ? `${there.tagName.toLowerCase()}.${String(there.className).slice(0, 60)}` : "nothing" };
+});
+async function settled(link) {
+  for (let i = 0; i < 100; i++) {
+    const now = await look(link);
+    if (now.opacity === 1 && !now.running) return now;
+    await link.page().waitForTimeout(100);
+  }
+  throw new Error("the header's link never settled");
+}
+const say = (s) => `${s.ms} ms after the page began: opacity ${s.opacity.toFixed(2)}, ${s.running} animations running, ${s.on ? "on the screen" : "OFF THE SCREEN"}, its middle meets ${s.meets}`;
+
 // Each way gives its readings in order; the second is taken after the visitor has gone on through the section and the next one.
 const WAYS = {
   async scroll(page, name) {
@@ -66,9 +94,14 @@ const WAYS = {
     await scrollTo(page, LAST); await page.waitForTimeout(2000);
     return { "heading mid-screen": first, "after scrolling on": await read(page) };
   },
-  async link(page, name) {
-    await page.locator("header nav[aria-label=Primary] a", { hasText: "Features" }).tap();
+  async link(page, name, notes) {
+    const link = linkOf(page);
+    const at = await settled(link);
+    notes.push(`the link ${say(at)}`);
+    if (!at.on || at.meets !== "the link") throw new Error("a finding about the page: the settled link is covered or off the screen");
+    await link.click();
     await page.waitForTimeout(300); await rest(page); await page.waitForTimeout(2000);
+    notes.push(`the section comes to rest ${await page.evaluate(() => Math.round(document.getElementById("features").getBoundingClientRect().top))} px from the top`);
     const first = await read(page);
     await picture(page, name);
     await scrollTo(page, LAST); await page.waitForTimeout(2000);
@@ -86,55 +119,133 @@ const WAYS = {
     await picture(page, name);
     return { "after the walk, back at the top": first, "come back to the heading": second };
   },
+  async stop(page, name) {
+    const goal = () => page.locator(HEADING).evaluate((e) => { const { top, height } = e.getBoundingClientRect(); return Math.round(scrollY + top + height / 2 - innerHeight / 2); });
+    const near = await goal(); // asked once, so the walk goes as fast as the one above
+    for (let y = 0; y < near; y += 350) { await jumpTo(page, y); await page.waitForTimeout(160); }
+    await jumpTo(page, await goal());
+    await page.evaluate(() => { window.stopped = performance.now(); });
+    await page.waitForTimeout(2000); // no scrolling
+    const first = await read(page);
+    await picture(page, name);
+    return { "at rest, heading mid-screen": first };
+  },
 };
-WAYS.wide = WAYS.scroll;
+Object.assign(WAYS, { wide: WAYS.scroll, "link-wide": WAYS.link });
+const engine = `${ENGINE} ${browser.version()}${ENGINE === "webkit" ? " (the runner's WebKit on Linux, not Safari on a Mac, an iPad or an iPhone)" : ""}`;
+const shows = (p) => p.opacity > 0.99;
+const words = (list) => list.map((p) => `"${p.words}" opacity ${p.opacity} animation ${p.animation}`).join(", ");
 
-const turns = PART === "wide" ? [820, 1023].flatMap((width) => Object.keys(BUILDS).map((build) => ({ build, width, i: 1 })))
-  : [1, 2, 3, 4, 5].flatMap((i) => Object.keys(BUILDS).map((build) => ({ build, width: 768, i })));
-const results = [];
-// One page at a time; the fast walk three at a time, as it was when it hid them.
-const queue = [...turns];
-await Promise.all(Array.from({ length: PART === "walk" ? 3 : 1 }, async () => {
-  for (let turn = queue.shift(); turn; turn = queue.shift()) {
-    const { build, width, i } = turn;
+async function readings() {
+  const [widths, times, device, side] = {
+    scroll: [[768], 5, TOUCH, 1], wide: [[820, 1023], 1, TOUCH, 1], link: [[768], 5, COMPUTER, 1], "link-wide": [[820, 1023], 3, COMPUTER, 1],
+    walk: [[768], 5, TABLET, 3], stop: [[768], 5, TABLET, 3], // three pages at a time, as when the walk hid them
+  }[PART];
+  const turns = widths.flatMap((width) => Array.from({ length: times }, (_, i) => i + 1).flatMap((i) => Object.keys(BUILDS).map((build) => ({ build, width, i }))));
+  const results = [], queue = [...turns];
+  await Promise.all(Array.from({ length: side }, async () => {
+    for (let turn = queue.shift(); turn; turn = queue.shift()) {
+      const { build, width, i } = turn;
+      const errors = [];
+      let done;
+      while (!done && errors.length < 3) { // a turn that fails is taken again on a new page, and both are said
+        let page;
+        const notes = [];
+        try {
+          page = await open(build, width, device);
+          const pieces = await WAYS[PART](page, `${PART}-${width}-${i}-${build}`, notes);
+          const drawn = await page.evaluate(() => {
+            let gap = [0, 0, 0];
+            const walked = window.drawn.filter(([t]) => t <= stopped);
+            walked.forEach(([t, y], k) => { const before = walked[k - 1]; if (before && t - before[0] > gap[0]) gap = [t - before[0], before[1], y]; });
+            const { top, height } = document.getElementById("features").getBoundingClientRect();
+            return { inView: walked.filter(([, , part]) => part >= 0.1).length, gap: gap.map(Math.round), high: document.documentElement.scrollHeight, from: Math.round(top + scrollY), to: Math.round(top + scrollY + height) };
+          });
+          done = { ...turn, readings: pieces, drawn, notes, errors };
+        } catch (error) {
+          errors.push([...notes, error.message].join("\n"));
+        }
+        await page?.context().close();
+      }
+      results.push(done ?? { ...turn, errors });
+    }
+  }));
+
+  console.log(`${engine}, ${PART}, motion on`);
+  for (const { build, width, i, readings, drawn, notes, errors } of results.sort((a, b) => a.width - b.width || a.i - b.i || a.build.localeCompare(b.build))) {
+    console.log(`\n${width} ${i} ${build}: ${readings ? `page ${drawn.high} px, Features from ${drawn.from} to ${drawn.to}; frames drawn with a tenth of Features on the screen${PART === "stop" ? " before the stop" : ""}: ${drawn.inView}; longest wait for a frame ${drawn.gap[0]} ms, from ${drawn.gap[1]} to ${drawn.gap[2]} px` : "NOT MEASURED"}`);
+    errors.forEach((e, k) => console.log(`  attempt ${k + 1} NOT MEASURED: ${e.replaceAll("\n", "\n    ")}`));
+    notes?.forEach((n) => console.log(`  ${n}`));
+    for (const [when, pieces] of Object.entries(readings ?? {})) {
+      const of = (section) => { const all = pieces.filter((p) => p.section === section); return `${section} ${all.filter(shows).length} of ${all.length}`; };
+      const missing = pieces.filter((p) => p.inView && !shows(p)), cards = pieces.filter((p) => p.card && p.inView), slivers = pieces.filter((p) => p.sliver && !shows(p));
+      console.log(`  ${when}: ${of("Features")}, ${of("Safety")} show; on the screen ${pieces.filter((p) => p.inView).length}, of them hidden ${missing.length}${missing.length ? `: ${words(missing)}` : ""}; feature cards on the screen ${cards.length}, of them hidden ${cards.filter((p) => !shows(p)).length}${slivers.length ? `; under a tenth on the screen and hidden: ${words(slivers)}` : ""}`);
+    }
+  }
+  console.log("\nin short");
+  const worse = [];
+  for (const width of widths) {
+    const whens = [...new Set(results.flatMap((r) => Object.keys(r.readings ?? {})))];
+    for (const build of Object.keys(BUILDS)) {
+      const mine = results.filter((r) => r.width === width && r.build === build);
+      const got = mine.filter((r) => r.readings);
+      const failed = mine.reduce((n, r) => n + r.errors.length, 0);
+      if (got.length < mine.length) console.log(`  ${width} ${build.padEnd(6)} NOT MEASURED: ${mine.length - got.length} of ${mine.length} runs gave no reading`);
+      if (failed) console.log(`  ${width} ${build.padEnd(6)} attempts that errored, NOT MEASURED: ${failed}`);
+      for (const when of got.length ? whens : []) {
+        const count = (ok) => got.filter((r) => ok(r.readings[when])).length;
+        console.log(`  ${width} ${build.padEnd(6)} ${when}: runs with a feature card on the screen still hidden ${count((p) => p.some((x) => x.card && x.inView && !shows(x)))} of ${got.length}; with any piece on the screen hidden ${count((p) => p.some((x) => x.inView && !shows(x)))} of ${got.length}; all 8 of Features show ${count((p) => p.filter((x) => x.section === "Features").every(shows))} of ${got.length}`);
+      }
+    }
+    for (const r of results.filter((r) => r.width === width && r.build === "motion" && r.readings)) {
+      const main = results.find((m) => m.width === width && m.i === r.i && m.build === "main")?.readings;
+      if (main) for (const when of whens) r.readings[when].forEach((p, k) => { if (p.inView && !shows(p) && shows(main[when][k])) worse.push(`${width} run ${r.i} ${when}: "${p.words}"`); });
+    }
+  }
+  const missed = results.filter((r) => !r.readings).length;
+  console.log(`  a piece on the screen hidden on the branch where main shows it: ${worse.length ? worse.join("; ") : missed ? "none in what was read" : "none"}`);
+  writeFileSync(`out/${ENGINE}-${PART}.json`, JSON.stringify(results, null, 1));
+  return missed;
+}
+
+/** The link that no tap reached in WebKit: as the job did it, and with one thing changed at a time. A finding, never a red run. */
+async function taps() {
+  const CASES = [
+    ["as the job did it: a tap, touch without a tablet's page, 0.7 s after load", TOUCH, false, "tap"],
+    ["the same, once the header has settled", TOUCH, true, "tap"],
+    ["a tablet's page, settled, a tap", TABLET, true, "tap"],
+    ["a computer's page, settled, a click", COMPUTER, true, "click"],
+  ];
+  console.log(`${engine}, the Features link in the header at 768, motion on`);
+  for (const [what, device, wait, act] of CASES) for (const build of Object.keys(BUILDS)) {
+    console.log(`\n${what}; ${build}`);
     let page;
     try {
-      page = await open(build, width, PART === "walk");
-      const readings = await WAYS[PART](page, `${PART}-${width}-${i}-${build}`);
-      const drawn = await page.evaluate(() => {
-        let gap = [0, 0, 0];
-        window.drawn.forEach(([t, y], k) => { const before = window.drawn[k - 1]; if (before && t - before[0] > gap[0]) gap = [t - before[0], before[1], y]; });
-        return { inView: window.drawn.filter(([, , part]) => part >= 0.1).length, gap: gap.map(Math.round), high: document.documentElement.scrollHeight };
+      page = await open(build, 768, device);
+      const link = linkOf(page);
+      console.log(`  before: ${say(await look(link))}`);
+      if (wait) console.log(`  settled: ${say(await settled(link))}`);
+      await page.evaluate(() => {
+        window.came = [];
+        for (const type of ["touchstart", "touchend", "touchcancel", "pointerdown", "pointerup", "mousedown", "click"]) addEventListener(type, (e) => came.push(`${type} on ${e.target.closest?.("a") ? `"${e.target.closest("a").textContent.trim()}"` : e.target.nodeName}`), { capture: true, passive: true });
       });
-      results.push({ ...turn, readings, drawn });
+      const start = Date.now();
+      const failed = await link[act]({ timeout: 8000 }).then(() => null, (error) => error.message);
+      console.log(`  the ${act} ${failed ? `DID NOT RETURN in 8 s:\n    ${failed.replaceAll("\n", "\n    ")}` : `returned after ${Date.now() - start} ms`}`);
+      await page.waitForTimeout(300); await rest(page); await page.waitForTimeout(2000);
+      const after = await read(page);
+      const seen = after.filter((p) => p.inView);
+      console.log(`  the page got: ${await page.evaluate(() => came.join(", ")) || "no event at all"}\n  after it: ${say(await look(link))}; the page is at ${await page.evaluate(() => Math.round(scrollY))} px, Features ${await page.evaluate(() => Math.round(document.getElementById("features").getBoundingClientRect().top))} px from the top of the screen; on the screen ${seen.length}, of them hidden ${seen.filter((p) => !shows(p)).length}`);
     } catch (error) {
-      results.push({ ...turn, error: error.message.split("\n").slice(0, 4).join(" / ") });
+      console.log(`  NOT MEASURED: ${error.message.replaceAll("\n", "\n    ")}`);
     }
     await page?.context().close();
   }
-}));
+  return 0;
+}
 
-console.log(`${ENGINE} ${browser.version()}, ${PART}, motion on`);
-const shows = (p) => p.opacity > 0.99;
-for (const { build, width, i, readings, drawn, error } of results.sort((a, b) => a.width - b.width || a.i - b.i || a.build.localeCompare(b.build))) {
-  if (error) { console.log(`\n${width} ${i} ${build}: ERROR ${error}`); continue; }
-  console.log(`\n${width} ${i} ${build}: page ${drawn.high} px; frames drawn with a tenth of Features on the screen: ${drawn.inView}; longest wait for a frame ${drawn.gap[0]} ms, from ${drawn.gap[1]} to ${drawn.gap[2]} px`);
-  for (const [when, pieces] of Object.entries(readings)) {
-    const of = (section) => { const all = pieces.filter((p) => p.section === section); return `${section} ${all.filter(shows).length} of ${all.length}`; };
-    const missing = pieces.filter((p) => p.inView && !shows(p));
-    console.log(`  ${when}: ${of("Features")}, ${of("Safety")}; on the screen ${pieces.filter((p) => p.inView).length}, of them hidden ${missing.length}${missing.length ? `: ${missing.map((p) => `"${p.words}" opacity ${p.opacity} animation ${p.animation}`).join(", ")}` : ""}`);
-  }
-}
-console.log("\nin short");
-for (const width of [...new Set(turns.map((t) => t.width))]) for (const build of Object.keys(BUILDS)) {
-  const mine = results.filter((r) => r.width === width && r.build === build);
-  const whens = [...new Set(mine.flatMap((r) => Object.keys(r.readings ?? {})))];
-  for (const when of whens) {
-    const count = (ok) => mine.filter((r) => r.readings && ok(r.readings[when])).length;
-    console.log(`  ${width} ${build.padEnd(6)} ${when}: nothing on the screen hidden ${count((p) => p.every((x) => !x.inView || shows(x)))} of ${mine.length}; all 8 of Features show ${count((p) => p.filter((x) => x.section === "Features").every(shows))} of ${mine.length}; all of Safety ${count((p) => p.filter((x) => x.section === "Safety").every(shows))} of ${mine.length}`);
-  }
-}
-writeFileSync(`out/${ENGINE}-${PART}.json`, JSON.stringify(results, null, 1));
+const missed = PART === "tap" ? await taps() : await readings();
+if (missed) console.log(`\nTHE JOB BROKE: ${missed} readings could not be taken`);
 await browser.close();
 servers.forEach((s) => s.close());
-process.exit(0); // it reports; only a job that could not do its work ends red
+process.exit(missed ? 1 : 0);
