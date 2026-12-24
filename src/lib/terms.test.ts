@@ -20,6 +20,11 @@ test("every link is https, mailto or an in-page anchor", () => {
   for (const href of hrefs) assert.match(href, /^(https:\/\/|mailto:|#)/, href);
 });
 
+test("no link's text is only an address: read on its own, it says where the link goes", () => {
+  const texts = [...html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map((match) => match[1].replace(/<[^>]*>/g, "").trim());
+  assert.deepEqual(texts.filter((text) => /^https?:\S+$/.test(text)), []);
+});
+
 test("the address is spelled correctly", () => {
   assert.doesNotMatch(html, /kithore/i);
   assert.match(html, /Kittur Rani Chennamma Road/);

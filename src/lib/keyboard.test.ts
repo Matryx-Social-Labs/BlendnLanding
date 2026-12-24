@@ -11,12 +11,14 @@ import { build } from "vite";
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 let ssr = "";
 const pages = new Map<string, string>();
+let invite = "";
 before(async () => {
   // Inside node_modules: the server bundle imports react and friends, which resolve from there.
   ssr = mkdtempSync(join(ROOT, "node_modules", ".keyboard-test-ssr-"));
   await build({ root: ROOT, logLevel: "error", build: { ssr: "src/prerender.tsx", outDir: ssr, emptyOutDir: true } });
   const { PRERENDERED, render } = await import(pathToFileURL(join(ssr, "prerender.js")).href);
   for (const { path } of PRERENDERED) pages.set(path, await render(path));
+  invite = await render("/f/AbCdEfGhIjKlMnOpQrStU_"); // drawn in the browser only, so it is not one of `pages`
   assert.ok(pages.has("/") && pages.has("/privacy"), "the pages are rendered");
 });
 after(() => rmSync(ssr, { recursive: true, force: true }));
@@ -42,6 +44,10 @@ test("the home page's skip link leads to something that can take the focus", () 
   const main = pages.get("/")!.match(/<main\b[^>]*>/)?.[0] ?? "";
   assert.match(main, /id="main"/);
   assert.match(main, /tabindex="-1"/);
+});
+
+test("every page has the one #main its skip link leads to, a friend invite's too", () => {
+  for (const [path, html] of [...pages, ["/f/:token", invite]]) assert.equal(html.match(/<main\b[^>]* id="main"/g)?.length, 1, path);
 });
 
 test("the phone menu is a dialog named Menu", () => {
