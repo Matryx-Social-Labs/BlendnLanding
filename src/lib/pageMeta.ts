@@ -62,7 +62,7 @@ export const PAGES: PageMeta[] = [
     file: "privacy.html",
     title: "Privacy policy · Blend’n",
     description:
-      "What Blend’n collects, who can see it, how long we keep it and what you can do about it. Rooms are anonymous by default, but not invisible.",
+      "What Blend’n collects, who can see it, how long we keep it and what you can do about it.",
     ogTitle: "Blend’n privacy policy",
     ogDescription: "What we collect, who can see it, how long we keep it and what you can do about it.",
     card: { headline: "Privacy policy", subline: "What Blend’n collects, who sees it, and your rights." },
@@ -189,7 +189,6 @@ const MOBILE_APPLICATION = {
   isAccessibleForFree: true,
   offers: [
     { "@type": "Offer", price: "0", priceCurrency: "INR" },
-    { "@type": "Offer", price: "0", priceCurrency: "CAD" },
   ],
   publisher: { "@id": `${SITE}/#organization` },
   ...(IOS.state === "store" && { downloadUrl: IOS.url }),
