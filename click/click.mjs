@@ -1,22 +1,23 @@
-// The live site's own links, clicked: home, a policy page by its footer link, back, forward, home by the logo, then a made-up
-// address. Reads only: every request that is not a GET is stopped, nothing is typed, no visit is counted. Never ends red.
+// The site's own links, clicked, here on the preview of pull request 57 at 62f7ac49: home, a policy page by its footer link, back,
+// forward, home by the logo, then a made-up address. Reads only: every request that is not a GET is stopped, nothing is typed, no
+// visit is counted. Never ends red.
 import { appendFileSync, mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 
-const SITE = "https://www.blendn.app";
-const WANT = "4ff267d8a5846d64a99153358298a859cae7367b";
+const SITE = "https://blendn-landing-jwgtgwaoz-matrixsociallabs-projects.vercel.app";
+const WANT = "index-BhngnCpw.js"; // a preview has no version.txt: the name of its own script
 const NOWHERE = "/no-such-page-click";
 const SETTLE_MS = 1200;
 const LIMIT_MS = 15_000;
 mkdirSync("out", { recursive: true });
 const say = (line) => { console.log(line); appendFileSync("out/report.txt", `${line}\n`); };
 const first = (error) => String(error.message).split("\n")[0];
-const short = (url) => url.split(/[?#]/)[0].replace(SITE, "");
+const short = (url) => url.split(/[?#]/)[0].replace(SITE, "").replace(/\/\/[^/]*staging[^/]*/, "//(the API)");
 const listed = (all) => (all.length ? `${all.length}: ${[...new Set(all)].join(" | ")}` : "0");
-const version = () => fetch(`${SITE}/version.txt`, { cache: "no-store", signal: AbortSignal.timeout(10_000) }).then((r) => r.text()).then((t) => t.trim()).catch(first);
+const version = () => fetch(`${SITE}/`, { cache: "no-store", signal: AbortSignal.timeout(10_000) }).then((r) => r.text()).then((t) => t.match(/index-[\w-]+\.js/)?.[0]).catch(first);
 
 const before = await version();
-say(`version.txt before: ${before}${before === WANT ? "" : " (NOT the merge)"}`);
+say(`script before: ${before}${before === WANT ? "" : " (NOT the one expected)"}`);
 const browser = await chromium.launch({ channel: "chromium" });
 for (const [width, height, phone] of [[390, 844, true], [1440, 900, false]]) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone, serviceWorkers: "block" });
@@ -75,4 +76,4 @@ for (const [width, height, phone] of [[390, 844, true], [1440, 900, false]]) {
   await context.close();
 }
 await browser.close();
-say(`\nversion.txt after: ${await version()}`);
+say(`\nscript after: ${await version()}`);
