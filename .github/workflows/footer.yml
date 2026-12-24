@@ -1,0 +1,38 @@
+# The footer's first block as the live site shows it, at 390 and at 1440. Reads only: no secret, no deploy, no visit counted.
+# A picture that could not be taken is said as NOT MEASURED and the job ends green.
+name: The footer on the live site
+
+on:
+  push:
+    branches: [landing-lane/boards]
+    paths: [.github/workflows/footer.yml, footer/**]
+
+permissions:
+  contents: read
+
+jobs:
+  footer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    defaults:
+      run:
+        shell: bash # with pipefail
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - continue-on-error: true # without a browser the next step says NOT MEASURED
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.66.1
+          node node_modules/playwright/cli.js install chromium
+      - run: mkdir -p out && node footer/footer.mjs | tee out/footer.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: footer
+          path: out
+          if-no-files-found: error
+          retention-days: 3
