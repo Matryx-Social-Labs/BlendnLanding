@@ -1,6 +1,6 @@
-// node look/look.mjs: the live home page as a visitor's screen shows it. Pictures of the screen only, never of the whole page: taking
-// one of those resizes the screen, which can itself change what is drawn. Nothing is typed or sent, and the visit counter is refused.
-// A reading that failed is named; the job ends green.
+// node look/look.mjs ["<reading>, <size>" ...]: the live home page as a visitor's screen shows it, every reading or the ones asked for.
+// Pictures of the screen only, never of the whole page: taking one of those resizes the screen, which can itself change what is drawn.
+// Nothing is typed or sent, and the visit counter is refused. A reading that failed is named; the job ends green.
 import { mkdirSync } from "node:fs";
 import { focused, scrollThrough } from "../drive/page.mjs";
 
@@ -129,6 +129,52 @@ async function heading(page, size) {
   return said;
 }
 
+// The support address in Safety's first card: a link in its sentence, at rest and with the keyboard's focus. It is looked at, never opened.
+async function supportLink(page, size) {
+  const link = "#safety li a[href^='mailto:']";
+  await place(page, link, 0.5);
+  await page.waitForTimeout(1500); // the card fades in
+  await shot(page, `support-link-${size}`);
+  const said = await page.evaluate((selector) => {
+    const el = document.querySelector(selector);
+    const style = getComputedStyle(el);
+    const card = el.closest("li");
+    const chain = []; // from the page down to the link
+    for (let up = el; up; up = up.parentElement) chain.unshift(getComputedStyle(up));
+    const canvas = document.createElement("canvas").getContext("2d");
+    const paint = (colours) => {
+      for (const colour of ["white", ...colours]) {
+        canvas.fillStyle = colour;
+        canvas.fillRect(0, 0, 1, 1);
+      }
+      return [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    };
+    const light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const grounds = chain.map((s) => s.backgroundColor);
+    const ground = paint(grounds);
+    const ink = paint([...grounds, style.color]);
+    const [high, low] = [light(ink), light(ground)].sort((a, b) => b - a);
+    const ratio = (high + 0.05) / (low + 0.05);
+    return [
+      `"${el.textContent}" -> ${el.getAttribute("href")}, on ${el.getClientRects().length} row(s), ${el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ? "visible" : "NOT VISIBLE"}; the card "${card.querySelector("h3").textContent}" reads: ${card.querySelector("p").textContent}`,
+      `its colour ${style.color}, drawn as ${ink.join(" ")}, on ${ground.join(" ")}: ${ratio.toFixed(2)} to 1, ${ratio >= 4.5 ? "HOLDS" : "DOES NOT HOLD"} (4.5 is asked); opacity all the way up ${chain.reduce((all, s) => all * Number(s.opacity), 1)}; pictures behind it: ${chain.filter((s) => s.backgroundImage !== "none").map((s) => s.backgroundImage.slice(0, 80)).join(" / ") || "none"}`,
+      `underline: ${style.textDecorationLine}, ${style.textDecorationStyle}, ${style.textDecorationColor}, thickness ${style.textDecorationThickness}, ${style.textUnderlineOffset} under the words; the sentence around it is ${getComputedStyle(el.parentElement).color}`,
+    ];
+  }, link);
+  // From the top of the section, one press of Tab leads to its first link.
+  await page.evaluate(() => {
+    const section = document.querySelector("#safety");
+    section.tabIndex = -1;
+    section.focus({ preventScroll: true });
+  });
+  await page.keyboard.press("Tab");
+  const state = await rest(page);
+  const at = await page.evaluate(focused);
+  await shot(page, `support-link-${size}-focus`);
+  const isLink = await page.evaluate((selector) => document.activeElement === document.querySelector(selector), link);
+  return [...said, `one Tab from the top of the section, ${state}: the focus is ${isLink ? "on the link" : `NOT on the link but on "${at?.name}"`}, ${at?.inView ? "in view" : "OUT OF VIEW"}, ${at?.seen ? "nothing over it" : "COVERED"}, ring ${at?.ring || "NONE"}`];
+}
+
 /** Reads once the thing with the focus has stood still for half a second, 10 seconds at most: the page glides to it. */
 const rest = (page) => page.evaluate(async () => {
   const where = () => { const box = document.activeElement.getBoundingClientRect(); return [scrollY, box.x, box.y].map(Math.round).join(); };
@@ -209,7 +255,7 @@ try {
   const browser = await chromium.launch({ channel: "chromium", args: ["--font-render-hinting=none"] }); // or Linux snaps letters to whole pixels
   console.log(`browser: ${await browser.newPage().then(async (page) => { const agent = await page.evaluate(() => navigator.userAgent); await page.close(); return agent; })}\n`);
   const sizes = Object.keys(SIZES);
-  const jobs = [
+  const all = [
     ["the keyboard at rest", "390", walk],
     ["the keyboard at rest", "1440", walk],
     ...sizes.map((size) => ["the hero's photograph", size, hero]),
@@ -218,7 +264,11 @@ try {
     ...sizes.map((size) => ["the cards of What is Blend'n?", size, cards]),
     ...sizes.map((size) => ["the heading of In short", size, heading]),
     ["the drawn phone's button", "1440", holdButton],
+    ...["390", "1440"].map((size) => ["the support link in Safety", size, supportLink]),
   ];
+  const asked = process.argv.slice(2);
+  const jobs = all.filter(([what, size]) => !asked.length || asked.includes(`${what}, ${size}`));
+  for (const name of asked) if (!all.some(([what, size]) => name === `${what}, ${size}`)) failed.push(`${name}: NOT MEASURED (no such reading)`);
   const told = new Map(jobs.map(([what, size]) => [`${what}, ${size}`, "NOT MEASURED"]));
   await Promise.all(Array.from({ length: WORKERS }, async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {

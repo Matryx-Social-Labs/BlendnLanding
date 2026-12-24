@@ -30,7 +30,7 @@ jobs:
           node node_modules/playwright/cli.js install chromium
       - run: |
           mkdir -p out
-          (node look/look.mjs 2>&1 || echo "READINGS THAT FAILED: everything after this point, the script stopped") | tee out/look.txt
+          (node look/look.mjs "the heading of In short, 390" "the heading of In short, 1440" "the support link in Safety, 390" "the support link in Safety, 1440" 2>&1 || echo "READINGS THAT FAILED: everything after this point, the script stopped") | tee out/look.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
