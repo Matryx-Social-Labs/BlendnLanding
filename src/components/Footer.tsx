@@ -30,14 +30,14 @@ const Footer = () => {
             </a>
             <p className="text-gray-600 text-sm leading-relaxed max-w-sm">
               Blend’n is a free app for nights out, for adults 18 and over. Bengaluru first. Made by{" "}
-              <a href="https://www.matrixsociallabs.com/" className="text-gray-900 underline underline-offset-2 hover:text-pulse-500 transition-colors">
+              <a href="https://www.matrixsociallabs.com/" className="text-gray-900 underline underline-offset-2 hover:text-pulse-700 transition-colors">
                 Matrix Social Labs
               </a>
               .
             </p>
             <p className="text-gray-600 text-sm">
               Questions?{" "}
-              <a href="mailto:support@blendn.app" className="text-gray-900 underline underline-offset-2 hover:text-pulse-500 transition-colors">
+              <a href="mailto:support@blendn.app" className="text-gray-900 underline underline-offset-2 hover:text-pulse-700 transition-colors">
                 support@blendn.app
               </a>
             </p>
@@ -48,29 +48,29 @@ const Footer = () => {
             <h3 className="text-sm font-semibold text-gray-900 mb-3">Explore</h3>
             <ul className="space-y-1.5 sm:space-y-2 text-base md:text-lg">
               <li>
-                <a href={sectionHref("features")} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
+                <a href={sectionHref("features")} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-700 transition-colors">
                   Features
                 </a>
               </li>
               <li>
-                <a href={sectionHref("how-it-works")} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
+                <a href={sectionHref("how-it-works")} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-700 transition-colors">
                   How it works
                 </a>
               </li>
               <li>
-                <a href={sectionHref("faq")} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
+                <a href={sectionHref("faq")} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-700 transition-colors">
                   FAQ
                 </a>
               </li>
               {downloadLinks().map((d) => (
                 <li key={d.platform}>
-                  <a href={d.url ?? undefined} {...NEW_TAB} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
+                  <a href={d.url ?? undefined} {...NEW_TAB} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-700 transition-colors">
                     {d.label}
                   </a>
                 </li>
               ))}
               <li>
-                <a href={ORGANIZERS_URL} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-500 transition-colors">
+                <a href={ORGANIZERS_URL} className="block py-1.5 md:py-2 text-gray-700 hover:text-pulse-700 transition-colors">
                   For organizers
                 </a>
               </li>
@@ -89,10 +89,10 @@ const Footer = () => {
                 className="inline-flex items-center gap-3 group"
                 title="Blendn on Instagram"
               >
-                <span className="h-12 w-12 md:h-14 md:w-14 rounded-full border border-[#CFC7C2] flex items-center justify-center transition-colors group-hover:border-[#0D0C0C]">
+                <span className="h-12 w-12 shrink-0 md:h-14 md:w-14 rounded-full border border-[#CFC7C2] flex items-center justify-center transition-colors group-hover:border-[#0D0C0C]">
                   <Instagram className="h-7 w-7 md:h-8 md:w-8 text-[#0D0C0C]" strokeWidth={2} />
                 </span>
-                <span className="text-base sm:text-lg md:text-xl font-medium text-gray-900">@blendn.social</span>
+                <span className="text-base sm:text-lg md:text-xl font-medium text-gray-900 max-md:[overflow-wrap:anywhere]">@blendn.social</span>
               </a>
               <a
                 href="https://www.instagram.com/matrix.social.labs"
@@ -102,10 +102,10 @@ const Footer = () => {
                 className="inline-flex items-center gap-3 group"
                 title="Matrix Social Labs on Instagram"
               >
-                <span className="h-12 w-12 md:h-14 md:w-14 rounded-full border border-[#CFC7C2] flex items-center justify-center transition-colors group-hover:border-[#0D0C0C]">
+                <span className="h-12 w-12 shrink-0 md:h-14 md:w-14 rounded-full border border-[#CFC7C2] flex items-center justify-center transition-colors group-hover:border-[#0D0C0C]">
                   <Instagram className="h-7 w-7 md:h-8 md:w-8 text-[#0D0C0C]" strokeWidth={2} />
                 </span>
-                <span className="text-base sm:text-lg md:text-xl font-medium text-gray-900">@matrix.social.labs</span>
+                <span className="text-base sm:text-lg md:text-xl font-medium text-gray-900 max-md:[overflow-wrap:anywhere]">@matrix.social.labs</span>
               </a>
             </div>
           </div>
@@ -119,7 +119,7 @@ const Footer = () => {
           </p>
           <nav aria-label="Policies" className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
             {POLICIES.map(({ to, label }) => (
-              <Link key={to} to={to} className="inline-block py-1 text-gray-600 hover:text-pulse-500 transition-colors">
+              <Link key={to} to={to} className="inline-block py-1 text-gray-600 hover:text-pulse-700 transition-colors">
                 {label}
               </Link>
             ))}

@@ -19,6 +19,10 @@ passes only once `https://www.blendn.app/version.txt` answers the merged commit.
 `vercel.json`): on Hobby it blocks commits not authored by the project owner, so each job
 re-authors HEAD inside the runner first. Keep that step in any new deploy job.
 
+Before you push a branch, agents included: cut it from `main`, so that it carries this `vercel.json`. Never push an empty or
+orphan branch, or one without `git.deploymentEnabled: false`: Vercel would try to build every push to it. After a new branch's
+first push, `gh api "repos/{owner}/{repo}/deployments?sha=<commit>"` must list nothing by `vercel[bot]`; if it does, stop pushing.
+
 ## Event and venue share pages (Flow 16)
 
 `/event/<id>`, `/e/<id>` and `/v/<id>` are rendered per event and per venue by a Vercel

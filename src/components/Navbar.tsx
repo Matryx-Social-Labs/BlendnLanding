@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
@@ -51,6 +51,41 @@ const Navbar = () => {
     };
   }, []);
 
+  const bar = useRef<HTMLDivElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  // The open menu covers the page, so what is behind it is out of reach of Tab and of a screen reader.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const opener = menuButton.current;
+    const panel = menu.current;
+    const behind = [bar.current, ...document.querySelectorAll(".skip-to-content, #main, #footer")];
+    behind.forEach((el) => el?.setAttribute("inert", ""));
+    closeButton.current?.focus();
+    // A link to a section of this page takes the focus there; any other way out gives it back to the menu button.
+    let section: HTMLElement | null = null;
+    const onClick = (e: MouseEvent) => {
+      const href = (e.target as Element).closest('a[href^="#"]')?.getAttribute("href");
+      section = href ? document.getElementById(href.slice(1)) : null;
+    };
+    panel?.addEventListener("click", onClick);
+    // From md up the menu is not drawn: a phone turned sideways would keep a page nothing can reach.
+    const wide = window.matchMedia("(min-width: 768px)");
+    const close = () => setIsMenuOpen(false);
+    wide.addEventListener("change", close);
+    return () => {
+      wide.removeEventListener("change", close);
+      panel?.removeEventListener("click", onClick);
+      document.body.style.overflow = '';
+      behind.forEach((el) => el?.removeAttribute("inert"));
+      section?.setAttribute("tabindex", "-1");
+      section?.classList.add("focus:outline-none");
+      (section ?? opener)?.focus({ preventScroll: true });
+    };
+  }, [isMenuOpen]);
+
   // Determine active section for highlighting nav links
   useEffect(() => {
     if (!onHome) return;
@@ -98,10 +133,8 @@ const Navbar = () => {
   }, [onHome]);
 
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
+    // Smooth or a jump: html's scroll-behavior decides (src/index.css), so reduced motion is kept.
+    window.scrollTo({ top: 0 });
     
     // Close mobile menu if open
     if (isMenuOpen) {
@@ -111,6 +144,7 @@ const Navbar = () => {
   };
 
   return (
+    <>
     <header
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300 overflow-visible min-h-[20px]",
@@ -119,7 +153,7 @@ const Navbar = () => {
         onHome && !isScrolled ? "bg-transparent border-transparent" : "bg-background/90 backdrop-blur border-b border-gray-100"
       )}
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 min-h-[20px] relative">
+      <div ref={bar} className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 min-h-[20px] relative">
         {/* Left: Logo */}
         <div className="flex items-center gap-2">
           <Link
@@ -221,7 +255,8 @@ const Navbar = () => {
           )}
           {/* Mobile menu button - top right on mobile */}
           <button
-            className="md:hidden text-gray-700 p-3 focus:outline-none rounded-full hover:bg-gray-100 active:bg-gray-200 transition"
+            ref={menuButton}
+            className="md:hidden text-gray-700 p-3 rounded-full hover:bg-gray-100 active:bg-gray-200 transition"
             onClick={toggleMenu}
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={isMenuOpen}
@@ -231,17 +266,23 @@ const Navbar = () => {
           </button>
         </div>
       </div>
+    </header>
 
-      {/* Mobile Navigation - simplified overlay */}
+      {/* Mobile Navigation - simplified overlay. Outside the header: its blur would make it the menu's containing block. */}
       <div
+        ref={menu}
         className={cn(
-          "fixed inset-0 z-[1000] md:hidden bg-white px-6 transition-opacity duration-300 flex flex-col items-center justify-start pt-20 pb-8 overflow-y-auto text-gray-900",
+          "fixed inset-0 z-50 md:hidden bg-white px-6 transition-opacity duration-300 flex flex-col items-center justify-start pt-20 pb-8 overflow-y-auto text-gray-900",
           isMenuOpen ? "opacity-100 visible pointer-events-auto" : "opacity-0 invisible pointer-events-none"
         )}
         id="mobile-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
         aria-hidden={!isMenuOpen}
       >
         <button
+          ref={closeButton}
           className="absolute right-4 top-4 p-2 rounded-full text-gray-700 hover:bg-gray-100 active:bg-gray-200 transition"
           aria-label="Close menu"
           onClick={() => {
@@ -323,7 +364,7 @@ const Navbar = () => {
           />
         </nav>
       </div>
-    </header>
+    </>
   );
 };
 

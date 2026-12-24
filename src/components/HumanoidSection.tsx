@@ -14,7 +14,7 @@ const HumanoidSection = () => {
     height: '60vh',
     maxHeight: '600px',
     borderRadius: '20px',
-    // The app's DURATION.long on EASING.entrance. Under reduced motion, .humanoid-card fades without moving.
+    // The app's DURATION.long on EASING.entrance.
     transition: 'transform 520ms cubic-bezier(0.16, 1, 0.3, 1), opacity 520ms cubic-bezier(0.16, 1, 0.3, 1)',
     willChange: 'transform, opacity'
   };
@@ -109,7 +109,7 @@ const HumanoidSection = () => {
           <div ref={cardsContainerRef} className="relative flex-1 perspective-1000">
             {/* First Card */}
             <div 
-              className={`humanoid-card absolute inset-0 overflow-hidden shadow-xl ${isFirstCardVisible ? 'animate-card-enter' : ''}`} 
+              className="humanoid-card absolute inset-0 overflow-hidden shadow-xl"
               style={{
                 ...cardStyle,
                 zIndex: 10,
@@ -147,7 +147,7 @@ const HumanoidSection = () => {
             
             {/* Second Card */}
             <div 
-              className={`humanoid-card absolute inset-0 overflow-hidden shadow-xl ${isSecondCardVisible ? 'animate-card-enter' : ''}`} 
+              className="humanoid-card absolute inset-0 overflow-hidden shadow-xl"
               style={{
                 ...cardStyle,
                 zIndex: 20,
@@ -189,7 +189,7 @@ const HumanoidSection = () => {
             
             {/* Third Card */}
             <div 
-              className={`humanoid-card absolute inset-0 overflow-hidden shadow-xl ${isThirdCardVisible ? 'animate-card-enter' : ''}`} 
+              className="humanoid-card absolute inset-0 overflow-hidden shadow-xl"
               style={{
                 ...cardStyle,
                 zIndex: 30,
