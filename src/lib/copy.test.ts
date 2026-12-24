@@ -231,3 +231,55 @@ test("the home page's step 4 names no button the phone beside it lacks", () => {
 test("the home page's Safety section tells of the crew's reveal, as /help and /safety do", () => {
   assert.match(text(served.get("/")!), /They see your name if you choose to show it, or your crew reveals itself in a Mix\./);
 });
+
+// Blend'n in one line has one wording, in two lengths. Whatever describes it uses one of them, so no other grows beside them.
+// (/privacy says what the app is in its own words, with no "free": policy text, held by its checksum above.)
+const LONG_LINE = "Blend’n is a free app for meeting people at events, starting in Bengaluru.";
+const SHORT_LINE = "free app for meeting people at events";
+const OTHER_LINE = /\bfree app\b(?! for meeting people at events)|\bfor nights out\b|\bthe people at the event you[’']re at\b/i;
+
+const plain = (html: string) => text(html).replace(/\s+/g, " ");
+const visible = (html: string) => plain(html.replace(/<script\b[\s\S]*?<\/script>/g, "").replace(/<head>[\s\S]*?<\/head>/, ""));
+const data = (html: string, type: string) =>
+  [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d["@type"] === type);
+
+test("Blend'n in one line, the long form: the first answer on the home page and on /help, and the top of llms.txt", () => {
+  const home = served.get("/")!;
+  const first = data(home, "FAQPage").mainEntity[0];
+  assert.equal(first.name, "What is Blend’n?");
+  assert.ok(first.acceptedAnswer.text.startsWith(LONG_LINE), "the home page's FAQ data");
+  for (const path of ["/", "/help"]) assert.ok(visible(served.get(path)!).includes(`What is Blend’n? ${LONG_LINE}`), path);
+  assert.ok(llms.startsWith(`# Blend’n\n\n> ${LONG_LINE} `), "llms.txt");
+});
+
+test("Blend'n in one line, the short form: every footer, the home page's descriptions and the app's data", () => {
+  for (const [path, html] of served) assert.ok(plain(html.match(/<footer[\s>][\s\S]*?<\/footer>/)?.[0] ?? "").includes(`Blend’n is a ${SHORT_LINE},`), `${path}'s footer`);
+  const home = served.get("/")!;
+  const descriptions = [...home.matchAll(/<meta (?:name|property)="(?:og:|twitter:)?description" content="([^"]*)"/g)].map((m) => m[1]);
+  assert.equal(descriptions.length, 3);
+  for (const words of [...descriptions, data(home, "MobileApplication").description]) assert.ok(words.startsWith(`A ${SHORT_LINE},`), words);
+});
+
+test("no page and no llms.txt has one of the old lines back, or a free app for anything but meeting people at events", () => {
+  for (const other of ["a free app for nights out", "a free app for parties", "the people at the event you’re at"]) assert.match(other, OTHER_LINE);
+  for (const [path, html] of served) assert.doesNotMatch(plain(html), OTHER_LINE, path);
+  assert.doesNotMatch(llms, OTHER_LINE, "llms.txt");
+});
+
+test("an answer read on its own names Blend'n: what people use it for, on the home page and /help, and how to report or block someone", () => {
+  for (const path of ["/", "/help"]) assert.ok(visible(served.get(path)!).includes("People use Blend’n to find something to do tonight, and maybe meet someone there."), path);
+  assert.ok(visible(served.get("/")!).includes("You can report or block someone on Blend’n from their card in the room, and we never tell people who reported them."));
+});
+
+test("llms.txt gives each page a link that opens one, and a line on what it holds", () => {
+  const pages = llms.split("\n## Pages\n")[1].trim().split("\n");
+  assert.ok(pages.length >= 7, `${pages.length} pages`);
+  for (const page of pages) {
+    const [, site, path] = page.match(/^- \[[^\]]+\]\(https:\/\/(www|organizers)\.blendn\.app(\/[\w-]*)\): \S.*\.$/) ?? assert.fail(page);
+    if (site === "www") assert.ok(served.has(path), path);
+  }
+});
+
+test("the author tag writes the name as the pages do", () => {
+  for (const [path, html] of served) assert.match(html, /<meta name="author" content="Blend’n" \/>/, path);
+});
