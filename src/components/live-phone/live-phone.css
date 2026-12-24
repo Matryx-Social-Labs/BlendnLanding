@@ -613,7 +613,7 @@
 }
 
 .lp-item {
-  padding-top: 20px;
+  padding-top: var(--s-lg);
 }
 
 .lp-msg {
@@ -694,10 +694,11 @@
 
 .lp-toast {
   position: absolute;
-  top: 124px;
+  /* 2 pt under the top bar, 48 high, as the app stands it. */
+  top: 122px;
   left: var(--s-lg);
   right: var(--s-lg);
-  height: 46px;
+  height: 48px;
   z-index: 3;
   padding: 0 var(--s-lg);
   display: flex;
@@ -780,16 +781,18 @@
 
 /* ------------------------------------------------------------ shared bits -- */
 
-.lp-monogram {
+.lp-initial {
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  place-items: center;
   border-radius: var(--r-capsule);
-  color: #fff;
   font-family: Satoshi, system-ui, sans-serif;
   font-weight: 700;
   line-height: 1;
+}
+
+.lp-initial > * {
+  grid-area: 1 / 1;
 }
 
 .lp-bell {
@@ -1084,7 +1087,8 @@
 
 .lp-faces {
   position: absolute;
-  top: 184px;
+  /* 24 under the heading, as in the app. */
+  top: 190px;
   left: var(--s-xl);
   right: var(--s-xl);
   display: grid;
@@ -1130,7 +1134,8 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: rgba(13, 12, 12, 0.78);
+  /* The app's two layers come to 94.5 %, with its coloured orbs over the names. Here ink alone hides them, so it is denser. */
+  background: rgba(13, 12, 12, 0.98);
   display: flex;
   flex-direction: column;
   align-items: center;
