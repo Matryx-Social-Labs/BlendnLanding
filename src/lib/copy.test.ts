@@ -232,6 +232,64 @@ test("the home page's Safety section tells of the crew's reveal, as /help and /s
   assert.match(text(served.get("/")!), /They see your name if you choose to show it, or your crew reveals itself in a Mix\./);
 });
 
+// Google Play's Child Safety Standards (support.google.com/googleplay/android-developer/answer/14747720): a public page that
+// loads, names child sexual abuse and exploitation, and names the app or the developer as the store listing does.
+const childSafety = () => {
+  const html = served.get("/child-safety");
+  assert.ok(html, "/child-safety is in the build");
+  return html.match(/<main[\s>][\s\S]*?<\/main>/)?.[0] ?? "";
+};
+
+test("/child-safety prohibits child sexual abuse and exploitation, and its material, in words, and is for adults", () => {
+  const page = text(childSafety());
+  assert.match(page, /Child sexual abuse and exploitation \(CSAE\) is prohibited on Blend’n\. So is child sexual abuse material \(CSAM\)\./);
+  assert.match(page, /Blend’n is for adults, 18 and over\./);
+});
+
+test("/child-safety names the app and the company as the store listing does, and says when it was last updated", () => {
+  const page = text(childSafety());
+  assert.match(page, /App:\s+Blend’n: Meet People at Events\s/);
+  assert.match(page, /Developer:\s+Matryx Social Labs Private Limited\s/);
+  assert.match(page, /Last updated:\s+\d{1,2} [A-Z][a-z]+ \d{4}/);
+});
+
+test("/child-safety says how to report in the app and by email, at the grievance address and no other", () => {
+  const html = childSafety();
+  assert.match(text(html), /Press and hold it → +Report/);
+  // Seen: the row ends on the button a person taps, and "Report or block" is nowhere in the page's words.
+  assert.match(html, />A person<\/td>.*at the top → <strong>Report<\/strong><\/td>/);
+  const seen = html.replace(/<[^>]+>/g, " ");
+  assert.match(seen, /Open their profile → +••• +at the top → +Report/);
+  assert.doesNotMatch(seen, /Report or block/i);
+  // Heard: the dots have the name the app gives that button, on this page only.
+  const dots = html.match(/<strong([^>]*)>•••<\/strong>/)?.[1] ?? "";
+  assert.match(dots, / role="img"/);
+  assert.match(dots, / aria-label="Report or block"/);
+  for (const [path, other] of served) if (path !== "/child-safety") assert.doesNotMatch(other, /aria-label="Report or block"/, path);
+  assert.match(text(html), /By email:\s+write to\s+grievance@blendn\.app/);
+  assert.match(html, /href="mailto:grievance@blendn\.app"/);
+  assert.deepEqual([...new Set(html.match(/[\w.-]+@[\w-]+\.\w+/g))], ["grievance@blendn.app"]);
+});
+
+test("/child-safety says to call 112 in India or the local emergency number, and names no other country's", () => {
+  const page = text(childSafety());
+  assert.match(page, /If a child is in danger, call\s+112\s+in India, or your local emergency number\.\s+Blend’n can’t send help\./);
+  assert.match(childSafety(), /<a href="tel:112"[^>]*><strong>112<\/strong><\/a>/); // a phone calls it; still as bold as its sentence
+  assert.doesNotMatch(page, /911|Canada/);
+});
+
+test("/child-safety sets no deadline and claims no automatic check", () => {
+  const page = text(childSafety());
+  assert.doesNotMatch(page, /\b(?:minutes?|hours?|days?|within|immediately)\b/i);
+  assert.doesNotMatch(page, /\bscan|\bdetect|\bautomatic|\bAI\b/i);
+});
+
+test("the home page's footer and the sitemap lead to /child-safety", () => {
+  const footer = served.get("/")!.match(/<footer[\s>][\s\S]*?<\/footer>/)?.[0] ?? "";
+  assert.match(footer, /href="\/child-safety"/);
+  assert.match(readFileSync(join(dist, "sitemap.xml"), "utf8"), /<loc>https:\/\/www\.blendn\.app\/child-safety<\/loc>/);
+});
+
 test("the home page's Safety section gives the support address as a link, as /safety does, in the same sentence", () => {
   const safety = served.get("/")!.match(/<section id="safety"[\s\S]*?<\/section>/)?.[0] ?? "";
   const link = safety.match(/write to <a href="mailto:support@blendn\.app"[^>]*>support@blendn\.app<\/a>\./)?.[0] ?? assert.fail("no link");

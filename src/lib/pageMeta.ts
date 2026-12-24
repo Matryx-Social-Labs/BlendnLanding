@@ -140,6 +140,19 @@ export const PAGES: PageMeta[] = [
     url: `${SITE}/safety`,
     preload: [],
   },
+  {
+    path: "/child-safety",
+    file: "child-safety.html",
+    title: "Child safety standards · Blend’n",
+    description:
+      "Blend’n prohibits child sexual abuse and exploitation (CSAE) and child sexual abuse material (CSAM). How to report it, and what we do.",
+    ogTitle: "Child safety standards on Blend’n",
+    ogDescription: "Child sexual abuse and exploitation is prohibited on Blend’n. How to report it, in the app or by email.",
+    image: DEFAULT_IMAGE,
+    noindex: false,
+    url: `${SITE}/child-safety`,
+    preload: [],
+  },
   // Every /f/<token> link gets this file, so nothing in it may depend on the token: no og:url
   // or canonical (either would point a crawler at a different page than the one shared).
   {
