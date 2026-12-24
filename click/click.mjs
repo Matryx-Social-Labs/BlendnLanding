@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 
-const SITES = { before: "https://www.blendn.app", after: "https://blendn-landing-eh3zsum6v-matrixsociallabs-projects.vercel.app" };
+const SITES = { before: "https://www.blendn.app", after: "https://blendn-landing-npi5iswgb-matrixsociallabs-projects.vercel.app" };
 const NOWHERE = "/no-such-page-click";
 const FAR = 3000;
 const SETTLE_MS = 1200;

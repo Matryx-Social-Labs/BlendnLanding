@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 
-const SITE = "https://blendn-landing-eh3zsum6v-matrixsociallabs-projects.vercel.app";
+const SITE = "https://blendn-landing-npi5iswgb-matrixsociallabs-projects.vercel.app";
 const COMPANY = "https://www.matrixsociallabs.com";
 const SIZES = {
   390: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true },
