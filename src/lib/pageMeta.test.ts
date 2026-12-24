@@ -178,9 +178,15 @@ test("the home page's head JSON-LD (the FAQ block comes later, from the prerende
   };
   for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) walk(JSON.parse(json));
   const ids = new Set(nodes.map((node) => node["@id"]).filter(Boolean));
-  assert.deepEqual([...ids].sort(), [`${SITE}/#app`, `${SITE}/#organization`, COMPANY]);
+  assert.deepEqual([...ids].sort(), [`${SITE}/#app`, `${SITE}/#organization`, `${SITE}/#website`, COMPANY]);
+  assert.equal(nodes.find((node) => node["@type"] === "WebSite")?.["@id"], `${SITE}/#website`);
   assert.equal(nodes.find((node) => node["@type"] === "MobileApplication")?.["@id"], `${SITE}/#app`);
   assert.deepEqual(nodes.find((node) => node["@id"] === `${SITE}/#organization` && node.name)?.parentOrganization, { "@id": COMPANY });
   assert.deepEqual(nodes.filter((node) => "legalName" in node), []);
   assert.deepEqual(nodes.filter((node) => "operatingSystem" in node).map((node) => node.operatingSystem), ["iOS"]);
+});
+
+test("the app's entry names one price, 0 in rupees, as the page shows no other country's: Canada's goes back in the day Canada opens", () => {
+  const html = readFileSync(join(dist, "index.html"), "utf8");
+  assert.deepEqual([...html.matchAll(/"price":\s*"([^"]*)",\s*"priceCurrency":\s*"([^"]*)"/g)].map((match) => [match[1], match[2]]), [["0", "INR"]]);
 });

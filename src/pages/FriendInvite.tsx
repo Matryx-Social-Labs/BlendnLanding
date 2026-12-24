@@ -39,6 +39,7 @@ const FriendInvite: React.FC = () => {
 
   return (
     <main
+      id="main"
       className="relative overflow-hidden min-h-[100svh] bg-cover px-4 py-10 sm:py-16"
       style={{ backgroundImage: 'url("/Header-background.webp")', backgroundPosition: "center bottom" }}
     >

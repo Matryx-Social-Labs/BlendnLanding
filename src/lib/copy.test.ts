@@ -3,6 +3,7 @@
 // each prerendered page's head (vite build) plus its body (the prerender entry), and llms.txt.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -150,6 +151,37 @@ test("unknown paths get the not-found page prerendered: one <h1>, readable witho
   assert.match(text(body), /Page not found/);
 });
 
+// The words of the two policies change only when the policy itself does, never with the site around them.
+// A policy's text is everything inside its rendered page's one <article> (title, date and body) with each tag and comment
+// taken out, and nothing else: no entity decoded, no space trimmed or joined. The checksum is of those bytes, in UTF-8.
+// It holds the words, not the markup: a list turned from dots to numbers, or a hidden paragraph, is for a review to see.
+const policyText = (page: string) => {
+  const articles = [...page.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.equal(articles.length, 1, "a policy page has one <article>");
+  return articles[0][1].replace(/<[^>]*>/g, "");
+};
+// Taken from www.blendn.app on 24 December 2026, when it served main at f789624541a9f28d3fa981d8331000ac5784e60f.
+// When a policy's own words change, its new checksum goes here in the same commit.
+const POLICY_SHA256 = {
+  "/privacy": "b9435c3e76280779de3b0519d8dd9b5764ea614ed693fdaff751d7d07f80282a",
+  "/terms": "ea7706abc46625b0cae23c2a0a885f9165adf514360d6fd131bb9944324b81be",
+};
+
+for (const [path, sum] of Object.entries(POLICY_SHA256))
+  test(`${path}: not one character of the policy differs from the text on record`, () => {
+    assert.equal(createHash("sha256").update(policyText(served.get(path)!), "utf8").digest("hex"), sum, `the words of ${path} changed`);
+  });
+
+test("where a link starts in a policy is not its text; a word, a space or an entity is", () => {
+  const page = (body: string) => policyText(`<main><article><p>${body}</p></article></main>`);
+  const text = page('Read the <a href="/t">terms &amp; more</a>.');
+  assert.equal(text, "Read the terms &amp; more.");
+  assert.equal(page('<!-- --><a href="/t">Read the terms &amp; more</a>.'), text);
+  for (const other of ["Read the term &amp; more.", "Read the  terms &amp; more.", "Read the terms & more.", "Read the terms &amp; more", " Read the terms &amp; more."]) assert.notEqual(page(other), text);
+  assert.throws(() => policyText("<main></main>"));
+  assert.throws(() => policyText("<article>a</article><article>b</article>"));
+});
+
 // The policy pages describe the app in their own words; every other page follows the app: a nickname, Bengaluru first.
 const POLICIES = ["/privacy", "/terms", "/delete-account"];
 const OLD_NAME = /\bmade-up\b|\banonym|\bpseudonym/i;
@@ -158,6 +190,10 @@ test("people go by a nickname: no page but the policies, and no llms.txt, says m
   for (const old of ["under a made-up name", "Anonymous chat", "anonymously", "Respect pseudonyms"]) assert.match(old, OLD_NAME);
   for (const [path, html] of served) if (!POLICIES.includes(path)) assert.doesNotMatch(text(html), OLD_NAME, path);
   assert.doesNotMatch(llms, OLD_NAME, "llms.txt");
+});
+
+test("no page's description in a search result or a shared link says it, the policies' included", () => {
+  for (const [path, html] of served) for (const [, words] of html.matchAll(/<meta (?:name|property)="(?:og:|twitter:)?description" content="([^"]*)"/g)) assert.doesNotMatch(words, OLD_NAME, path);
 });
 
 test("the home page and llms.txt start in Bengaluru, not in India and Canada, and nobody asks about dating", () => {
