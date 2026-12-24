@@ -54,6 +54,24 @@ function headingIds() {
   };
 }
 
+/**
+ * remark-gfm links a bare "www.…" by itself, to http://. Ours goes to https://, and one with "…" in it
+ * ("www.blendn.app/f/…") is an example, so it stays plain text. The words are the page's own either way.
+ */
+function bareAddresses() {
+  const visit = (node: Nodes) => {
+    if (!("children" in node)) return;
+    const parent = node as Parent;
+    parent.children = parent.children.flatMap((child) => {
+      visit(child);
+      const address = textOf(child);
+      if (child.type !== "link" || child.url !== `http://${address}`) return [child];
+      return address.includes("…") ? child.children : [{ ...child, url: `https://${address}` }];
+    }) as Parent["children"];
+  };
+  return (tree: Root) => visit(tree);
+}
+
 /** Wraps each [[…]] in a yellow <mark>, brackets kept, so none slips past a review. */
 function highlightPlaceholders() {
   const mark = (value: string) =>
@@ -90,4 +108,4 @@ function highlightPlaceholders() {
   return (tree: Root) => visit(tree);
 }
 
-export const REMARK_PLUGINS = [remarkGfm, headingIds, highlightPlaceholders];
+export const REMARK_PLUGINS = [remarkGfm, headingIds, bareAddresses, highlightPlaceholders];

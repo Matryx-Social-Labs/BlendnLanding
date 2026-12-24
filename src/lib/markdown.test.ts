@@ -33,6 +33,12 @@ for (const page of PAGES) {
   });
 }
 
+test("an address written without its https:// links to the https page, and one with … in it is an example, not a link", () => {
+  assert.equal(render("On www.blendn.app/help."), '<p>On <a href="https://www.blendn.app/help">www.blendn.app/help</a>.</p>');
+  assert.equal(render("Invites (www.blendn.app/f/…) open the app."), "<p>Invites (www.blendn.app/f/…) open the app.</p>");
+  for (const page of PAGES) assert.doesNotMatch(render(parseDoc(source(page)).body), /href="http:|%E2%80%A6/, page);
+});
+
 test("#location is the Location section, not the Location table under What we collect", () => {
   const html = render(parseDoc(source("privacy")).body);
   assert.match(html, /<h2 id="location">Location<\/h2>/);
