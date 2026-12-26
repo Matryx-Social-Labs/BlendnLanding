@@ -23,17 +23,28 @@ const URLS = {
   android: { store: "https://play.google.com/store/apps/details?id=com.matryxsociallabs.blendn", beta: "https://play.google.com/apps/testing/com.matryxsociallabs.blendn", soon: "" },
 } as const;
 const LABEL = {
-  ios: { store: "Download on the App Store", beta: "Join the iOS beta", soon: "" },
+  ios: { store: "Download on the App Store", beta: "Join the iPhone beta", soon: "" },
   android: { store: "Get it on Google Play", beta: "Join the Android beta", soon: "" },
 } as const;
+/** The iPhone beta's words. The FAQ answers its question with a yes first; the download section, which asks nothing, starts here. */
+const BETA = "Join the beta through TestFlight, Apple’s app for testing new apps. You’ll get an early build, and things will change between updates.";
 const SAYS = {
   ios: {
     store: "On iPhone, get Blend’n from the App Store.",
-    beta: "On iPhone, Blend’n is in beta through TestFlight, Apple’s app for testing new apps.",
+    beta: `On iPhone, yes. ${BETA}`,
     soon: "The iPhone app is coming soon.",
   },
   android: { store: "On Android, get it from Google Play.", beta: "On Android, the beta is open now.", soon: "Android is coming." },
 } as const;
+/** The download section while the beta is open on iPhone and Android has no link; in any other state it is the plain buttons. */
+const JOIN = [
+  "You’ll get an early build of Blend’n: things will change from one update to the next, and some of it will break. We’re starting in Bengaluru.",
+  "On your iPhone, tap the button. On a computer, point your iPhone’s camera at the code.",
+  "You’ll need TestFlight, Apple’s app for testing new apps. Install it first, then tap or scan again to get Blend’n.",
+  "Android is coming. There’s no test link yet.",
+  "Something odd, confusing or broken? Take a screenshot in the app and send it through TestFlight, or write to support@blendn.app.",
+];
+const QR = /<img [^>]*src="\/iphone-qr\.svg"[^>]*>/;
 const APPLE = "Coming soon to the App Store";
 const GOOGLE = "Coming soon to Google Play";
 const NEITHER = "Coming soon to the App Store and Google Play";
@@ -194,6 +205,8 @@ const links = (html: string) =>
     ([, href, label]) => `${label.replace(/<[^>]+>/g, "")} > ${href.replace(/&amp;/g, "&").replace(/&referrer=.*$/, "")}`,
   );
 const notes = (html: string) => html.match(/Coming soon to [^<]+/g) ?? [];
+/** The words on the page: no tags, and not the FAQ's structured data, which says them too. */
+const words = (html: string) => html.replace(/<script.*?<\/script>/gs, "").replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'");
 
 for (const config of CONFIGS)
   for (const visitor of Object.keys(UA) as Visitor[])
@@ -213,15 +226,30 @@ for (const config of CONFIGS)
 
       // The site's own pages are one page for every visitor.
       check("header", browser(site.Navbar, UA[visitor]), [...all.slice(0, 1), ...all]);
-      check("hero", browser(site.Hero, UA[visitor]), all);
+      const hero = browser(site.Hero, UA[visitor]);
+      check("hero", hero, all, []);
+      const coming = (["ios", "android"] as const).filter((p) => config[p] === "soon").map((p) => SAYS[p].soon);
+      const states = [config.ios, config.android];
+      const early = states.includes("beta") && !states.includes("store");
+      const starts = early ? "An early build, Bengaluru first." : "Bengaluru first.";
+      assert.ok(hero.includes(`>${[starts, ...coming].join(" ")}<`), "hero: an early build or not, where it starts, and what is still coming");
       check("footer", browser(site.Footer, UA[visitor]), all, []);
       const says = [SAYS.ios[config.ios], SAYS.android[config.android], ...(config.note ? [NOT_YET[config.note]] : [])].join(" ");
-      for (const [place, Section] of [["FAQ", site.FAQ], ["download", site.Newsletter]] as const) {
-        const html = browser(Section, UA[visitor]);
-        check(place, html, all);
-        // The FAQ's structured data says it too: only the words on the page count here.
-        assert.ok(html.replace(/<script.*?<\/script>/gs, "").includes(says), `${place}: ${says}`);
-      }
+      const faq = browser(site.FAQ, UA[visitor]);
+      check("FAQ", faq, all);
+      assert.ok(words(faq).includes(says), `FAQ: ${says}`);
+
+      const download = browser(site.Newsletter, UA[visitor]);
+      const joinable = config.ios === "beta" && config.android === "soon";
+      if (config.android !== "soon") assert.ok(!words(download).includes("Android is coming."), "download: Android has a link, so it is not still coming");
+      check("download", download, all, joinable ? [] : note);
+      assert.ok(download.includes(joinable ? ">Join the beta</h2>" : ">Get the app</h2>"), "download: heading");
+      const lead = config.ios === "beta" ? says.replace(SAYS.ios.beta, BETA) : says;
+      if (joinable) assert.ok(download.includes('<a href="mailto:support@blendn.app"'), "download: the address for feedback is a link");
+      if (joinable) for (const line of JOIN) assert.ok(words(download).includes(line), `download: ${line}`);
+      else assert.ok(download.includes(`>${lead}</p>`), `download, from its first word: ${lead}`);
+      assert.equal(QR.test(download), joinable, "download: the code for a computer");
+      if (!joinable) for (const line of JOIN) assert.ok(!words(download).includes(line), `download: not "${line}"`);
 
       // A link from the app: production is one page for everyone, staging offers a phone its own platform only (D-054).
       for (const [name, env] of Object.entries(SITES)) {

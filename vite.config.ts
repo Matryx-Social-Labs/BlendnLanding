@@ -1,9 +1,10 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { renderSVG } from "uqr";
 import { INDEXED, PAGES, pageHead } from "./src/lib/pageMeta.ts";
 import { assertSite, IS_PRODUCTION_SITE, SITE, STAGING_BANNER } from "./src/lib/share.ts";
-import { betaPathFrom } from "./src/lib/downloads.ts";
+import { betaPathFrom, downloadState } from "./src/lib/downloads.ts";
 
 const PLACEHOLDER = "<!--page-head-->";
 
@@ -42,6 +43,9 @@ function pageHeads(): Plugin {
       });
       // Allow on staging too: a crawler has to fetch a page to read its noindex.
       this.emitFile({ type: "asset", fileName: "robots.txt", source: `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n` });
+      // The code a computer shows beside the iPhone button (src/components/Newsletter.tsx): the same link, from the same place.
+      const { url } = downloadState("ios");
+      if (url) this.emitFile({ type: "asset", fileName: "iphone-qr.svg", source: renderSVG(url, { ecc: "M", border: 4 }) });
     },
   };
 }

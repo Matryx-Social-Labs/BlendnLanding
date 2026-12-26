@@ -8,7 +8,9 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { renderSVG } from "uqr";
 import { build } from "vite";
+import { downloadState, iphoneBetaOnly } from "./downloads.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const PAID = /Blend[’']n\+|Night Pass|matchmaking|Prices didn['’]t load/i;
@@ -105,6 +107,16 @@ test("the home page leads with the headline and carries the support address", ()
   assert.equal(text(h1.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim(), "Meet the people at the event you’re already at.");
   const footer = home.match(/<footer[\s>][\s\S]*?<\/footer>/)?.[0] ?? "";
   assert.match(footer, /href="mailto:support@blendn\.app"/);
+});
+
+// Only the "Join the beta" section has a code (availability.test.ts: in no other state).
+test("the code beside the iPhone button is that button's link, described, and a file of its own", { skip: !iphoneBetaOnly() }, () => {
+  const block = served.get("/")!.match(/<section id="download"[\s\S]*?<\/section>/)?.[0] ?? "";
+  const link = block.match(/<a href="(https:\/\/testflight\.apple\.com\/[^"]+)"/)?.[1];
+  const [code] = block.match(/<img [^>]*src="\/iphone-qr\.svg"[^>]*>/) ?? [];
+  assert.ok(link && code, "the button and the code are on the page");
+  assert.match(code, /alt="QR code that opens the Blend’n beta in TestFlight"/);
+  assert.equal(readFileSync(join(dist, "iphone-qr.svg"), "utf8"), renderSVG(link, { ecc: "M", border: 4 }));
 });
 
 test("the home page's section chips count up from 01 with no gap", () => {
@@ -205,6 +217,15 @@ test("iPhone and Android, in one wording: the question is the same on / and /hel
   for (const path of ["/", "/help"]) assert.match(text(served.get(path)!), /Is Blend[’']n on iPhone and Android\?/, path);
   for (const [path, html] of served) assert.doesNotMatch(html, /beta is open now/, path);
   assert.doesNotMatch(text(served.get("/help")!), /India\s+and\s+Canada/, "/help");
+});
+
+// Both are edited by hand on the day a link is set (downloads.ts): this names the one that still has the old words.
+test("/help and llms.txt say of each platform what its button does", () => {
+  const pages = [["/help", text(served.get("/help")!), "Join the iPhone beta on TestFlight"], ["llms.txt", llms, "in beta on iPhone through TestFlight"]];
+  for (const [name, words, beta] of pages) {
+    assert.equal(words.includes(beta), downloadState("ios").state === "beta", `${name}: iPhone`);
+    assert.equal(words.includes("Android is coming"), downloadState("android").state === "soon", `${name}: Android`);
+  }
 });
 
 test("a message request shows the sender's name and photo: /help says it twice, /safety once, and none says only the name", () => {

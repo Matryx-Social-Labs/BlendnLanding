@@ -13,7 +13,7 @@ export type Download = { platform: Platform; state: "store" | "beta" | "soon"; u
 const URLS = { ios: [IOS_STORE_URL, IOS_BETA_URL], android: [ANDROID_STORE_URL, ANDROID_BETA_URL] } as const;
 const STORE_NAME = { ios: "the App Store", android: "Google Play" } as const;
 const STORE_LABEL = { ios: "Download on the App Store", android: "Get it on Google Play" } as const;
-const NAME = { ios: "iOS", android: "Android" } as const;
+const NAME = { ios: "iPhone", android: "Android" } as const;
 
 /** The store link once there is one, else the beta, else "coming soon" with no link. */
 export function downloadState(platform: Platform, store = URLS[platform][0], beta = URLS[platform][1]): Download {
@@ -44,7 +44,7 @@ export function comingSoon(all = ALL()): string | null {
 }
 
 const SENTENCE = {
-  ios: { store: "On iPhone, get Blend’n from the App Store.", beta: "On iPhone, Blend’n is in beta through TestFlight, Apple’s app for testing new apps.", soon: "The iPhone app is coming soon." },
+  ios: { store: "On iPhone, get Blend’n from the App Store.", beta: "On iPhone, yes. Join the beta through TestFlight, Apple’s app for testing new apps. You’ll get an early build, and things will change between updates.", soon: "The iPhone app is coming soon." },
   android: { store: "On Android, get it from Google Play.", beta: "On Android, the beta is open now.", soon: "Android is coming." },
 } as const;
 
@@ -54,6 +54,16 @@ export function platformsAnswer(all = ALL()): string {
   const notYet = stores.length ? [`Blend’n is not in ${stores.join(" or ")} yet.`] : [];
   return [...all.map((d) => SENTENCE[d.platform][d.state]), ...notYet].join(" ");
 }
+
+/** The note beside the hero's button: an early build while there is only a beta, where it starts, and the platforms with no link yet. */
+export function heroNote(all = ALL()): string {
+  const states = all.map((d) => d.state);
+  const early = states.includes("beta") && !states.includes("store");
+  return [early ? "An early build, Bengaluru first." : "Bengaluru first.", ...all.filter((d) => d.state === "soon").map((d) => SENTENCE[d.platform].soon)].join(" ");
+}
+
+/** The beta is open on iPhone and Android has no link: the one state the "Join the beta" section is written for. */
+export const iphoneBetaOnly = ([ios, android] = ALL()): boolean => ios.state === "beta" && android.state === "soon";
 
 /**
  * Off production only (D-054): the Play testing link for Android visitors, from the ANDROID_BETA_URL environment variable

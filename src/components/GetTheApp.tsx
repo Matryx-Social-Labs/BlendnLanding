@@ -6,17 +6,18 @@ type GetTheAppProps = {
   primaryClassName: string;
   /** Classes for any other link. */
   secondaryClassName: string;
-  /** Classes for the "Coming soon to …" note, shown until both stores have a listing. */
-  noteClassName: string;
+  /** Classes for the note. */
+  noteClassName?: string;
+  /** The words after the links: "Coming soon to …" until both stores have a listing, when absent; null for none. */
+  note?: string | null;
   arrow?: boolean;
   onClick?: () => void;
   /** The downloads this visitor may be offered (offerFor); every platform when absent. */
   offer?: Download[];
 };
 
-/** Every download button on the site: the links from downloadState, then the stores still to come. */
-export default function GetTheApp({ primaryClassName, secondaryClassName, noteClassName, arrow, onClick, offer }: GetTheAppProps) {
-  const note = comingSoon();
+/** Every download button on the site: the links from downloadState, then a note. */
+export default function GetTheApp({ primaryClassName, secondaryClassName, noteClassName, arrow, onClick, offer, note = comingSoon() }: GetTheAppProps) {
   return (
     <>
       {downloadLinks(offer).map((d, i) => (
